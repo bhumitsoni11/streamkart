@@ -10,7 +10,19 @@ import { calculateServerDiscount, validateCouponForUser, PricingError } from '..
 // Admin: Create a new coupon
 export const createCoupon = async (req: AuthRequest, res: Response) => {
   try {
-    const { code, discountType, discountValue, expiresAt, isActive, maxUsage } = req.body;
+    const {
+      code,
+      discountType,
+      discountValue,
+      expiresAt,
+      isActive,
+      maxUsage,
+      minPurchaseAmount,
+      maxDiscountAmount,
+      applicableProducts,
+      applicableBundles,
+      perUserLimit,
+    } = req.body;
 
     if (!code || !discountType || discountValue === undefined) {
       return sendError(res, 'Code, discount type, and value are required.', 400);
@@ -34,7 +46,12 @@ export const createCoupon = async (req: AuthRequest, res: Response) => {
       discountValue,
       expiresAt,
       isActive: isActive !== undefined ? isActive : true,
-      maxUsage: maxUsage || 1
+      maxUsage: maxUsage || 1,
+      minPurchaseAmount: minPurchaseAmount !== undefined ? Number(minPurchaseAmount) : 0,
+      maxDiscountAmount: maxDiscountAmount !== undefined ? Number(maxDiscountAmount) : null,
+      applicableProducts: Array.isArray(applicableProducts) ? applicableProducts : [],
+      applicableBundles: Array.isArray(applicableBundles) ? applicableBundles : [],
+      perUserLimit: perUserLimit !== undefined ? Number(perUserLimit) : 1,
     });
 
     return sendSuccess(res, coupon, 'Coupon created successfully.', 201);
@@ -121,7 +138,11 @@ export const validateCoupon = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Valid cart total is required.', 400);
     }
 
-    const coupon = await validateCouponForUser(couponCode, req.user._id);
+    const coupon = await validateCouponForUser(couponCode, req.user._id, {
+      subtotal: serverBaseTotal,
+      productId,
+      bundleId,
+    });
     const { originalAmount, discountAmount, finalAmount } = calculateServerDiscount(
       serverBaseTotal,
       coupon

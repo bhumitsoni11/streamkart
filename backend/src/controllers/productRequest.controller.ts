@@ -178,14 +178,14 @@ export const fulfillRequest = async (req: AuthRequest, res: Response) => {
     request.status = 'Fulfilled';
     request.fulfilledAt = new Date();
     request.fulfilledProduct = product._id;
-    request.seller = product.seller._id;
+    request.seller = product.seller?._id || product.createdBy;
     await request.save();
 
     // Trigger Notification
     sendPushNotification(
       request.requestedBy._id.toString(),
       'Your requested product is available!',
-      `The subscription you requested has been listed by a verified seller.`
+      `The subscription you requested has been listed on StreamKart.`
     );
 
     // Trigger Email
@@ -196,7 +196,7 @@ export const fulfillRequest = async (req: AuthRequest, res: Response) => {
       user.name,
       product.title,
       product.price,
-      seller.name || 'StreamKart Seller',
+      seller?.name || 'StreamKart Official',
       product._id.toString()
     );
 

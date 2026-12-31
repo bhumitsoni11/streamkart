@@ -37,7 +37,7 @@ export const createBundleOrder = async (req: AuthRequest, res: Response) => {
     const bundle = await Bundle.findById(bundleId);
     if (!bundle) return sendError(res, 'Bundle not found.', 404);
     if (bundle.status !== 'active') return sendError(res, 'Bundle is not available.', 400);
-    if (bundle.seller.toString() === req.user._id.toString()) {
+    if (bundle.seller && bundle.seller.toString() === req.user._id.toString()) {
       return sendError(res, 'You cannot purchase your own bundle.', 400);
     }
 
@@ -121,14 +121,16 @@ export const createBundleOrder = async (req: AuthRequest, res: Response) => {
       timeline: initialTimeline,
     });
 
-    // Send system message
-    await Message.create({
-      orderId: order._id,
-      onModel: 'BundleOrder',
-      senderId: bundle.seller,
-      type: 'system',
-      content: `Bundle Order placed successfully via StreamKart Wallet. Order ID: ${order._id}`,
-    });
+    // Send system message (only when seller exists)
+    if (bundle.seller) {
+      await Message.create({
+        orderId: order._id,
+        onModel: 'BundleOrder',
+        senderId: bundle.seller,
+        type: 'system',
+        content: `Bundle Order placed successfully via StreamKart Wallet. Order ID: ${order._id}`,
+      });
+    }
 
     const user = await User.findById(req.user._id);
     if (user) {
@@ -136,20 +138,22 @@ export const createBundleOrder = async (req: AuthRequest, res: Response) => {
     }
 
     // Notify seller with push & in-app notification
-    await sendPushNotification(
-      bundle.seller.toString(),
-      'New Order Received',
-      `A customer purchased bundle: ${bundle.title}.`,
-      'order',
-      `/dashboard/chats/${order._id}`,
-      {
-        type: 'NEW_ORDER',
-        orderId: order._id.toString(),
-        productId: bundle._id.toString(),
-        chatId: order._id.toString(),
-        eventKey: `NEW_ORDER_${order._id}`,
-      }
-    );
+    if (bundle.seller) {
+      await sendPushNotification(
+        bundle.seller.toString(),
+        'New Order Received',
+        `A customer purchased bundle: ${bundle.title}.`,
+        'order',
+        `/dashboard/chats/${order._id}`,
+        {
+          type: 'NEW_ORDER',
+          orderId: order._id.toString(),
+          productId: bundle._id.toString(),
+          chatId: order._id.toString(),
+          eventKey: `NEW_ORDER_${order._id}`,
+        }
+      );
+    }
 
     return sendSuccess(res, order, 'Bundle order created.', 201);
   } catch (error: any) {

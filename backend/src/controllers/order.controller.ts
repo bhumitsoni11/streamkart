@@ -23,6 +23,7 @@ import {
   validateCouponForUser,
 } from '../utils/pricing';
 import { CouponRedemption } from '../models/CouponRedemption';
+import { resolveProductOptionForCheckout } from '../utils/d2c';
 
 // POST /api/orders
 export const createOrder = async (req: AuthRequest, res: Response) => {
@@ -31,22 +32,47 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
   const orderId = new mongoose.Types.ObjectId();
 
   try {
-    const { productId, paymentMethod, paymentId, sessionId, couponCode } = req.body;
+    const {
+      productId,
+      selectedDuration,
+      quantity = 1,
+      paymentMethod,
+      paymentId,
+      sessionId,
+      couponCode,
+    } = req.body;
+
+    const qty = Number(quantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 50) {
+      return sendError(res, 'Quantity must be an integer between 1 and 50.', 400);
+    }
 
     const product = await Product.findById(productId);
     if (!product) return sendError(res, 'Product not found.', 404);
     if (product.status !== 'active') return sendError(res, 'Product is not available.', 400);
-    if (product.seller.toString() === req.user._id.toString()) {
+    if (product.seller && product.seller.toString() === req.user._id.toString()) {
       return sendError(res, 'You cannot purchase your own listing.', 400);
     }
 
+    let resolvedOption;
+    try {
+      resolvedOption = resolveProductOptionForCheckout(product as any, selectedDuration);
+    } catch (optErr: any) {
+      return sendError(res, optErr.message, 400);
+    }
+
+    const serverSubtotal = Number((resolvedOption.price * qty).toFixed(2));
+
     let appliedCoupon: any = null;
     if (couponCode) {
-      appliedCoupon = await validateCouponForUser(couponCode, req.user._id);
+      appliedCoupon = await validateCouponForUser(couponCode, req.user._id, {
+        subtotal: serverSubtotal,
+        productId: product._id,
+      });
     }
 
     const { originalAmount, discountAmount, finalAmount } = calculateServerDiscount(
-      product.price,
+      serverSubtotal,
       appliedCoupon
     );
 
@@ -95,11 +121,48 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
       initialTimeline.push({ status: 'payment_verified', date: new Date() });
     }
 
+    const now = new Date();
     const order = await Order.create({
       _id: orderId,
       user: req.user._id,
       product: product._id,
-      seller: product.seller,
+      ...(product.seller ? { seller: product.seller } : {}),
+      orderType: product.isLegacy ? 'legacy' : 'product',
+      selectedDuration: resolvedOption.durationType,
+      quantity: qty,
+      currency: 'INR',
+      items: [
+        {
+          product: product._id,
+          titleSnapshot: product.title,
+          durationType: resolvedOption.durationType,
+          deliveryType: resolvedOption.deliveryType,
+          quantity: qty,
+          unitPriceSnapshot: resolvedOption.price,
+          originalUnitPriceSnapshot: resolvedOption.originalPrice,
+        },
+      ],
+      priceSnapshot: {
+        unitPrice: resolvedOption.price,
+        originalUnitPrice: resolvedOption.originalPrice,
+        subtotal: originalAmount,
+        discountAmount,
+        finalAmount,
+        currency: 'INR',
+        capturedAt: now,
+      },
+      ...(appliedCoupon
+        ? {
+            discountSnapshot: {
+              couponId: appliedCoupon._id,
+              code: appliedCoupon.code,
+              discountType: appliedCoupon.discountType,
+              discountValue: appliedCoupon.discountValue,
+              discountAmount,
+            },
+          }
+        : {}),
+      isLegacy: Boolean(product.isLegacy),
       amount: finalAmount,
       originalAmount,
       discountAmount,
@@ -115,16 +178,16 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
     });
 
     // Increment product sales
-    await Product.findByIdAndUpdate(productId, { $inc: { totalSales: 1 } });
+    await Product.findByIdAndUpdate(productId, { $inc: { totalSales: qty } });
 
-    // If paid via wallet or free, auto-generate chat messages immediately
-    if (finalPaymentStatus === 'payment_verified' || finalPaymentStatus === 'not_required') {
+    // Legacy seller chat & push notifications (only when seller exists)
+    if (product.seller && (finalPaymentStatus === 'payment_verified' || finalPaymentStatus === 'not_required')) {
       try {
         await Message.create({
           orderId: order._id,
           onModel: 'Order',
           senderId: req.user._id,
-          content: `Hey, I've purchased ${product.title} | Duration: ${product.duration || '1 month'} | Price: ₹${finalAmount} via StreamKart Wallet. Please provide the required credentials.`,
+          content: `Hey, I've purchased ${product.title} | Duration: ${resolvedOption.durationType} | Price: ₹${finalAmount} via StreamKart Wallet. Please provide the required credentials.`,
           type: 'text',
           status: 'sent',
           metadata: { isAutomatedPurchaseMessage: true },
@@ -143,21 +206,22 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
       }
     }
 
-    // Notify seller with push & in-app notification
-    await sendPushNotification(
-      product.seller.toString(),
-      'New Order Received',
-      `A customer purchased ${product.title}.`,
-      'order',
-      `/dashboard/chats/${order._id}`,
-      {
-        type: 'NEW_ORDER',
-        orderId: order._id.toString(),
-        productId: product._id.toString(),
-        chatId: order._id.toString(),
-        eventKey: `NEW_ORDER_${order._id}`,
-      }
-    );
+    if (product.seller) {
+      await sendPushNotification(
+        product.seller.toString(),
+        'New Order Received',
+        `A customer purchased ${product.title}.`,
+        'order',
+        `/dashboard/chats/${order._id}`,
+        {
+          type: 'NEW_ORDER',
+          orderId: order._id.toString(),
+          productId: product._id.toString(),
+          chatId: order._id.toString(),
+          eventKey: `NEW_ORDER_${order._id}`,
+        }
+      );
+    }
 
     return sendSuccess(res, order, 'Order placed successfully.', 201);
   } catch (error: any) {
@@ -312,8 +376,8 @@ export const updateOrderStatus = async (req: AuthRequest, res: Response) => {
         console.error('Failed to process seller earning during completion:', err);
       }
     } else {
-      if (order.seller.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
-        return sendError(res, 'Only the seller can update the order status', 403);
+      if (order.seller?.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+        return sendError(res, 'Only the seller or admin can update the order status', 403);
       }
       if (['preparing', 'partial', 'delivered'].includes(orderStatus)) {
         const gate = canCompleteOrDeliverOrder(order.paymentStatus, order.orderStatus);
@@ -488,7 +552,7 @@ export const deliverOrderCredentials = async (req: AuthRequest, res: Response) =
     }
     if (!order) return sendError(res, 'Order not found.', 404);
 
-    if (order.seller.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+    if (order.seller?.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
       return sendError(res, 'Only seller or admin can deliver credentials.', 403);
     }
 

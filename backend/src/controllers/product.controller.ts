@@ -4,26 +4,34 @@ import { Product } from '../models/Product';
 import { MasterProduct } from '../models/MasterProduct';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 import { Cache } from '../utils/cache';
+import { slugify, validatePurchaseOptions } from '../utils/d2c';
 
 // GET /api/products
 export const getProducts = async (req: Request, res: Response) => {
   try {
-    const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 12;
+    const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit as string, 10) || 12));
     const skip = (page - 1) * limit;
 
     const filter: any = { status: 'active' };
 
     if (req.query.category) {
-      const categories = (req.query.category as string).split(',');
+      const categories = (req.query.category as string).split(',').map((c) => c.trim()).filter(Boolean);
       filter.category = { $in: categories };
     }
+    if (req.query.featured === 'true') {
+      filter.featured = true;
+    }
     if (req.query.duration) {
-      const durations = (req.query.duration as string).split(',').map(d => {
-        const base = d.trim().replace(/s$/, ''); // remove trailing 's' if any
-        return new RegExp(`^${base}s?$`, 'i');
+      const rawDurations = (req.query.duration as string).split(',').map((d) => d.trim()).filter(Boolean);
+      const regexDurations = rawDurations.map((d) => {
+        const escaped = d.replace(/s$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`^${escaped}s?$`, 'i');
       });
-      filter.duration = { $in: durations };
+      filter.$or = [
+        { duration: { $in: regexDurations } },
+        { purchaseOptions: { $elemMatch: { durationType: { $in: rawDurations }, enabled: true } } },
+      ];
     }
     if (req.query.search) {
       filter.$text = { $search: req.query.search as string };
@@ -108,8 +116,83 @@ export const getProduct = async (req: Request, res: Response) => {
 // POST /api/products
 export const createProduct = async (req: AuthRequest, res: Response) => {
   try {
-    const { category, price, originalPrice, features, duration, masterProductId, planName, deviceLoginCount, deviceLoginType } = req.body;
+    const {
+      category,
+      price,
+      originalPrice,
+      features,
+      duration,
+      masterProductId,
+      planName,
+      deviceLoginCount,
+      deviceLoginType,
+      shortDescription,
+      tags,
+      images,
+      featured,
+      status,
+      slug,
+      purchaseOptions,
+    } = req.body;
     let { title, description, logo } = req.body;
+
+    // D2C Product creation path (Admin-only)
+    if (purchaseOptions !== undefined) {
+      if (req.user.role !== 'admin') {
+        return sendError(res, 'Only StreamKart administrators can create D2C digital products.', 403);
+      }
+
+      let normalizedOptions;
+      try {
+        normalizedOptions = validatePurchaseOptions(purchaseOptions);
+      } catch (valErr: any) {
+        return sendError(res, valErr.message, 400);
+      }
+
+      const enabledOptions = normalizedOptions.filter((o) => o.enabled);
+      const pricePool = enabledOptions.length > 0 ? enabledOptions : normalizedOptions;
+      const lowestOption = pricePool.reduce((min, cur) => (cur.price < min.price ? cur : min), pricePool[0]);
+
+      const rawSlug = slugify(typeof slug === 'string' && slug.trim() ? slug : title);
+      const existingSlug = rawSlug ? await Product.exists({ slug: rawSlug }) : null;
+      const finalSlug = rawSlug
+        ? existingSlug
+          ? `${rawSlug}-${Date.now().toString(36)}`
+          : rawSlug
+        : undefined;
+
+      const allowedStatus = ['draft', 'active', 'inactive'].includes(status) ? status : 'active';
+
+      const product = await Product.create({
+        title,
+        ...(finalSlug ? { slug: finalSlug } : {}),
+        description: typeof description === 'string' ? description : '',
+        shortDescription: typeof shortDescription === 'string' ? shortDescription : '',
+        category,
+        tags: Array.isArray(tags) ? tags.map((t) => String(t).trim()).filter(Boolean) : [],
+        images: Array.isArray(images) ? images.map((img) => String(img).trim()).filter(Boolean) : [],
+        logo: typeof logo === 'string' ? logo : Array.isArray(images) && images[0] ? String(images[0]) : '',
+        featured: Boolean(featured),
+        features: Array.isArray(features) ? features : [],
+        purchaseOptions: normalizedOptions,
+        price: lowestOption.price,
+        ...(lowestOption.originalPrice !== undefined ? { originalPrice: lowestOption.originalPrice } : {}),
+        status: allowedStatus,
+        createdBy: req.user._id,
+        isLegacy: false,
+      });
+
+      Cache.invalidatePrefix('products_');
+      Cache.invalidatePrefix('admin_products_');
+      Cache.invalidate('public_stats');
+      return sendSuccess(res, product, 'D2C product created successfully.', 201);
+    }
+
+    // Legacy product creation fallback
+    const numericPrice = Number(price);
+    if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+      return sendError(res, 'Valid price is required.', 400);
+    }
 
     if (masterProductId) {
       const masterProduct = await MasterProduct.findById(masterProductId);
@@ -126,7 +209,7 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
       description,
       category,
       logo,
-      price,
+      price: numericPrice,
       originalPrice,
       features,
       duration,
@@ -135,7 +218,9 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
       deviceLoginType,
       masterProduct: masterProductId || undefined,
       seller: req.user._id,
-      status: 'active', // Automatically approve products
+      createdBy: req.user._id,
+      status: 'active',
+      isLegacy: true,
     });
 
     Cache.invalidatePrefix('products_');
@@ -153,23 +238,87 @@ export const updateProduct = async (req: AuthRequest, res: Response) => {
     const product = await Product.findById(req.params.id);
     if (!product) return sendError(res, 'Product not found.', 404);
 
-    if (product.seller.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+    const isOwner = product.seller && product.seller.toString() === req.user._id.toString();
+    if (!isOwner && req.user.role !== 'admin') {
       return sendError(res, 'Not authorized.', 403);
     }
-    
-    const updateData = { ...req.body };
-    if (updateData.masterProductId) {
-      const masterProduct = await MasterProduct.findById(updateData.masterProductId);
+
+    // Whitelist updatable fields to prevent mass assignment
+    const allowedFields = [
+      'title',
+      'description',
+      'shortDescription',
+      'category',
+      'tags',
+      'images',
+      'logo',
+      'featured',
+      'features',
+      'duration',
+      'planName',
+      'deviceLoginCount',
+      'deviceLoginType',
+    ];
+
+    const updateData: Record<string, any> = {};
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updateData[field] = req.body[field];
+      }
+    }
+
+    if (req.user.role === 'admin' && req.body.status !== undefined) {
+      if (!['draft', 'active', 'inactive', 'pending'].includes(req.body.status)) {
+        return sendError(res, 'Invalid product status.', 400);
+      }
+      updateData.status = req.body.status;
+    }
+
+    if (req.user.role === 'admin' && req.body.slug !== undefined && typeof req.body.slug === 'string') {
+      const normalizedSlug = slugify(req.body.slug);
+      if (normalizedSlug) {
+        updateData.slug = normalizedSlug;
+      }
+    }
+
+    if (req.body.purchaseOptions !== undefined) {
+      if (req.user.role !== 'admin') {
+        return sendError(res, 'Only StreamKart administrators can manage D2C purchase options.', 403);
+      }
+      try {
+        const normalizedOptions = validatePurchaseOptions(req.body.purchaseOptions);
+        updateData.purchaseOptions = normalizedOptions;
+        const enabledOptions = normalizedOptions.filter((o) => o.enabled);
+        const pricePool = enabledOptions.length > 0 ? enabledOptions : normalizedOptions;
+        const lowestOption = pricePool.reduce((min, cur) => (cur.price < min.price ? cur : min), pricePool[0]);
+        updateData.price = lowestOption.price;
+        updateData.originalPrice = lowestOption.originalPrice;
+      } catch (valErr: any) {
+        return sendError(res, valErr.message, 400);
+      }
+    } else if (req.body.price !== undefined) {
+      const numericPrice = Number(req.body.price);
+      if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+        return sendError(res, 'Invalid price.', 400);
+      }
+      updateData.price = numericPrice;
+      if (req.body.originalPrice !== undefined) {
+        updateData.originalPrice = Number(req.body.originalPrice);
+      }
+    }
+
+    if (req.body.masterProductId) {
+      const masterProduct = await MasterProduct.findById(req.body.masterProductId);
       if (masterProduct && masterProduct.status === 'active') {
         updateData.title = masterProduct.name;
         updateData.logo = masterProduct.imageUrl;
-        updateData.masterProduct = updateData.masterProductId;
+        updateData.masterProduct = req.body.masterProductId;
       } else {
         return sendError(res, 'Invalid or inactive Master Product.', 400);
       }
     }
 
-    const updated = await Product.findByIdAndUpdate(req.params.id, updateData, {
+    const updated = await Product.findByIdAndUpdate(req.params.id, { $set: updateData }, {
       new: true,
       runValidators: true,
     });
@@ -189,7 +338,8 @@ export const deleteProduct = async (req: AuthRequest, res: Response) => {
     const product = await Product.findById(req.params.id);
     if (!product) return sendError(res, 'Product not found.', 404);
 
-    if (product.seller.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+    const isOwner = product.seller && product.seller.toString() === req.user._id.toString();
+    if (!isOwner && req.user.role !== 'admin') {
       return sendError(res, 'Not authorized.', 403);
     }
 

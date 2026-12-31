@@ -167,12 +167,14 @@ export const submitPaymentProof = async (req: AuthRequest, res: Response) => {
           logger.error('Socket emit error for free order message', err);
         }
         
-        await sendPushNotification(
-          order.seller.toString(),
-          'Payment Verified',
-          `A 100% Free Order for ${productName} has been processed. Check your chats.`,
-          'payment'
-        );
+        if (order.seller) {
+          await sendPushNotification(
+            order.seller.toString(),
+            'Payment Verified',
+            `A 100% Free Order for ${productName} has been processed. Check your chats.`,
+            'payment'
+          );
+        }
       } else {
         await PaymentVerification.create({
           orderId: order._id,

@@ -51,7 +51,11 @@ export const canCompleteOrDeliverOrder = (
 
 export const calculateServerDiscount = (
   basePrice: number,
-  coupon?: { discountType: 'percentage' | 'fixed'; discountValue: number } | null
+  coupon?: {
+    discountType: 'percentage' | 'fixed';
+    discountValue: number;
+    maxDiscountAmount?: number | null;
+  } | null
 ): CouponDiscountResult => {
   const safeBase = Number(basePrice);
   if (!Number.isFinite(safeBase) || safeBase < 0) {
@@ -70,6 +74,13 @@ export const calculateServerDiscount = (
   if (coupon.discountType === 'percentage') {
     const pct = Math.max(0, Math.min(100, Number(coupon.discountValue) || 0));
     discountAmount = Number(((safeBase * pct) / 100).toFixed(2));
+    if (
+      coupon.maxDiscountAmount !== undefined &&
+      coupon.maxDiscountAmount !== null &&
+      Number.isFinite(Number(coupon.maxDiscountAmount))
+    ) {
+      discountAmount = Math.min(discountAmount, Math.max(0, Number(coupon.maxDiscountAmount)));
+    }
   } else if (coupon.discountType === 'fixed') {
     discountAmount = Math.max(0, Number(coupon.discountValue) || 0);
   }
@@ -117,7 +128,17 @@ export const resolvePaymentMethodAndStatus = (
   return { paymentMethod: 'upi', initialPaymentStatus: 'pending' };
 };
 
-export const validateCouponForUser = async (couponCode: string, userId: mongoose.Types.ObjectId | string) => {
+export interface CouponValidationContext {
+  subtotal?: number;
+  productId?: mongoose.Types.ObjectId | string;
+  bundleId?: mongoose.Types.ObjectId | string;
+}
+
+export const validateCouponForUser = async (
+  couponCode: string,
+  userId: mongoose.Types.ObjectId | string,
+  context: CouponValidationContext = {}
+) => {
   if (typeof couponCode !== 'string' || !couponCode.trim()) {
     throw new PricingError('Coupon code is required.', 400);
   }
@@ -134,6 +155,35 @@ export const validateCouponForUser = async (couponCode: string, userId: mongoose
 
   if (coupon.usageCount >= coupon.maxUsage) {
     throw new PricingError('Coupon usage limit has been reached.', 400);
+  }
+
+  if (
+    context.subtotal !== undefined &&
+    coupon.minPurchaseAmount > 0 &&
+    context.subtotal < coupon.minPurchaseAmount
+  ) {
+    throw new PricingError(
+      `Minimum purchase amount of ₹${coupon.minPurchaseAmount} is required for this coupon.`,
+      400
+    );
+  }
+
+  if (Array.isArray(coupon.applicableProducts) && coupon.applicableProducts.length > 0 && context.productId) {
+    const allowed = coupon.applicableProducts.some(
+      (id) => id.toString() === context.productId!.toString()
+    );
+    if (!allowed) {
+      throw new PricingError('This coupon is not valid for the selected product.', 400);
+    }
+  }
+
+  if (Array.isArray(coupon.applicableBundles) && coupon.applicableBundles.length > 0 && context.bundleId) {
+    const allowed = coupon.applicableBundles.some(
+      (id) => id.toString() === context.bundleId!.toString()
+    );
+    if (!allowed) {
+      throw new PricingError('This coupon is not valid for the selected bundle.', 400);
+    }
   }
 
   const existingRedemption = await CouponRedemption.findOne({
@@ -188,10 +238,15 @@ export const redeemCouponAtomically = async (
 
 export const creditSellerForVerifiedOrder = async (order: {
   _id: mongoose.Types.ObjectId;
-  seller: mongoose.Types.ObjectId;
+  seller?: mongoose.Types.ObjectId | null;
   amount: number;
   paymentStatus: string;
 }): Promise<boolean> => {
+  // D2C orders owned directly by StreamKart have no third-party seller
+  if (!order.seller) {
+    return false;
+  }
+
   if (!isRevenueEligiblePaymentStatus(order.paymentStatus)) {
     return false;
   }
@@ -217,7 +272,6 @@ export const creditSellerForVerifiedOrder = async (order: {
       status: 'completed',
     });
   } catch (err: any) {
-    // Unique index { order: 1, type: 1 } prevents duplicate seller wallet credits
     if (err?.code === 11000) {
       return false;
     }

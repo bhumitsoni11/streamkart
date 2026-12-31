@@ -20,7 +20,7 @@ router.post(
   '/',
   authenticate,
   authorize('seller', 'admin'),
-  validate(['title', 'category', 'price']),
+  validate(['title', 'category']),
   createProduct
 );
 router.put('/:id', authenticate, authorize('seller', 'admin'), updateProduct);
