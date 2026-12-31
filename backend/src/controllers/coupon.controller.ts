@@ -1,8 +1,11 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { Coupon } from '../models/Coupon';
 import { CouponRedemption } from '../models/CouponRedemption';
+import { Product } from '../models/Product';
+import { Bundle } from '../models/Bundle';
 import { sendSuccess, sendError } from '../utils/response';
 import { AuthRequest } from '../middleware/auth';
+import { calculateServerDiscount, validateCouponForUser, PricingError } from '../utils/pricing';
 
 // Admin: Create a new coupon
 export const createCoupon = async (req: AuthRequest, res: Response) => {
@@ -95,60 +98,53 @@ export const deleteCoupon = async (req: AuthRequest, res: Response) => {
 // Public: Validate coupon during checkout
 export const validateCoupon = async (req: AuthRequest, res: Response) => {
   try {
-    const { couponCode, cartTotal } = req.body;
+    const { couponCode, cartTotal, productId, bundleId } = req.body;
 
     if (!couponCode) return sendError(res, 'Coupon code is required.', 400);
-    if (!cartTotal || cartTotal <= 0) return sendError(res, 'Cart total is required.', 400);
 
-    const code = couponCode.toUpperCase();
-    const coupon = await Coupon.findOne({ code, isActive: true });
-
-    if (!coupon) {
-      return sendError(res, 'Invalid or inactive coupon code.', 404);
+    let serverBaseTotal = Number(cartTotal);
+    if (productId) {
+      const product = await Product.findById(productId).select('price status').lean();
+      if (!product || product.status !== 'active') {
+        return sendError(res, 'Product not found or inactive.', 404);
+      }
+      serverBaseTotal = product.price;
+    } else if (bundleId) {
+      const bundle = await Bundle.findById(bundleId).select('bundlePrice status').lean();
+      if (!bundle || bundle.status !== 'active') {
+        return sendError(res, 'Bundle not found or inactive.', 404);
+      }
+      serverBaseTotal = bundle.bundlePrice;
     }
 
-    if (coupon.expiresAt && new Date() > coupon.expiresAt) {
-      return sendError(res, 'This coupon has expired.', 400);
+    if (!Number.isFinite(serverBaseTotal) || serverBaseTotal <= 0) {
+      return sendError(res, 'Valid cart total is required.', 400);
     }
 
-    if (coupon.usageCount >= coupon.maxUsage) {
-      return sendError(res, 'Coupon usage limit has been reached.', 400);
-    }
+    const coupon = await validateCouponForUser(couponCode, req.user._id);
+    const { originalAmount, discountAmount, finalAmount } = calculateServerDiscount(
+      serverBaseTotal,
+      coupon
+    );
 
-    // Check if THIS user already redeemed it
-    const existingRedemption = await CouponRedemption.findOne({ 
-      couponId: coupon._id, 
-      userId: req.user._id 
-    });
-    
-    if (existingRedemption) {
-      return sendError(res, 'You have already used this coupon.', 400);
-    }
-
-    let discountAmount = 0;
-    if (coupon.discountType === 'percentage') {
-      discountAmount = (cartTotal * coupon.discountValue) / 100;
-    } else {
-      discountAmount = coupon.discountValue;
-    }
-
-    if (discountAmount > cartTotal) {
-      discountAmount = cartTotal;
-    }
-
-    const finalAmount = cartTotal - discountAmount;
-
-    return sendSuccess(res, {
-      originalAmount: cartTotal,
-      discountAmount,
-      finalAmount,
-      couponId: coupon._id,
-      code: coupon.code,
-      discountType: coupon.discountType,
-      discountValue: coupon.discountValue
-    }, 'Coupon applied successfully.', 200);
-
+    return sendSuccess(
+      res,
+      {
+        originalAmount,
+        discountAmount,
+        finalAmount,
+        couponId: coupon._id,
+        code: coupon.code,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+      },
+      'Coupon applied successfully.',
+      200
+    );
   } catch (error: any) {
+    if (error instanceof PricingError) {
+      return sendError(res, error.message, error.statusCode);
+    }
     return sendError(res, error.message, 500);
   }
 };

@@ -8,40 +8,80 @@ import { env } from '../config/env';
 // POST /api/auth/register
 export const register = async (req: AuthRequest, res: Response) => {
   try {
-    const { name, email, phone } = req.body;
     const firebaseUser = req.firebaseUser;
+    if (!firebaseUser || !firebaseUser.uid) {
+      return sendError(res, 'Verified authentication context is required.', 401);
+    }
 
-    let user = await User.findOne({ 
-      $or: [
-        { firebaseUid: firebaseUser.uid },
-        { email: email || firebaseUser.email }
-      ]
-    });
+    const { name, phone } = req.body;
+
+    // Bind strictly to verified Firebase UID — never look up or overwrite UID using req.body.email
+    let user = await User.findOne({ firebaseUid: firebaseUser.uid });
 
     if (user) {
-      // If found by email but UID changed (e.g. Firebase project migration), update UID
-      if (user.firebaseUid !== firebaseUser.uid) {
-        user.firebaseUid = firebaseUser.uid;
+      // Update display name/phone if provided during initial sign-up flow
+      let modified = false;
+      if (typeof name === 'string' && name.trim() && user.name !== name.trim()) {
+        user.name = name.trim().slice(0, 100);
+        modified = true;
+      }
+      if (typeof phone === 'string' && phone.trim() && !user.phone) {
+        user.phone = phone.trim();
+        modified = true;
+      }
+      if (modified) {
         await user.save();
+      }
+
+      if (!user.isVerified && firebaseUser.email) {
+        await sendCustomVerificationEmail(user.email, user.name);
       }
       return sendSuccess(res, user, 'User already exists. Logged in.');
     }
 
-    const isAdmin = env.ADMIN_EMAIL && (email || firebaseUser.email) === env.ADMIN_EMAIL;
+    const verifiedEmail =
+      typeof firebaseUser.email === 'string' && firebaseUser.email.trim()
+        ? firebaseUser.email.trim().toLowerCase()
+        : typeof firebaseUser.phone_number === 'string' && firebaseUser.phone_number.trim()
+        ? `phone.${firebaseUser.uid}@phone.streamkart.invalid`
+        : '';
+
+    if (!verifiedEmail) {
+      return sendError(res, 'Authenticated token does not include a valid email or phone.', 400);
+    }
+
+    // Prevent colliding/overwriting an existing account by email
+    const existingByEmail = await User.findOne({ email: verifiedEmail });
+    if (existingByEmail) {
+      return sendError(res, 'An account with this email already exists.', 409);
+    }
+
+    const isAdmin = Boolean(
+      firebaseUser.email &&
+        firebaseUser.email_verified === true &&
+        env.ADMIN_EMAIL &&
+        firebaseUser.email.trim().toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase()
+    );
 
     user = await User.create({
-      name: name || firebaseUser.name || email?.split('@')[0] || 'User',
-      email: email || firebaseUser.email || '',
-      phone: phone || firebaseUser.phone_number || '',
+      name:
+        (typeof name === 'string' && name.trim() ? name.trim().slice(0, 100) : '') ||
+        firebaseUser.name ||
+        verifiedEmail.split('@')[0] ||
+        'User',
+      email: verifiedEmail,
+      phone:
+        (typeof phone === 'string' ? phone.trim() : '') || firebaseUser.phone_number || '',
       firebaseUid: firebaseUser.uid,
       avatar: firebaseUser.picture || '',
-      isVerified: firebaseUser.email_verified || false,
+      isVerified: Boolean(firebaseUser.email_verified),
       role: isAdmin ? 'admin' : 'user',
     });
 
     await sendWelcomeEmail(user.email, user.name);
-    // Send our gorgeous custom HTML verification email!
-    await sendCustomVerificationEmail(user.email, user.name);
+    if (firebaseUser.email && !user.isVerified) {
+      await sendCustomVerificationEmail(user.email, user.name);
+    }
 
     return sendSuccess(res, user, 'User registered successfully.', 201);
   } catch (error: any) {

@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import { logger } from './logger';
 
 export const sendSuccess = (res: Response, data: any, message = 'Success', statusCode = 200) => {
   return res.status(statusCode).json({
@@ -8,12 +9,19 @@ export const sendSuccess = (res: Response, data: any, message = 'Success', statu
   });
 };
 
-export const sendError = (res: Response, message = 'Server Error', statusCode = 500, errors?: any) => { require('fs').appendFileSync('D:/streamkart/backend/backend_error.log', new Date().toISOString() + ' ' + message + '\n');
-  if (statusCode >= 500) console.error("BACKEND ERROR:", message, errors);
+export const sendError = (res: Response, message = 'Server Error', statusCode = 500, errors?: any) => {
+  const isProd = process.env.NODE_ENV === 'production';
+
+  if (statusCode >= 500) {
+    logger.error('Backend 5xx error:', message, errors || '');
+  }
+
+  const clientMessage = isProd && statusCode >= 500 ? 'Internal Server Error' : message;
+
   return res.status(statusCode).json({
     success: false,
-    message,
-    errors,
+    message: clientMessage,
+    ...(isProd && statusCode >= 500 ? {} : errors !== undefined ? { errors } : {}),
   });
 };
 
