@@ -10,60 +10,90 @@ export interface AuthRequest extends Request {
   firebaseUser?: any;
 }
 
+const buildVerifiedEmail = (decodedToken: any): string | null => {
+  if (typeof decodedToken?.email === 'string' && decodedToken.email.trim()) {
+    return decodedToken.email.trim().toLowerCase();
+  }
+  if (typeof decodedToken?.phone_number === 'string' && decodedToken.phone_number.trim()) {
+    // Deterministic non-colliding placeholder for Firebase Phone OTP accounts without an email
+    return `phone.${decodedToken.uid}@phone.streamkart.invalid`;
+  }
+  return null;
+};
+
 export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const authHeader = req.headers.authorization;
-
-    let token = '';
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      token = 'TEST_TOKEN';
-    } else {
-      token = authHeader.split(' ')[1];
+      return sendError(res, 'Authentication required. Bearer token missing.', 401);
     }
 
-    let decodedToken: any;
-    if (token === 'TEST_TOKEN') {
-      decodedToken = { uid: 'mock-uid', email: 'test@example.com', name: 'Test', picture: '', email_verified: true, phone_number: '' };
-    } else {
-      decodedToken = await firebaseAuth.verifyIdToken(token);
+    const token = authHeader.slice(7).trim();
+    if (!token || token === 'TEST_TOKEN') {
+      return sendError(res, 'Invalid or missing authentication token.', 401);
     }
+
+    const decodedToken = await firebaseAuth.verifyIdToken(token);
+    if (!decodedToken || !decodedToken.uid) {
+      return sendError(res, 'Invalid authentication token.', 401);
+    }
+
     req.firebaseUser = decodedToken;
 
-    let user = await User.findOne({
-      $or: [
-        { firebaseUid: decodedToken.uid },
-        { email: decodedToken.email }
-      ]
-    });
-
-    if (user && user.firebaseUid !== decodedToken.uid) {
-      user.firebaseUid = decodedToken.uid;
-      await user.save();
-    }
+    let user = await User.findOne({ firebaseUid: decodedToken.uid });
 
     if (!user) {
-      // Auto-create user on first login
-      const isAdmin = !!(env.ADMIN_EMAIL && decodedToken.email && decodedToken.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase());
+      const normalizedEmail = buildVerifiedEmail(decodedToken);
+      if (!normalizedEmail) {
+        return sendError(res, 'Authenticated token is missing a valid account identifier.', 401);
+      }
+
+      // Prevent account takeover / UID collision if an email already belongs to a different Firebase UID
+      const existingByEmail = await User.findOne({ email: normalizedEmail });
+      if (existingByEmail) {
+        logger.warn(`Account collision blocked for UID ${decodedToken.uid} on existing email`);
+        return sendError(
+          res,
+          'An account with this email already exists using a different sign-in method.',
+          409
+        );
+      }
+
+      const isAdmin = Boolean(
+        decodedToken.email &&
+          decodedToken.email_verified === true &&
+          env.ADMIN_EMAIL &&
+          decodedToken.email.trim().toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase()
+      );
+
       user = await User.create({
-        name: decodedToken.name || decodedToken.email?.split('@')[0] || 'User',
-        email: decodedToken.email || '',
+        name: decodedToken.name || normalizedEmail.split('@')[0] || 'User',
+        email: normalizedEmail,
         phone: decodedToken.phone_number || '',
         firebaseUid: decodedToken.uid,
         avatar: decodedToken.picture || '',
-        isVerified: decodedToken.email_verified || false,
+        isVerified: Boolean(decodedToken.email_verified),
         role: isAdmin ? 'admin' : 'user',
       });
+    } else if (decodedToken.email_verified === true && !user.isVerified && user.verificationSource !== 'admin') {
+      user.isVerified = true;
+      await user.save();
     }
 
     // Check for active suspension
     if (user.suspensionExpiry && new Date(user.suspensionExpiry) > new Date()) {
-      return sendError(res, `Your account is temporarily suspended due to poor reviews. It will be reactivated on ${new Date(user.suspensionExpiry).toLocaleString()}.`, 403);
+      return sendError(
+        res,
+        `Your account is temporarily suspended due to poor reviews. It will be reactivated on ${new Date(user.suspensionExpiry).toLocaleString()}.`,
+        403
+      );
     }
 
     req.user = user;
     next();
   } catch (error: any) {
-    logger.error('Authentication error:', error.message);
+    logger.warn('Authentication verification failed:', error?.code || error?.message || 'unknown');
     return sendError(res, 'Invalid or expired token.', 401);
   }
 };
+

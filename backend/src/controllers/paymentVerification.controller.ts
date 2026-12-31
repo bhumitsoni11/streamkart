@@ -97,10 +97,23 @@ export const getVerificationRequestById = async (req: AuthRequest, res: Response
 export const approvePayment = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const verification = await PaymentVerification.findById(id);
+    const verification = await PaymentVerification.findOneAndUpdate(
+      { _id: id, status: 'pending_verification' },
+      {
+        $set: {
+          status: 'payment_verified',
+          verifiedAt: new Date(),
+          verifiedBy: req.user._id,
+        },
+      },
+      { new: true }
+    );
 
-    if (!verification) return sendError(res, 'Verification request not found', 404);
-    if (verification.status !== 'pending_verification') return sendError(res, 'Already processed', 400);
+    if (!verification) {
+      const existing = await PaymentVerification.findById(id).lean();
+      if (!existing) return sendError(res, 'Verification request not found', 404);
+      return sendError(res, 'Already processed', 400);
+    }
 
     let orderDoc: any = null;
     let bundleOrderDoc: any = null;
@@ -112,12 +125,6 @@ export const approvePayment = async (req: AuthRequest, res: Response) => {
       bundleOrderDoc = await BundleOrder.findById(verification.orderId).populate('bundle');
       if (!bundleOrderDoc) return sendError(res, 'Bundle Order not found', 404);
     }
-
-    // Update Verification Record
-    verification.status = 'payment_verified';
-    verification.verifiedAt = new Date();
-    verification.verifiedBy = req.user._id;
-    await verification.save();
 
     // Update actual Order
     if (verification.orderType === 'Order' && orderDoc) {
@@ -183,7 +190,9 @@ export const approvePayment = async (req: AuthRequest, res: Response) => {
         io.to(`order_${orderIdStr}`).emit('new_message', populatedMessage);
         io.to(`user_${sellerIdStr}`).emit('new_message', populatedMessage);
         io.to(`user_${buyerIdStr}`).emit('new_message', populatedMessage);
-        io.emit('payment_verified_redirect', { orderId: orderIdStr, userId: buyerIdStr });
+        if (buyerIdStr) {
+          io.to(`user_${buyerIdStr}`).emit('payment_verified_redirect', { orderId: orderIdStr, userId: buyerIdStr });
+        }
       } catch (e) {
         console.error('Socket emit error:', e);
       }
@@ -275,7 +284,9 @@ export const approvePayment = async (req: AuthRequest, res: Response) => {
         io.to(`order_${orderIdStr}`).emit('new_message', populatedMessage);
         io.to(`user_${sellerIdStr}`).emit('new_message', populatedMessage);
         io.to(`user_${buyerIdStr}`).emit('new_message', populatedMessage);
-        io.emit('payment_verified_redirect', { orderId: orderIdStr, userId: buyerIdStr });
+        if (buyerIdStr) {
+          io.to(`user_${buyerIdStr}`).emit('payment_verified_redirect', { orderId: orderIdStr, userId: buyerIdStr });
+        }
       } catch (e) {
         console.error('Socket emit error:', e);
       }
@@ -322,17 +333,24 @@ export const rejectPayment = async (req: AuthRequest, res: Response) => {
 
     if (!rejectionReason) return sendError(res, 'Rejection reason is required.', 400);
 
-    const verification = await PaymentVerification.findById(id);
+    const verification = await PaymentVerification.findOneAndUpdate(
+      { _id: id, status: 'pending_verification' },
+      {
+        $set: {
+          status: 'payment_rejected',
+          rejectionReason,
+          verifiedAt: new Date(),
+          verifiedBy: req.user._id,
+        },
+      },
+      { new: true }
+    );
 
-    if (!verification) return sendError(res, 'Verification request not found', 404);
-    if (verification.status !== 'pending_verification') return sendError(res, 'Already processed', 400);
-
-    // Update Verification Record
-    verification.status = 'payment_rejected';
-    verification.rejectionReason = rejectionReason;
-    verification.verifiedAt = new Date();
-    verification.verifiedBy = req.user._id;
-    await verification.save();
+    if (!verification) {
+      const existing = await PaymentVerification.findById(id).lean();
+      if (!existing) return sendError(res, 'Verification request not found', 404);
+      return sendError(res, 'Already processed', 400);
+    }
 
     let productName = 'Order';
     // Update actual Order
@@ -379,7 +397,6 @@ export const rejectPayment = async (req: AuthRequest, res: Response) => {
       };
 
       if (buyerIdStr) io.to(`user_${buyerIdStr}`).emit('payment_rejected_popup', payload);
-      io.emit('payment_rejected_popup', payload);
     } catch (e) {
       console.error('Socket emit error on reject:', e);
     }

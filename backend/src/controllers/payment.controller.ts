@@ -42,19 +42,35 @@ export const submitPaymentProof = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'No orders provided for verification.', 400);
     }
 
-    // --- COUPON VALIDATION & REDEMPTION (Race Condition Prevention) ---
-    const ordersToCheck = [];
+    // --- OWNERSHIP VERIFICATION & COUPON REDEMPTION ---
+    const ordersToCheck: any[] = [];
     if (orderIds.length > 0) {
       const orders = await Order.find({ _id: { $in: orderIds } });
+      if (orders.length !== orderIds.length) {
+        return sendError(res, 'One or more orders were not found.', 404);
+      }
+      for (const o of orders) {
+        if (o.user.toString() !== req.user._id.toString()) {
+          return sendError(res, 'Not authorized to submit payment proof for another user order.', 403);
+        }
+      }
       ordersToCheck.push(...orders);
     }
     if (bundleOrderIds.length > 0) {
       const bundleOrders = await mongoose.model('BundleOrder').find({ _id: { $in: bundleOrderIds } });
+      if (bundleOrders.length !== bundleOrderIds.length) {
+        return sendError(res, 'One or more bundle orders were not found.', 404);
+      }
+      for (const bo of bundleOrders) {
+        if (bo.user.toString() !== req.user._id.toString()) {
+          return sendError(res, 'Not authorized to submit payment proof for another user bundle order.', 403);
+        }
+      }
       ordersToCheck.push(...bundleOrders);
     }
 
     // Check if a screenshot is actually required
-    const isTotallyFree = ordersToCheck.every(o => o.amount === 0);
+    const isTotallyFree = ordersToCheck.length > 0 && ordersToCheck.every(o => o.amount === 0);
     if (!isTotallyFree && screenshot === 'FREE_ORDER') {
       return sendError(res, 'Payment screenshot is required for orders with a payable amount.', 400);
     }

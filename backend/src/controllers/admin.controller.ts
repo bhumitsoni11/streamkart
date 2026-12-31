@@ -104,9 +104,10 @@ export const getUsers = async (req: Request, res: Response) => {
       filter.isVerified = { $ne: true };
     }
     if (req.query.search) {
+      const escapedSearch = String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = [
-        { name: { $regex: req.query.search, $options: 'i' } },
-        { email: { $regex: req.query.search, $options: 'i' } },
+        { name: { $regex: escapedSearch, $options: 'i' } },
+        { email: { $regex: escapedSearch, $options: 'i' } },
       ];
     }
 
@@ -429,7 +430,11 @@ export const deleteProduct = async (req: AuthRequest, res: Response) => {
 // POST /api/admin/reconcile-earnings
 export const reconcileEarnings = async (req: AuthRequest, res: Response) => {
   try {
-    const completedOrders = await Order.find({ orderStatus: 'completed' });
+    const completedOrders = await Order.find({
+      orderStatus: 'completed',
+      paymentStatus: { $in: ['paid', 'payment_verified'] },
+      amount: { $gt: 0 },
+    });
     let creditedCount = 0;
 
     for (const order of completedOrders) {
@@ -437,18 +442,24 @@ export const reconcileEarnings = async (req: AuthRequest, res: Response) => {
       if (!existingTx) {
         const transactionId = 'TXN_REC_' + crypto.randomBytes(6).toString('hex').toUpperCase();
         const grossAmount = order.amount || 0;
-        const platformCommission = Number(((grossAmount || 0) * 0.05).toFixed(2)); const netEarning = Number((grossAmount - platformCommission).toFixed(2));
+        const platformCommission = Number(((grossAmount || 0) * 0.05).toFixed(2));
+        const netEarning = Number((grossAmount - platformCommission).toFixed(2));
 
-        await Transaction.create({
-          transactionId,
-          order: order._id,
-          seller: order.seller,
-          grossAmount,
-          platformCommission,
-          netEarning,
-          type: 'credit',
-          status: 'completed'
-        });
+        try {
+          await Transaction.create({
+            transactionId,
+            order: order._id,
+            seller: order.seller,
+            grossAmount,
+            platformCommission,
+            netEarning,
+            type: 'credit',
+            status: 'completed'
+          });
+        } catch (txErr: any) {
+          if (txErr?.code === 11000) continue;
+          throw txErr;
+        }
 
         await User.findByIdAndUpdate(order.seller, {
           $inc: { walletBalance: netEarning }

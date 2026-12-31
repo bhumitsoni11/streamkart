@@ -3,6 +3,16 @@ import { env } from '../config/env';
 import { logger } from '../utils/logger';
 import { firebaseAuth } from '../config/firebase';
 
+const escapeHtml = (input: unknown): string => {
+  const str = String(input ?? '');
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
 const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
   port: 465,
@@ -10,11 +20,6 @@ const transporter = nodemailer.createTransport({
   auth: {
     user: env.SMTP_USER,
     pass: env.SMTP_PASS,
-  },
-  tls: {
-    // Bypasses OpenSSL 3.0 DECODER routines::unsupported errors 
-    // often caused by Windows Antivirus (like Kaspersky/ESET) intercepting local TLS traffic
-    rejectUnauthorized: false,
   },
 });
 
@@ -24,6 +29,11 @@ export const sendSupportTicketEmail = async (topic: string, subject: string, des
       logger.warn('SMTP credentials not configured. Skipping support ticket email.');
       return false;
     }
+
+    const safeEmail = escapeHtml(customerEmail);
+    const safeTopic = escapeHtml(topic);
+    const safeSubject = escapeHtml(subject);
+    const safeDescription = escapeHtml(description);
 
     const mailOptions = {
       from: `"StreamKart Support" <${env.SMTP_USER}>`,
@@ -124,19 +134,19 @@ export const sendSupportTicketEmail = async (topic: string, subject: string, des
     <div class="content">
       <div class="field">
         <div class="field-label">Customer Email</div>
-        <div class="field-value"><a href="mailto:${customerEmail}" style="color: #4f46e5; text-decoration: none;">${customerEmail}</a></div>
+        <div class="field-value"><a href="mailto:${safeEmail}" style="color: #4f46e5; text-decoration: none;">${safeEmail}</a></div>
       </div>
       <div class="field">
         <div class="field-label">Topic</div>
-        <div class="field-value">${topic}</div>
+        <div class="field-value">${safeTopic}</div>
       </div>
       <div class="field" style="border-bottom: none;">
         <div class="field-label">Subject</div>
-        <div class="field-value">${subject}</div>
+        <div class="field-value">${safeSubject}</div>
       </div>
       
       <div class="field-label" style="margin-top: 24px;">Message Details</div>
-      <div class="desc-box">${description}</div>
+      <div class="desc-box">${safeDescription}</div>
     </div>
     <div class="footer">
       <p>&copy; ${new Date().getFullYear()} Streamkart Marketplace. All rights reserved.</p>
@@ -251,7 +261,7 @@ export const sendCustomVerificationEmail = async (email: string, displayName: st
       <h1 class="title">Welcome to Streamkart!</h1>
     </div>
     <div class="content">
-      <div class="greeting">Hi ${displayName || 'there'},</div>
+      <div class="greeting">Hi ${escapeHtml(displayName || 'there')},</div>
       <p>Thank you for joining Streamkart &mdash; your ultimate digital subscription marketplace. We're thrilled to have you on board!</p>
       <p>Before you get started exploring and managing your subscriptions seamlessly, please verify your email address by clicking the button below.</p>
       
@@ -323,7 +333,7 @@ export const sendCustomPasswordResetEmail = async (email: string, displayName?: 
       <h1 class="title">Reset Your Password</h1>
     </div>
     <div class="content">
-      <div class="greeting">Hello ${displayName || 'there'},</div>
+      <div class="greeting">Hello ${escapeHtml(displayName || 'there')},</div>
       <p>We received a request to reset the password for your Streamkart account. Don't worry, we've got you covered!</p>
       <p>Simply click the button below to securely set a new password and regain access to your account.</p>
       
@@ -415,13 +425,13 @@ export const sendRequestFulfilledEmail = async (email: string, name: string, pro
       <h1 class="title">Your Request is Fulfilled!</h1>
     </div>
     <div class="content">
-      <div class="greeting">Great news, ${name || 'there'}!</div>
+      <div class="greeting">Great news, ${escapeHtml(name || 'there')}!</div>
       <p>The product you requested has been officially listed on the marketplace by a verified seller and is ready for you to purchase.</p>
       
       <div class="details-box">
-        <strong>Product:</strong> ${productName}<br>
-        <strong>Price:</strong> ₹${price}<br>
-        <strong>Listed by:</strong> ${sellerName}
+        <strong>Product:</strong> ${escapeHtml(productName)}<br>
+        <strong>Price:</strong> ₹${escapeHtml(price)}<br>
+        <strong>Listed by:</strong> ${escapeHtml(sellerName)}
       </div>
 
       <p>Click the button below to complete your purchase instantly before it's gone!</p>
@@ -519,7 +529,7 @@ export const sendSellerSuspensionEmail = async (email: string, name: string) => 
       <h1 class="title">Action Required: Seller Account Suspended</h1>
     </div>
     <div class="content">
-      <div class="greeting">Hi ${name},</div>
+      <div class="greeting">Hi ${escapeHtml(name)},</div>
       <p>We are writing to inform you that your seller account has been temporarily suspended for 24 hours.</p>
       <p>This action was taken automatically because you have received more than 4 reviews with a rating of less than 3 stars. Maintaining a high quality of service is crucial to our marketplace.</p>
       <p><strong>What happens next?</strong><br/>
@@ -558,8 +568,8 @@ export const sendBundlePurchaseConfirmation = async (email: string, name: string
       subject: `Order Confirmed: ${bundleTitle}`,
       html: `
         <div style="font-family: sans-serif; padding: 20px;">
-          <h2>Hi ${name}, your bundle purchase is confirmed!</h2>
-          <p>You have successfully purchased <strong>${bundleTitle}</strong>.</p>
+          <h2>Hi ${escapeHtml(name)}, your bundle purchase is confirmed!</h2>
+          <p>You have successfully purchased <strong>${escapeHtml(bundleTitle)}</strong>.</p>
           <p>The seller has been notified and will begin delivering the credentials for each product in your bundle separately. You can track the progress in your dashboard chat.</p>
         </div>
       `,
@@ -580,8 +590,8 @@ export const sendPartialBundleDelivery = async (email: string, name: string, bun
       subject: `Credentials Delivered for ${productName} (Bundle: ${bundleTitle})`,
       html: `
         <div style="font-family: sans-serif; padding: 20px;">
-          <h2>Hi ${name},</h2>
-          <p>Your credentials for <strong>${productName}</strong> have been delivered securely in your chat.</p>
+          <h2>Hi ${escapeHtml(name)},</h2>
+          <p>Your credentials for <strong>${escapeHtml(productName)}</strong> have been delivered securely in your chat.</p>
           <p>Log in to your dashboard to view them.</p>
         </div>
       `,
@@ -602,8 +612,8 @@ export const sendBundleCompleteDelivery = async (email: string, name: string, bu
       subject: `Complete Bundle Delivered: ${bundleTitle}`,
       html: `
         <div style="font-family: sans-serif; padding: 20px;">
-          <h2>Hi ${name},</h2>
-          <p>Great news! All products in your <strong>${bundleTitle}</strong> bundle have been fully delivered.</p>
+          <h2>Hi ${escapeHtml(name)},</h2>
+          <p>Great news! All products in your <strong>${escapeHtml(bundleTitle)}</strong> bundle have been fully delivered.</p>
           <p>You can now log in to your dashboard to access all your credentials.</p>
         </div>
       `,

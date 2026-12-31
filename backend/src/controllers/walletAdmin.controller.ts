@@ -80,13 +80,25 @@ export const getAdminWalletTopupById = async (req: AuthRequest, res: Response) =
 // POST /api/admin/wallet-topups/:id/approve
 export const approveWalletTopup = async (req: AuthRequest, res: Response) => {
   try {
-    const topup = await WalletTopup.findById(req.params.id);
-    if (!topup) return sendError(res, 'Top-up request not found.', 404);
-    if (topup.status !== 'pending_verification') {
-      return sendError(res, `Top-up request is already ${topup.status}.`, 400);
+    const topup = await WalletTopup.findOneAndUpdate(
+      { _id: req.params.id, status: 'pending_verification' },
+      {
+        $set: {
+          status: 'completed',
+          verifiedAt: new Date(),
+          verifiedBy: req.user._id,
+        },
+      },
+      { new: true }
+    );
+
+    if (!topup) {
+      const existing = await WalletTopup.findById(req.params.id).lean();
+      if (!existing) return sendError(res, 'Top-up request not found.', 404);
+      return sendError(res, `Top-up request is already ${existing.status}.`, 400);
     }
 
-    // Atomically credit user balance
+    // Atomically credit user balance only after atomic status transition
     const user = await User.findByIdAndUpdate(
       topup.user,
       {
@@ -96,11 +108,6 @@ export const approveWalletTopup = async (req: AuthRequest, res: Response) => {
     );
 
     if (!user) return sendError(res, 'User not found.', 404);
-
-    topup.status = 'completed';
-    topup.verifiedAt = new Date();
-    topup.verifiedBy = req.user._id;
-    await topup.save();
 
     // Real-time socket notification to buyer
     try {
@@ -151,17 +158,24 @@ export const rejectWalletTopup = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Please provide a reason for rejecting the top-up.', 400);
     }
 
-    const topup = await WalletTopup.findById(req.params.id);
-    if (!topup) return sendError(res, 'Top-up request not found.', 404);
-    if (topup.status !== 'pending_verification') {
-      return sendError(res, `Top-up request is already ${topup.status}.`, 400);
-    }
+    const topup = await WalletTopup.findOneAndUpdate(
+      { _id: req.params.id, status: 'pending_verification' },
+      {
+        $set: {
+          status: 'rejected',
+          rejectionReason: rejectionReason.trim(),
+          verifiedAt: new Date(),
+          verifiedBy: req.user._id,
+        },
+      },
+      { new: true }
+    );
 
-    topup.status = 'rejected';
-    topup.rejectionReason = rejectionReason.trim();
-    topup.verifiedAt = new Date();
-    topup.verifiedBy = req.user._id;
-    await topup.save();
+    if (!topup) {
+      const existing = await WalletTopup.findById(req.params.id).lean();
+      if (!existing) return sendError(res, 'Top-up request not found.', 404);
+      return sendError(res, `Top-up request is already ${existing.status}.`, 400);
+    }
 
     // Emit live socket event to the user
     try {
@@ -253,18 +267,25 @@ export const approveBuyerRefund = async (req: AuthRequest, res: Response) => {
   try {
     const { transactionReference, adminNote } = req.body;
 
-    const refund = await BuyerWithdrawal.findById(req.params.id);
-    if (!refund) return sendError(res, 'Refund request not found.', 404);
-    if (refund.status !== 'pending') {
-      return sendError(res, `Refund request is already ${refund.status}.`, 400);
-    }
+    const refund = await BuyerWithdrawal.findOneAndUpdate(
+      { _id: req.params.id, status: 'pending' },
+      {
+        $set: {
+          status: 'completed',
+          transactionReference: (transactionReference || '').trim(),
+          adminNote: (adminNote || '').trim(),
+          processedAt: new Date(),
+          processedBy: req.user._id,
+        },
+      },
+      { new: true }
+    );
 
-    refund.status = 'completed';
-    refund.transactionReference = (transactionReference || '').trim();
-    refund.adminNote = (adminNote || '').trim();
-    refund.processedAt = new Date();
-    refund.processedBy = req.user._id;
-    await refund.save();
+    if (!refund) {
+      const existing = await BuyerWithdrawal.findById(req.params.id).lean();
+      if (!existing) return sendError(res, 'Refund request not found.', 404);
+      return sendError(res, `Refund request is already ${existing.status}.`, 400);
+    }
 
     // Real-time socket notification to buyer
     try {
@@ -304,10 +325,24 @@ export const rejectBuyerRefund = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Please provide a reason for rejecting the refund request.', 400);
     }
 
-    const refund = await BuyerWithdrawal.findById(req.params.id);
-    if (!refund) return sendError(res, 'Refund request not found.', 404);
-    if (refund.status !== 'pending') {
-      return sendError(res, `Refund request is already ${refund.status}.`, 400);
+    const refund = await BuyerWithdrawal.findOneAndUpdate(
+      { _id: req.params.id, status: 'pending' },
+      {
+        $set: {
+          status: 'rejected',
+          rejectionReason: rejectionReason.trim(),
+          adminNote: (adminNote || '').trim(),
+          processedAt: new Date(),
+          processedBy: req.user._id,
+        },
+      },
+      { new: true }
+    );
+
+    if (!refund) {
+      const existing = await BuyerWithdrawal.findById(req.params.id).lean();
+      if (!existing) return sendError(res, 'Refund request not found.', 404);
+      return sendError(res, `Refund request is already ${existing.status}.`, 400);
     }
 
     // Atomically refund the amount back into buyer's wallet balance
@@ -320,13 +355,6 @@ export const rejectBuyerRefund = async (req: AuthRequest, res: Response) => {
     );
 
     if (!user) return sendError(res, 'User not found.', 404);
-
-    refund.status = 'rejected';
-    refund.rejectionReason = rejectionReason.trim();
-    refund.adminNote = (adminNote || '').trim();
-    refund.processedAt = new Date();
-    refund.processedBy = req.user._id;
-    await refund.save();
 
     // Real-time socket notification to buyer
     try {

@@ -19,8 +19,6 @@ import { authorize } from '../middleware/authorize';
 
 const router = Router();
 
-router.get('/debug-stats', getDashboardStats);
-
 router.use(authenticate, authorize('admin'));
 
 router.post('/reconcile-earnings', reconcileEarnings);

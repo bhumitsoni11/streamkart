@@ -264,18 +264,24 @@ export const approvePayout = async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
     const { transactionReference, adminNote } = req.body;
 
-    const withdrawal = await Withdrawal.findById(id).populate('seller', 'name email phone');
-    if (!withdrawal) return sendError(res, 'Withdrawal request not found.', 404);
+    const withdrawal = await Withdrawal.findOneAndUpdate(
+      { _id: id, status: 'pending' },
+      {
+        $set: {
+          status: 'completed',
+          transactionReference: transactionReference || '',
+          adminNote: adminNote || '',
+          processedAt: new Date(),
+        },
+      },
+      { new: true }
+    ).populate('seller', 'name email phone');
 
-    if (withdrawal.status !== 'pending') {
-      return sendError(res, `This withdrawal is already ${withdrawal.status}.`, 400);
+    if (!withdrawal) {
+      const existing = await Withdrawal.findById(id).lean();
+      if (!existing) return sendError(res, 'Withdrawal request not found.', 404);
+      return sendError(res, `This withdrawal is already ${existing.status}.`, 400);
     }
-
-    withdrawal.status = 'completed';
-    withdrawal.transactionReference = transactionReference || '';
-    withdrawal.adminNote = adminNote || '';
-    withdrawal.processedAt = new Date();
-    await withdrawal.save();
 
     // Mark matching debit transaction as completed
     await Transaction.findOneAndUpdate(
@@ -318,19 +324,25 @@ export const rejectPayout = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'A rejection reason is required.', 400);
     }
 
-    const withdrawal = await Withdrawal.findById(id).populate('seller', 'name email phone');
-    if (!withdrawal) return sendError(res, 'Withdrawal request not found.', 404);
+    const withdrawal = await Withdrawal.findOneAndUpdate(
+      { _id: id, status: 'pending' },
+      {
+        $set: {
+          status: 'rejected',
+          adminNote: rejectionReason.trim(),
+          processedAt: new Date(),
+        },
+      },
+      { new: true }
+    ).populate('seller', 'name email phone');
 
-    if (withdrawal.status !== 'pending') {
-      return sendError(res, `This withdrawal is already ${withdrawal.status}.`, 400);
+    if (!withdrawal) {
+      const existing = await Withdrawal.findById(id).lean();
+      if (!existing) return sendError(res, 'Withdrawal request not found.', 404);
+      return sendError(res, `This withdrawal is already ${existing.status}.`, 400);
     }
 
-    withdrawal.status = 'rejected';
-    withdrawal.adminNote = rejectionReason.trim();
-    withdrawal.processedAt = new Date();
-    await withdrawal.save();
-
-    // Refund funds back to seller wallet
+    // Refund funds back to seller wallet (only once due to atomic status transition)
     await User.findByIdAndUpdate(withdrawal.seller._id, {
       $inc: { walletBalance: withdrawal.amount },
     });

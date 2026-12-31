@@ -13,143 +13,167 @@ import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 import { getIO } from '../socket';
 import { sendPushNotification } from '../services/notification.service';
 
+import {
+  calculateServerDiscount,
+  canCompleteOrDeliverOrder,
+  creditSellerForVerifiedOrder,
+  PricingError,
+  redeemCouponAtomically,
+  resolvePaymentMethodAndStatus,
+  validateCouponForUser,
+} from '../utils/pricing';
+import { CouponRedemption } from '../models/CouponRedemption';
+
 // POST /api/orders
 export const createOrder = async (req: AuthRequest, res: Response) => {
+  let walletDeductedAmount = 0;
+  let redeemedCouponId: mongoose.Types.ObjectId | null = null;
+  const orderId = new mongoose.Types.ObjectId();
+
   try {
-    const { productId, paymentMethod, paymentId, sessionId, couponCode, cartTotal } = req.body;
+    const { productId, paymentMethod, paymentId, sessionId, couponCode } = req.body;
 
     const product = await Product.findById(productId);
     if (!product) return sendError(res, 'Product not found.', 404);
     if (product.status !== 'active') return sendError(res, 'Product is not available.', 400);
+    if (product.seller.toString() === req.user._id.toString()) {
+      return sendError(res, 'You cannot purchase your own listing.', 400);
+    }
 
-    
-      let finalAmount = product.price;
-      let discountAmount = 0;
-      let appliedCouponId = undefined;
-      let finalPaymentStatus: any = paymentMethod === 'coupon' ? 'not_required' : paymentMethod === 'wallet' ? 'payment_verified' : 'pending';
+    let appliedCoupon: any = null;
+    if (couponCode) {
+      appliedCoupon = await validateCouponForUser(couponCode, req.user._id);
+    }
 
-      if (couponCode) {
-        const coupon = await Coupon.findOne({ code: couponCode.toUpperCase(), isActive: true });
-        if (coupon && coupon.usageCount < coupon.maxUsage) {
-          appliedCouponId = coupon._id;
-          if (coupon.discountType === 'percentage') {
-            discountAmount = (product.price * coupon.discountValue) / 100;
-          } else if (coupon.discountType === 'fixed' && cartTotal) {
-            // Proportional discount
-            discountAmount = coupon.discountValue * (product.price / cartTotal);
-          } else if (coupon.discountType === 'fixed') {
-            discountAmount = coupon.discountValue; // Fallback
-          }
+    const { originalAmount, discountAmount, finalAmount } = calculateServerDiscount(
+      product.price,
+      appliedCoupon
+    );
 
-          if (discountAmount > product.price) discountAmount = product.price;
-          finalAmount = product.price - discountAmount;
-          
-          if (finalAmount <= 0) {
-            finalAmount = 0;
-            finalPaymentStatus = 'not_required';
-          }
-        }
-      }
+    const { paymentMethod: validatedMethod, initialPaymentStatus } = resolvePaymentMethodAndStatus(
+      paymentMethod,
+      finalAmount,
+      Boolean(appliedCoupon)
+    );
 
-      // If paying with wallet, atomically deduct amount from user's balance
-      if (paymentMethod === 'wallet' && finalAmount > 0) {
-        const updatedUser = await User.findOneAndUpdate(
-          { _id: req.user._id, walletBalance: { $gte: finalAmount } },
-          { $inc: { walletBalance: -finalAmount } },
-          { new: true }
-        );
+    let finalPaymentStatus: any = initialPaymentStatus;
 
-        if (!updatedUser) {
-          return sendError(res, 'Insufficient wallet balance for this purchase. Please top up your wallet.', 400);
-        }
-
-        finalPaymentStatus = 'payment_verified';
-
-        // Emit live wallet update to the buyer
-        try {
-          const io = getIO();
-          io.to(`user_${req.user._id.toString()}`).emit('wallet_updated', {
-            walletBalance: updatedUser.walletBalance,
-            change: -finalAmount,
-            reason: 'product_purchase',
-            productId: product._id,
-          });
-        } catch (e) {}
-      }
-
-      const initialTimeline = [{ status: 'placed', date: new Date() }];
-      if (finalPaymentStatus === 'payment_verified' || finalPaymentStatus === 'not_required') {
-        initialTimeline.push({ status: 'payment_verified', date: new Date() });
-      }
-
-      const order = await Order.create({
-        user: req.user._id,
-        product: product._id,
-        seller: product.seller,
-        amount: finalAmount,
-        originalAmount: product.price,
-        discountAmount,
-        finalAmount,
-        couponCode: appliedCouponId ? couponCode.toUpperCase() : undefined,
-        couponId: appliedCouponId,
-        paymentMethod: paymentMethod || 'wallet',
-        paymentId: paymentId || '',
-        sessionId,
-        paymentStatus: finalPaymentStatus,
-        orderStatus: 'placed',
-        timeline: initialTimeline,
-      });
-
-      // Increment product sales
-      await Product.findByIdAndUpdate(productId, { $inc: { totalSales: 1 } });
-
-      // If paid via wallet or free, auto-generate chat messages immediately
-      if (finalPaymentStatus === 'payment_verified' || finalPaymentStatus === 'not_required') {
-        try {
-          await Message.create({
-            orderId: order._id,
-            onModel: 'Order',
-            senderId: req.user._id,
-            content: `Hey, I've purchased ${product.title} | Duration: ${product.duration || '1 month'} | Price: ₹${finalAmount} via StreamKart Wallet. Please provide the required credentials.`,
-            type: 'text',
-            status: 'sent',
-            metadata: { isAutomatedPurchaseMessage: true },
-          });
-
-          await Message.create({
-            orderId: order._id,
-            onModel: 'Order',
-            senderId: product.seller,
-            content: 'Payment completed via StreamKart Wallet. Waiting for seller to share credentials.',
-            type: 'system',
-            status: 'sent',
-          });
-        } catch (e) {
-          console.error('Failed to create initial wallet purchase chat messages:', e);
-        }
-      }
-
-      // Notify seller with push & in-app notification
-      await sendPushNotification(
-        product.seller.toString(),
-        'New Order Received',
-        `A customer purchased ${product.title}.`,
-        'order',
-        `/dashboard/chats/${order._id}`,
-        {
-          type: 'NEW_ORDER',
-          orderId: order._id.toString(),
-          productId: product._id.toString(),
-          chatId: order._id.toString(),
-          eventKey: `NEW_ORDER_${order._id}`,
-        }
+    // Atomically deduct wallet balance before order creation
+    if (initialPaymentStatus === 'wallet_pending') {
+      const updatedUser = await User.findOneAndUpdate(
+        { _id: req.user._id, walletBalance: { $gte: finalAmount } },
+        { $inc: { walletBalance: -finalAmount } },
+        { new: true }
       );
 
-      return sendSuccess(res, order, 'Order placed successfully.', 201);
-    } catch (error: any) {
-      return sendError(res, error.message);
+      if (!updatedUser) {
+        return sendError(res, 'Insufficient wallet balance for this purchase. Please top up your wallet.', 400);
+      }
+
+      walletDeductedAmount = finalAmount;
+      finalPaymentStatus = 'payment_verified';
+
+      try {
+        const io = getIO();
+        io.to(`user_${req.user._id.toString()}`).emit('wallet_updated', {
+          walletBalance: updatedUser.walletBalance,
+          change: -finalAmount,
+          reason: 'product_purchase',
+          productId: product._id,
+        });
+      } catch (e) {}
     }
-  };
+
+    // Redeem coupon atomically for instant orders (wallet or 100%-free coupon)
+    if (appliedCoupon && finalPaymentStatus !== 'pending') {
+      await redeemCouponAtomically(appliedCoupon._id, req.user._id, orderId);
+      redeemedCouponId = appliedCoupon._id;
+    }
+
+    const initialTimeline = [{ status: 'placed', date: new Date() }];
+    if (finalPaymentStatus === 'payment_verified' || finalPaymentStatus === 'not_required') {
+      initialTimeline.push({ status: 'payment_verified', date: new Date() });
+    }
+
+    const order = await Order.create({
+      _id: orderId,
+      user: req.user._id,
+      product: product._id,
+      seller: product.seller,
+      amount: finalAmount,
+      originalAmount,
+      discountAmount,
+      finalAmount,
+      couponCode: appliedCoupon ? appliedCoupon.code : undefined,
+      couponId: appliedCoupon ? appliedCoupon._id : undefined,
+      paymentMethod: validatedMethod,
+      paymentId: typeof paymentId === 'string' ? paymentId : '',
+      sessionId: typeof sessionId === 'string' ? sessionId : undefined,
+      paymentStatus: finalPaymentStatus,
+      orderStatus: 'placed',
+      timeline: initialTimeline,
+    });
+
+    // Increment product sales
+    await Product.findByIdAndUpdate(productId, { $inc: { totalSales: 1 } });
+
+    // If paid via wallet or free, auto-generate chat messages immediately
+    if (finalPaymentStatus === 'payment_verified' || finalPaymentStatus === 'not_required') {
+      try {
+        await Message.create({
+          orderId: order._id,
+          onModel: 'Order',
+          senderId: req.user._id,
+          content: `Hey, I've purchased ${product.title} | Duration: ${product.duration || '1 month'} | Price: ₹${finalAmount} via StreamKart Wallet. Please provide the required credentials.`,
+          type: 'text',
+          status: 'sent',
+          metadata: { isAutomatedPurchaseMessage: true },
+        });
+
+        await Message.create({
+          orderId: order._id,
+          onModel: 'Order',
+          senderId: product.seller,
+          content: 'Payment completed via StreamKart Wallet. Waiting for seller to share credentials.',
+          type: 'system',
+          status: 'sent',
+        });
+      } catch (e) {
+        console.error('Failed to create initial wallet purchase chat messages:', e);
+      }
+    }
+
+    // Notify seller with push & in-app notification
+    await sendPushNotification(
+      product.seller.toString(),
+      'New Order Received',
+      `A customer purchased ${product.title}.`,
+      'order',
+      `/dashboard/chats/${order._id}`,
+      {
+        type: 'NEW_ORDER',
+        orderId: order._id.toString(),
+        productId: product._id.toString(),
+        chatId: order._id.toString(),
+        eventKey: `NEW_ORDER_${order._id}`,
+      }
+    );
+
+    return sendSuccess(res, order, 'Order placed successfully.', 201);
+  } catch (error: any) {
+    if (walletDeductedAmount > 0) {
+      await User.findByIdAndUpdate(req.user._id, { $inc: { walletBalance: walletDeductedAmount } }).catch(() => {});
+    }
+    if (redeemedCouponId) {
+      await CouponRedemption.deleteOne({ couponId: redeemedCouponId, userId: req.user._id, orderId }).catch(() => {});
+      await Coupon.findByIdAndUpdate(redeemedCouponId, { $inc: { usageCount: -1 } }).catch(() => {});
+    }
+    if (error instanceof PricingError) {
+      return sendError(res, error.message, error.statusCode);
+    }
+    return sendError(res, error.message);
+  }
+};
 
 // GET /api/orders
 export const getMyOrders = async (req: AuthRequest, res: Response) => {
@@ -259,52 +283,43 @@ export const getOrder = async (req: AuthRequest, res: Response) => {
 export const updateOrderStatus = async (req: AuthRequest, res: Response) => {
   try {
     const { orderStatus } = req.body;
+    const allowedStatuses = ['placed', 'preparing', 'partial', 'delivered', 'completed', 'cancelled'];
+    if (!orderStatus || !allowedStatuses.includes(orderStatus)) {
+      return sendError(res, 'Invalid order status.', 400);
+    }
 
     let order: any = await Order.findById(req.params.id);
     if (!order) {
-      
       order = await BundleOrder.findById(req.params.id);
     }
     if (!order) return sendError(res, 'Order not found.', 404);
 
     // Authorization checks
     if (orderStatus === 'completed') {
-      console.log('Completing order. Buyer:', order.user.toString(), 'Current user:', req.user._id.toString(), 'Role:', req.user.role);
       if (order.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
         return sendError(res, 'Only the buyer can complete the order', 403);
       }
-      
-      // Handle Seller Earnings safely
+
+      const gate = canCompleteOrDeliverOrder(order.paymentStatus, order.orderStatus);
+      if (!gate.allowed) {
+        return sendError(res, gate.reason || 'Order cannot be completed.', 400);
+      }
+
+      // Credit seller only when payment is genuinely verified/paid (idempotent via unique index)
       try {
-        const existingTx = await Transaction.findOne({ order: order._id, type: 'credit' });
-        if (!existingTx) {
-          const transactionId = 'TXN_' + crypto.randomBytes(8).toString('hex').toUpperCase();
-          const grossAmount = order.amount || 0;
-          const platformCommission = Number(((grossAmount || 0) * 0.05).toFixed(2)); // Configurable commission
-          const netEarning = grossAmount - platformCommission;
-
-          const newTx = await Transaction.create({
-            transactionId,
-            order: order._id,
-            seller: order.seller,
-            grossAmount,
-            platformCommission,
-            netEarning,
-            type: 'credit',
-            status: 'completed'
-          });
-
-          await User.findByIdAndUpdate(order.seller, {
-            $inc: { walletBalance: netEarning }
-          });
-          console.log(`Seller ${order.seller} credited ₹${netEarning} for order ${order._id}`);
-        }
+        await creditSellerForVerifiedOrder(order);
       } catch (err) {
         console.error('Failed to process seller earning during completion:', err);
       }
     } else {
       if (order.seller.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
         return sendError(res, 'Only the seller can update the order status', 403);
+      }
+      if (['preparing', 'partial', 'delivered'].includes(orderStatus)) {
+        const gate = canCompleteOrDeliverOrder(order.paymentStatus, order.orderStatus);
+        if (!gate.allowed) {
+          return sendError(res, gate.reason || 'Order payment is not verified.', 400);
+        }
       }
     }
 
@@ -413,7 +428,8 @@ export const sendOrderMessage = async (req: AuthRequest, res: Response) => {
 
     const isOwner = order.user?.toString() === req.user._id.toString();
     const isSeller = order.seller?.toString() === req.user._id.toString();
-    if (!isOwner && !isSeller) return sendError(res, 'Not authorized.', 403);
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isSeller && !isAdmin) return sendError(res, 'Not authorized.', 403);
 
     const message = await Message.create({
       orderId: order._id,
@@ -472,8 +488,13 @@ export const deliverOrderCredentials = async (req: AuthRequest, res: Response) =
     }
     if (!order) return sendError(res, 'Order not found.', 404);
 
-    if (order.seller.toString() !== req.user._id.toString()) {
-      return sendError(res, 'Only seller can deliver credentials.', 403);
+    if (order.seller.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return sendError(res, 'Only seller or admin can deliver credentials.', 403);
+    }
+
+    const gate = canCompleteOrDeliverOrder(order.paymentStatus, order.orderStatus);
+    if (!gate.allowed) {
+      return sendError(res, gate.reason || 'Order cannot be delivered.', 400);
     }
 
     order.credentials = { email, password, notes };
@@ -484,31 +505,9 @@ export const deliverOrderCredentials = async (req: AuthRequest, res: Response) =
     
     await order.save();
 
-    // Handle Seller Earnings safely
+    // Credit seller only when payment is genuinely verified/paid (idempotent via unique index)
     try {
-      const existingTx = await Transaction.findOne({ order: order._id, type: 'credit' });
-      if (!existingTx) {
-        const transactionId = 'TXN_' + crypto.randomBytes(8).toString('hex').toUpperCase();
-        const grossAmount = order.amount || 0;
-        const platformCommission = Number(((grossAmount || 0) * 0.05).toFixed(2)); // Configurable commission
-        const netEarning = grossAmount - platformCommission;
-
-        const newTx = await Transaction.create({
-          transactionId,
-          order: order._id,
-          seller: order.seller,
-          grossAmount,
-          platformCommission,
-          netEarning,
-          type: 'credit',
-          status: 'completed'
-        });
-
-        await User.findByIdAndUpdate(order.seller, {
-          $inc: { walletBalance: netEarning }
-        });
-        console.log(`Seller ${order.seller} credited ?${netEarning} for order ${order._id}`);
-      }
+      await creditSellerForVerifiedOrder(order);
     } catch (err) {
       console.error('Failed to process seller earning during completion:', err);
     }
@@ -561,10 +560,17 @@ export const markMessagesSeen = async (req: AuthRequest, res: Response) => {
   try {
     let order: any = await Order.findById(req.params.id);
     if (!order) {
-      
       order = await BundleOrder.findById(req.params.id);
     }
     if (!order) return sendError(res, 'Order not found.', 404);
+
+    const isOwner = order.user?.toString() === req.user._id.toString();
+    const isSeller = order.seller?.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isOwner && !isSeller && !isAdmin) {
+      return sendError(res, 'Not authorized.', 403);
+    }
 
     await Message.updateMany(
       { orderId: order._id, senderId: { $ne: req.user._id }, status: { $ne: 'seen' } },

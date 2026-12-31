@@ -166,10 +166,10 @@ export const requestTopup = async (req: AuthRequest, res: Response) => {
       status: 'pending_verification',
     });
 
-    // Notify admins in real-time
+    // Notify admins in real-time (scoped to admins room only)
     try {
       const io = getIO();
-      io.emit('new_wallet_topup', {
+      io.to('admins').emit('new_wallet_topup', {
         topupId: topup._id,
         user: {
           _id: req.user._id,
@@ -196,7 +196,7 @@ export const requestWithdrawal = async (req: AuthRequest, res: Response) => {
     const { amount, upiId, beneficiaryName } = req.body;
     const parsedAmount = Number(amount);
 
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       return sendError(res, 'Please enter a valid withdrawal amount.', 400);
     }
 
@@ -240,8 +240,8 @@ export const requestWithdrawal = async (req: AuthRequest, res: Response) => {
         reason: 'withdrawal_requested',
       });
 
-      // Alert admins
-      io.emit('new_buyer_withdrawal', {
+      // Alert admins (scoped to admins room only)
+      io.to('admins').emit('new_buyer_withdrawal', {
         withdrawalId: withdrawal._id,
         user: {
           _id: req.user._id,

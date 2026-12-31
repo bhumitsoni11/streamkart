@@ -13,18 +13,33 @@ import {
 } from '../services/email.service';
 import mongoose from 'mongoose';
 import { User } from '../models/User';
-import { Transaction } from '../models/Transaction';
-import crypto from 'crypto';
+import { CouponRedemption } from '../models/CouponRedemption';
 import { getIO } from '../socket';
+import {
+  calculateServerDiscount,
+  canCompleteOrDeliverOrder,
+  creditSellerForVerifiedOrder,
+  PricingError,
+  redeemCouponAtomically,
+  resolvePaymentMethodAndStatus,
+  validateCouponForUser,
+} from '../utils/pricing';
 
 // POST /api/bundle-orders
 export const createBundleOrder = async (req: AuthRequest, res: Response) => {
+  let walletDeductedAmount = 0;
+  let redeemedCouponId: mongoose.Types.ObjectId | null = null;
+  const orderId = new mongoose.Types.ObjectId();
+
   try {
-    const { bundleId, paymentMethod, paymentId, couponCode, cartTotal } = req.body;
+    const { bundleId, paymentMethod, paymentId, couponCode } = req.body;
 
     const bundle = await Bundle.findById(bundleId);
     if (!bundle) return sendError(res, 'Bundle not found.', 404);
     if (bundle.status !== 'active') return sendError(res, 'Bundle is not available.', 400);
+    if (bundle.seller.toString() === req.user._id.toString()) {
+      return sendError(res, 'You cannot purchase your own bundle.', 400);
+    }
 
     // Initial credentials tracking state
     const credentials = bundle.products.map(p => ({
@@ -32,116 +47,122 @@ export const createBundleOrder = async (req: AuthRequest, res: Response) => {
       deliveryStatus: 'pending' as const,
     }));
 
-    
-      let finalAmount = bundle.bundlePrice;
-      let discountAmount = 0;
-      let appliedCouponId = undefined;
-      let finalPaymentStatus: any = paymentMethod === 'coupon' ? 'not_required' : paymentMethod === 'wallet' ? 'payment_verified' : 'pending';
+    let appliedCoupon: any = null;
+    if (couponCode) {
+      appliedCoupon = await validateCouponForUser(couponCode, req.user._id);
+    }
 
-      if (couponCode) {
-        const coupon = await Coupon.findOne({ code: couponCode.toUpperCase(), isActive: true });
-        if (coupon && coupon.usageCount < coupon.maxUsage) {
-          appliedCouponId = coupon._id;
-          if (coupon.discountType === 'percentage') {
-            discountAmount = (bundle.bundlePrice * coupon.discountValue) / 100;
-          } else if (coupon.discountType === 'fixed' && cartTotal) {
-            // Proportional discount
-            discountAmount = coupon.discountValue * (bundle.bundlePrice / cartTotal);
-          } else if (coupon.discountType === 'fixed') {
-            discountAmount = coupon.discountValue;
-          }
+    const { originalAmount, discountAmount, finalAmount } = calculateServerDiscount(
+      bundle.bundlePrice,
+      appliedCoupon
+    );
 
-          if (discountAmount > bundle.bundlePrice) discountAmount = bundle.bundlePrice;
-          finalAmount = bundle.bundlePrice - discountAmount;
-          
-          if (finalAmount <= 0) {
-            finalAmount = 0;
-            finalPaymentStatus = 'not_required';
-          }
-        }
-      }
+    const { paymentMethod: validatedMethod, initialPaymentStatus } = resolvePaymentMethodAndStatus(
+      paymentMethod,
+      finalAmount,
+      Boolean(appliedCoupon)
+    );
 
-      // If paying with wallet, atomically deduct amount from user's balance
-      if (paymentMethod === 'wallet' && finalAmount > 0) {
-        const updatedUser = await User.findOneAndUpdate(
-          { _id: req.user._id, walletBalance: { $gte: finalAmount } },
-          { $inc: { walletBalance: -finalAmount } },
-          { new: true }
-        );
+    let finalPaymentStatus: any = initialPaymentStatus;
 
-        if (!updatedUser) {
-          return sendError(res, 'Insufficient wallet balance for this bundle purchase. Please top up your wallet.', 400);
-        }
-
-        finalPaymentStatus = 'payment_verified';
-
-        // Emit live wallet update to the buyer
-        try {
-          const io = getIO();
-          io.to(`user_${req.user._id.toString()}`).emit('wallet_updated', {
-            walletBalance: updatedUser.walletBalance,
-            change: -finalAmount,
-            reason: 'bundle_purchase',
-            bundleId: bundle._id,
-          });
-        } catch (e) {}
-      }
-
-      const initialTimeline = [{ status: 'placed', date: new Date() }];
-      if (finalPaymentStatus === 'payment_verified' || finalPaymentStatus === 'not_required') {
-        initialTimeline.push({ status: 'payment_verified', date: new Date() });
-      }
-
-      const order = await BundleOrder.create({
-        user: req.user._id,
-        bundle: bundleId,
-        seller: bundle.seller,
-        amount: finalAmount,
-        originalAmount: bundle.bundlePrice,
-        discountAmount,
-        finalAmount,
-        couponCode: appliedCouponId ? couponCode.toUpperCase() : undefined,
-        couponId: appliedCouponId,
-        paymentMethod: paymentMethod || 'wallet',
-        paymentId: paymentId || '',
-        paymentStatus: finalPaymentStatus,
-        orderStatus: 'placed',
-        credentials,
-        timeline: initialTimeline,
-      });
-
-      // Send system message
-      await Message.create({
-        orderId: order._id,
-        onModel: 'BundleOrder',
-        senderId: bundle.seller,
-        type: 'system',
-        content: `Bundle Order placed successfully via StreamKart Wallet. Order ID: ${order._id}`,
-      });
-
-      const user = await User.findById(req.user._id);
-      if (user) {
-        await sendBundlePurchaseConfirmation(user.email, user.name, bundle.title);
-      }
-
-      // Notify seller with push & in-app notification
-      await sendPushNotification(
-        bundle.seller.toString(),
-        'New Order Received',
-        `A customer purchased bundle: ${bundle.title}.`,
-        'order',
-        `/dashboard/chats/${order._id}`,
-        {
-          type: 'NEW_ORDER',
-          orderId: order._id.toString(),
-          productId: bundle._id.toString(),
-          chatId: order._id.toString(),
-          eventKey: `NEW_ORDER_${order._id}`,
-        }
+    // If paying with wallet, atomically deduct amount from user's balance
+    if (initialPaymentStatus === 'wallet_pending') {
+      const updatedUser = await User.findOneAndUpdate(
+        { _id: req.user._id, walletBalance: { $gte: finalAmount } },
+        { $inc: { walletBalance: -finalAmount } },
+        { new: true }
       );
 
-      return sendSuccess(res, order, 'Bundle order created.', 201);
+      if (!updatedUser) {
+        return sendError(res, 'Insufficient wallet balance for this bundle purchase. Please top up your wallet.', 400);
+      }
+
+      walletDeductedAmount = finalAmount;
+      finalPaymentStatus = 'payment_verified';
+
+      // Emit live wallet update to the buyer
+      try {
+        const io = getIO();
+        io.to(`user_${req.user._id.toString()}`).emit('wallet_updated', {
+          walletBalance: updatedUser.walletBalance,
+          change: -finalAmount,
+          reason: 'bundle_purchase',
+          bundleId: bundle._id,
+        });
+      } catch (e) {}
+    }
+
+    if (appliedCoupon && finalPaymentStatus !== 'pending') {
+      await redeemCouponAtomically(appliedCoupon._id, req.user._id, orderId);
+      redeemedCouponId = appliedCoupon._id;
+    }
+
+    const initialTimeline = [{ status: 'placed', date: new Date() }];
+    if (finalPaymentStatus === 'payment_verified' || finalPaymentStatus === 'not_required') {
+      initialTimeline.push({ status: 'payment_verified', date: new Date() });
+    }
+
+    const order = await BundleOrder.create({
+      _id: orderId,
+      user: req.user._id,
+      bundle: bundleId,
+      seller: bundle.seller,
+      amount: finalAmount,
+      originalAmount,
+      discountAmount,
+      finalAmount,
+      couponCode: appliedCoupon ? appliedCoupon.code : undefined,
+      couponId: appliedCoupon ? appliedCoupon._id : undefined,
+      paymentMethod: validatedMethod,
+      paymentId: typeof paymentId === 'string' ? paymentId : '',
+      paymentStatus: finalPaymentStatus,
+      orderStatus: 'placed',
+      credentials,
+      timeline: initialTimeline,
+    });
+
+    // Send system message
+    await Message.create({
+      orderId: order._id,
+      onModel: 'BundleOrder',
+      senderId: bundle.seller,
+      type: 'system',
+      content: `Bundle Order placed successfully via StreamKart Wallet. Order ID: ${order._id}`,
+    });
+
+    const user = await User.findById(req.user._id);
+    if (user) {
+      await sendBundlePurchaseConfirmation(user.email, user.name, bundle.title);
+    }
+
+    // Notify seller with push & in-app notification
+    await sendPushNotification(
+      bundle.seller.toString(),
+      'New Order Received',
+      `A customer purchased bundle: ${bundle.title}.`,
+      'order',
+      `/dashboard/chats/${order._id}`,
+      {
+        type: 'NEW_ORDER',
+        orderId: order._id.toString(),
+        productId: bundle._id.toString(),
+        chatId: order._id.toString(),
+        eventKey: `NEW_ORDER_${order._id}`,
+      }
+    );
+
+    return sendSuccess(res, order, 'Bundle order created.', 201);
   } catch (error: any) {
+    if (walletDeductedAmount > 0) {
+      await User.findByIdAndUpdate(req.user._id, { $inc: { walletBalance: walletDeductedAmount } }).catch(() => {});
+    }
+    if (redeemedCouponId) {
+      await CouponRedemption.deleteOne({ couponId: redeemedCouponId, userId: req.user._id, orderId }).catch(() => {});
+      await Coupon.findByIdAndUpdate(redeemedCouponId, { $inc: { usageCount: -1 } }).catch(() => {});
+    }
+    if (error instanceof PricingError) {
+      return sendError(res, error.message, error.statusCode);
+    }
     return sendError(res, error.message);
   }
 };
@@ -195,6 +216,11 @@ export const deliverBundleCredential = async (req: AuthRequest, res: Response) =
       return sendError(res, 'Not authorized.', 403);
     }
 
+    const gate = canCompleteOrDeliverOrder(order.paymentStatus, order.orderStatus);
+    if (!gate.allowed) {
+      return sendError(res, gate.reason || 'Order cannot be delivered.', 400);
+    }
+
     // Find the specific credential slot
     const credIndex = order.credentials.findIndex(c => c.masterProductId.toString() === masterProductId);
     if (credIndex === -1) return sendError(res, 'Product not found in this bundle.', 404);
@@ -219,31 +245,10 @@ export const deliverBundleCredential = async (req: AuthRequest, res: Response) =
 
     await order.save();
 
-    // Handle Seller Earnings if bundle is fully completed
+    // Handle Seller Earnings if bundle is fully completed (only for verified/paid orders)
     if (allDelivered) {
       try {
-        const existingTx = await Transaction.findOne({ order: order._id, type: 'credit' });
-        if (!existingTx) {
-          const transactionId = 'TXN_' + crypto.randomBytes(8).toString('hex').toUpperCase();
-          const grossAmount = order.amount || 0;
-          const platformCommission = Number(((grossAmount || 0) * 0.05).toFixed(2)); // Configurable commission
-          const netEarning = grossAmount - platformCommission;
-
-          await Transaction.create({
-            transactionId,
-            order: order._id,
-            seller: order.seller,
-            grossAmount,
-            platformCommission,
-            netEarning,
-            type: 'credit',
-            status: 'completed'
-          });
-
-          await User.findByIdAndUpdate(order.seller, {
-            $inc: { walletBalance: netEarning }
-          });
-        }
+        await creditSellerForVerifiedOrder(order);
       } catch (err) {
         console.error('Failed to process seller earning during bundle completion:', err);
       }

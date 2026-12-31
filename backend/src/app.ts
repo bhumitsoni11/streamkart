@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
 import { env } from './config/env';
+import { corsOriginValidator } from './config/cors';
 import { apiLimiter } from './middleware/rateLimiter';
 import { errorHandler } from './middleware/errorHandler';
 import { Cache } from './utils/cache';
@@ -36,27 +37,9 @@ app.set('trust proxy', 1);
 app.use(helmet());
 app.use(compression());
 
-const allowedOrigins = [
-  'https://streamkart.in',
-  'https://www.streamkart.in',
-  'http://localhost:5173',
-  'http://localhost:5174',
-  'http://localhost:5175',
-];
-if (env.CLIENT_URL && !allowedOrigins.includes(env.CLIENT_URL)) {
-  allowedOrigins.push(env.CLIENT_URL);
-}
-
 app.use(
   cors({
-    origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
-        callback(null, true);
-      } else {
-        console.warn(`Blocked CORS request from origin: ${origin}`);
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
+    origin: corsOriginValidator,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
