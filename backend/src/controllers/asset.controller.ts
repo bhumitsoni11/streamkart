@@ -7,7 +7,11 @@ import { DigitalAsset } from '../models/DigitalAsset';
 import { LicenseKey } from '../models/LicenseKey';
 import { DELIVERY_TYPES, DURATION_TYPES } from '../utils/d2c';
 import { encryptLicenseKey, hashLicenseKey, maskLicenseKey } from '../utils/crypto';
-import { FileValidationError, validateObjectKey } from '../utils/fileValidation';
+import {
+  FileValidationError,
+  validateObjectKey,
+  validateSafeExternalUrl,
+} from '../utils/fileValidation';
 import { deleteFile, getFileMetadata, R2StorageError, uploadFile } from '../services/r2.service';
 import { sendError, sendSuccess } from '../utils/response';
 
@@ -20,6 +24,9 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
       purchaseOptionDuration,
       assetType,
       privateObjectKey,
+      externalUrl,
+      privateExternalUrl,
+      accessInstructions,
       originalFilename,
       mimeType,
       fileSize,
@@ -62,6 +69,16 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
         ? validateObjectKey(privateObjectKey)
         : '';
 
+    const rawExternal = privateExternalUrl ?? externalUrl;
+    let safeExternalUrl = '';
+    if (assetType === 'hosted_link' || assetType === 'external_access') {
+      if (rawExternal !== undefined && rawExternal !== null && String(rawExternal).trim() !== '') {
+        safeExternalUrl = validateSafeExternalUrl(rawExternal);
+      } else if (assetType === 'hosted_link') {
+        return sendError(res, 'HTTPS externalUrl is required for hosted_link assets.', 400);
+      }
+    }
+
     const asset = await DigitalAsset.create({
       ...(productId ? { product: productId } : {}),
       ...(bundleId ? { bundle: bundleId } : {}),
@@ -69,6 +86,10 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
       assetType,
       storageProvider: 'cloudflare_r2',
       privateObjectKey: safeKey,
+      ...(safeExternalUrl ? { privateExternalUrl: safeExternalUrl } : {}),
+      ...(typeof accessInstructions === 'string' && accessInstructions.trim()
+        ? { accessInstructions: accessInstructions.trim().slice(0, 1000) }
+        : {}),
       originalFilename: typeof originalFilename === 'string' ? originalFilename.trim() : '',
       mimeType: typeof mimeType === 'string' ? mimeType.trim() : '',
       fileSize: fileSize !== undefined ? Math.max(0, Number(fileSize) || 0) : 0,
@@ -78,7 +99,7 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
       createdBy: req.user._id,
     });
 
-    // Return sanitized metadata without privateObjectKey
+    // Return sanitized metadata without privateObjectKey or privateExternalUrl
     const sanitized = await DigitalAsset.findById(asset._id).lean();
     return sendSuccess(res, sanitized, 'Digital asset metadata created.', 201);
   } catch (error: any) {

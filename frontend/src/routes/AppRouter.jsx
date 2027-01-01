@@ -68,6 +68,7 @@ const Maintenance = safeLazy(() => import('../pages/public/Maintenance'));
 const Dashboard = safeLazy(() => import('../pages/dashboard/Dashboard'));
 const BuyerWallet = safeLazy(() => import('../pages/dashboard/BuyerWallet'));
 const Orders = safeLazy(() => import('../pages/dashboard/Orders'));
+const Library = safeLazy(() => import('../pages/dashboard/Library'));
 const OrderDetail = safeLazy(() => import('../pages/dashboard/OrderDetail'));
 const Chats = safeLazy(() => import('../pages/dashboard/Chats'));
 const Profile = safeLazy(() => import('../pages/dashboard/Profile'));
@@ -162,6 +163,7 @@ const standardRouter = createBrowserRouter([
     children: [
       { index: true, element: withSuspense(Dashboard) },
       { path: 'wallet', element: withSuspense(BuyerWallet) },
+      { path: 'library', element: withSuspense(Library) },
       { path: 'orders', element: withSuspense(Orders) },
       { path: 'orders/:id', element: withSuspense(OrderDetail) },
       { path: 'chats', element: withSuspense(Chats) },

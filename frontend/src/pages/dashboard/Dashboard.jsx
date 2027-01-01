@@ -19,8 +19,10 @@ const Dashboard = () => {
     },
   });
 
-  // Filter out abandoned checkouts where payment was never successfully completed
-  const orders = rawOrders.filter(o => o.paymentStatus === 'paid');
+  // Filter out abandoned checkouts where payment was never verified
+  const orders = rawOrders.filter((o) =>
+    ['paid', 'payment_verified', 'not_required'].includes(o.paymentStatus)
+  );
 
   const totalOrders = orders.length;
   const totalSpent = orders.reduce((sum, order) => sum + (order.amount || order.totalAmount || 0), 0);

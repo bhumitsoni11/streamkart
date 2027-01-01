@@ -374,3 +374,43 @@ export const validateBufferedUpload = (params: {
     detectedMime,
   };
 };
+
+export const validateSafeExternalUrl = (rawUrl: unknown): string => {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
+    throw new FileValidationError('A valid HTTPS external URL is required.', 400);
+  }
+  const trimmed = rawUrl.trim();
+  if (trimmed.length > 2048) {
+    throw new FileValidationError('External URL exceeds maximum allowed length.', 400);
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new FileValidationError('Malformed external URL.', 400);
+  }
+
+  if (parsed.protocol !== 'https:') {
+    throw new FileValidationError('Only HTTPS hosted/external URLs are permitted.', 400);
+  }
+  if (parsed.username || parsed.password) {
+    throw new FileValidationError('External URL must not contain embedded credentials.', 400);
+  }
+  const hostLower = parsed.hostname.toLowerCase();
+  if (
+    hostLower === 'localhost' ||
+    hostLower === '127.0.0.1' ||
+    hostLower === '0.0.0.0' ||
+    hostLower === '::1' ||
+    hostLower.endsWith('.local') ||
+    hostLower.endsWith('.internal') ||
+    /^10\./.test(hostLower) ||
+    /^192\.168\./.test(hostLower) ||
+    /^169\.254\./.test(hostLower)
+  ) {
+    throw new FileValidationError('Private or internal network URLs are not permitted.', 400);
+  }
+
+  return parsed.toString();
+};

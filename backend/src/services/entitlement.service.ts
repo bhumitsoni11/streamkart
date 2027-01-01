@@ -2,10 +2,24 @@ import mongoose from 'mongoose';
 import { Bundle } from '../models/Bundle';
 import { DigitalAsset } from '../models/DigitalAsset';
 import { LicenseKey } from '../models/LicenseKey';
-import { OrderEntitlement, IOrderEntitlement } from '../models/OrderEntitlement';
+import { OrderEntitlement, IOrderEntitlement, EntitlementStatus } from '../models/OrderEntitlement';
 import { Product } from '../models/Product';
 import { calculateEntitlementExpiry, DeliveryType, DurationType, resolveProductOptionForCheckout } from '../utils/d2c';
 import { isPaidPaymentStatus, PricingError } from '../utils/pricing';
+
+export const getEffectiveEntitlementStatus = (
+  entitlement: { status: EntitlementStatus; expiresAt?: Date | string | null },
+  now: Date = new Date()
+): EntitlementStatus => {
+  if (
+    entitlement.status === 'active' &&
+    entitlement.expiresAt &&
+    now.getTime() > new Date(entitlement.expiresAt).getTime()
+  ) {
+    return 'expired';
+  }
+  return entitlement.status;
+};
 
 export interface ActivateEntitlementParams {
   order: {
@@ -114,19 +128,19 @@ export const activateOrderEntitlement = async (
     throw new PricingError('Invalid entitlement activation source.', 400);
   }
 
-  // Prevent duplicate entitlement creation for the same purchase
+  // Prevent duplicate entitlement creation for the same purchase (upgrade if previously staged 'pending')
   const existing = await OrderEntitlement.findOne({
     order: order._id,
     product: product._id,
   });
 
-  if (existing) {
+  if (existing && existing.status !== 'pending') {
     return { entitlement: existing, created: false };
   }
 
   const expiresAt = calculateEntitlementExpiry(startsAt, purchaseOption);
 
-  // Attach active DigitalAsset references (without selecting privateObjectKey)
+  // Attach active DigitalAsset references (without selecting privateObjectKey or privateExternalUrl)
   const matchingAssets = await DigitalAsset.find({
     product: product._id,
     isActive: true,
@@ -139,21 +153,56 @@ export const activateOrderEntitlement = async (
     .select('_id')
     .lean();
 
-  const entitlementId = new mongoose.Types.ObjectId();
-  let allocatedLicenseKeyId: mongoose.Types.ObjectId | undefined;
+  const entitlementId = existing ? existing._id : new mongoose.Types.ObjectId();
+  let allocatedLicenseKeyId: mongoose.Types.ObjectId | undefined = existing?.licenseKey;
 
-  if (deliveryType === 'license') {
-    const keyDoc = await allocateLicenseKeyAtomically({
-      productId: product._id,
-      durationType: purchaseOption,
-      userId: order.user,
-      orderId: order._id,
-      entitlementId,
-    });
-    allocatedLicenseKeyId = keyDoc._id;
+  if (deliveryType === 'license' && !allocatedLicenseKeyId) {
+    try {
+      const keyDoc = await allocateLicenseKeyAtomically({
+        productId: product._id,
+        durationType: purchaseOption,
+        userId: order.user,
+        orderId: order._id,
+        entitlementId,
+      });
+      allocatedLicenseKeyId = keyDoc._id;
+    } catch (allocErr: any) {
+      // If another concurrent request for this exact (order, product) already succeeded, return it cleanly
+      const concurrentExisting = await OrderEntitlement.findOne({
+        order: order._id,
+        product: product._id,
+      });
+      if (concurrentExisting && concurrentExisting.status !== 'pending') {
+        return { entitlement: concurrentExisting, created: false };
+      }
+      throw allocErr;
+    }
   }
 
   try {
+    if (existing && existing.status === 'pending') {
+      const activated = await OrderEntitlement.findByIdAndUpdate(
+        existing._id,
+        {
+          $set: {
+            status: 'active',
+            fulfilmentError: '',
+            startsAt,
+            expiresAt,
+            deliveryType,
+            purchaseOption,
+            maxDownloads,
+            assets: matchingAssets.map((a) => a._id),
+            activatedBy,
+            ...(allocatedLicenseKeyId ? { licenseKey: allocatedLicenseKeyId } : {}),
+            ...(grantedByAdmin ? { grantedByAdmin } : {}),
+          },
+        },
+        { new: true }
+      );
+      return { entitlement: activated || existing, created: false };
+    }
+
     const entitlement = await OrderEntitlement.create({
       _id: entitlementId,
       user: order.user,
@@ -165,6 +214,7 @@ export const activateOrderEntitlement = async (
       startsAt,
       expiresAt,
       status: 'active',
+      fulfilmentError: '',
       maxDownloads,
       downloadsUsed: 0,
       ...(allocatedLicenseKeyId ? { licenseKey: allocatedLicenseKeyId } : {}),
@@ -268,6 +318,8 @@ export const activateEntitlementsForOrder = async (
   }
 
   const entitlements: IOrderEntitlement[] = [];
+  const startsAt = new Date();
+
   for (const target of targets) {
     const product = await Product.findById(target.productId).lean();
     if (!product) continue;
@@ -288,24 +340,60 @@ export const activateEntitlementsForOrder = async (
       }
     }
 
-    const { entitlement } = await activateOrderEntitlement({
-      order,
-      product: product as any,
-      purchaseOption: target.durationType,
-      deliveryType,
-      maxDownloads,
-      bundleId: target.bundleId,
-      activatedBy,
-      grantedByAdmin,
-    });
-    entitlements.push(entitlement);
+    try {
+      const { entitlement } = await activateOrderEntitlement({
+        order,
+        product: product as any,
+        purchaseOption: target.durationType,
+        deliveryType,
+        maxDownloads,
+        bundleId: target.bundleId,
+        activatedBy,
+        grantedByAdmin,
+        startsAt,
+      });
+      entitlements.push(entitlement);
+    } catch (err: any) {
+      // Partial bundle fulfilment resilience: stage pending entitlement so ready bundle items still activate
+      if (err instanceof PricingError && err.statusCode === 409) {
+        const pendingExisting = await OrderEntitlement.findOne({
+          order: order._id,
+          product: target.productId,
+        });
+        if (pendingExisting) {
+          entitlements.push(pendingExisting);
+          continue;
+        }
+        const pendingDoc = await OrderEntitlement.create({
+          _id: new mongoose.Types.ObjectId(),
+          user: order.user,
+          order: order._id,
+          product: target.productId,
+          ...(target.bundleId ? { bundle: target.bundleId } : {}),
+          purchaseOption: target.durationType,
+          deliveryType,
+          startsAt,
+          expiresAt: calculateEntitlementExpiry(startsAt, target.durationType),
+          status: 'pending',
+          fulfilmentError: err.message,
+          maxDownloads,
+          downloadsUsed: 0,
+          assets: [],
+          activatedBy,
+          ...(grantedByAdmin ? { grantedByAdmin } : {}),
+        });
+        entitlements.push(pendingDoc);
+        continue;
+      }
+      throw err;
+    }
   }
 
   return entitlements;
 };
 
 /**
- * Revokes all active entitlements and assigned license keys when an order is refunded.
+ * Revokes all active or pending entitlements and assigned license keys when an order is refunded.
  */
 export const revokeEntitlementsForOrderRefund = async (
   orderId: mongoose.Types.ObjectId | string,
@@ -314,7 +402,7 @@ export const revokeEntitlementsForOrderRefund = async (
 ): Promise<number> => {
   const now = new Date();
   const result = await OrderEntitlement.updateMany(
-    { order: orderId, status: 'active' },
+    { order: orderId, status: { $in: ['active', 'pending'] } },
     {
       $set: {
         status: 'refunded',
@@ -326,8 +414,15 @@ export const revokeEntitlementsForOrderRefund = async (
   );
 
   await LicenseKey.updateMany(
-    { assignedOrder: orderId, status: 'assigned' },
-    { $set: { status: 'revoked' } }
+    { assignedOrder: orderId, status: { $in: ['assigned', 'reserved'] } },
+    {
+      $set: {
+        status: 'revoked',
+        revokedAt: now,
+        ...(revokedByAdmin ? { revokedBy: revokedByAdmin } : {}),
+        revokedReason: reason,
+      },
+    }
   );
 
   return result.modifiedCount ?? 0;

@@ -15,7 +15,8 @@ import {
   HiSparkles, 
   HiTemplate,
   HiCurrencyRupee,
-  HiShieldCheck
+  HiShieldCheck,
+  HiCollection
 } from 'react-icons/hi';
 import useAuthStore from '../../store/authStore';
 import useUiStore from '../../store/uiStore';
@@ -31,8 +32,9 @@ const Sidebar = () => {
 
   const userLinks = [
     { to: '/dashboard', icon: HiHome, label: 'Dashboard', end: true },
-    { to: '/dashboard/wallet', icon: HiCurrencyRupee, label: 'My Wallet' },
+    { to: '/dashboard/library', icon: HiCollection, label: 'Digital Library' },
     { to: '/dashboard/orders', icon: HiClipboardList, label: 'My Orders' },
+    { to: '/dashboard/wallet', icon: HiCurrencyRupee, label: 'My Wallet' },
     { to: '/dashboard/profile', icon: HiUser, label: 'Profile' },
   ];
 
