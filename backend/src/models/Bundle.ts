@@ -31,6 +31,7 @@ export interface IBundle extends Document {
   description: string;
   category: string;
   images: string[];
+  imageKeys?: string[];
   thumbnail: string;
   bannerImage: string;
   tags: string[];
@@ -134,6 +135,10 @@ const bundleSchema = new Schema<IBundle>(
       enum: BUNDLE_CATEGORIES,
     },
     images: {
+      type: [String],
+      default: [],
+    },
+    imageKeys: {
       type: [String],
       default: [],
     },

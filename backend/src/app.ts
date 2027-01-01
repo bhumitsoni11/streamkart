@@ -29,6 +29,7 @@ import payoutRoutes from './routes/payout.routes';
 import walletRoutes from './routes/wallet.routes';
 import walletAdminRoutes from './routes/walletAdmin.routes';
 import { assetRouter, licenseKeyRouter } from './routes/asset.routes';
+import storageRoutes from './routes/storage.routes';
 
 const app = express();
 
@@ -79,6 +80,7 @@ app.use('/api/wallet', walletRoutes);
 app.use('/api/admin/wallet', walletAdminRoutes);
 app.use('/api/assets', assetRouter);
 app.use('/api/license-keys', licenseKeyRouter);
+app.use('/api/storage', storageRoutes);
 
 import { User } from './models/User';
 import { sendSuccess, sendError } from './utils/response';

@@ -14,6 +14,7 @@ import {
 } from '../controllers/order.controller';
 import { authenticate } from '../middleware/auth';
 import { authorize } from '../middleware/authorize';
+import { getOrderDeliverableAssets, downloadOrderAsset } from '../controllers/delivery.controller';
 
 const router = Router();
 
@@ -28,5 +29,8 @@ router.get('/:id/chat', authenticate, getOrderChat);
 router.post('/:id/chat', authenticate, sendOrderMessage);
 router.put('/:id/deliver', authenticate, authorize('seller', 'admin'), deliverOrderCredentials);
 router.put('/:id/seen', authenticate, markMessagesSeen);
+router.get('/:id/assets', authenticate, getOrderDeliverableAssets);
+router.get('/:id/download', authenticate, downloadOrderAsset);
+router.get('/:id/download/:assetId', authenticate, downloadOrderAsset);
 
 export default router;

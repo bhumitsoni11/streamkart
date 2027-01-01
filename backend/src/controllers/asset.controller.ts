@@ -2,17 +2,21 @@ import { Response } from 'express';
 import mongoose from 'mongoose';
 import { AuthRequest } from '../middleware/auth';
 import { Product } from '../models/Product';
+import { Bundle } from '../models/Bundle';
 import { DigitalAsset } from '../models/DigitalAsset';
 import { LicenseKey } from '../models/LicenseKey';
 import { DELIVERY_TYPES, DURATION_TYPES } from '../utils/d2c';
 import { encryptLicenseKey, hashLicenseKey, maskLicenseKey } from '../utils/crypto';
+import { FileValidationError, validateObjectKey } from '../utils/fileValidation';
+import { deleteFile, getFileMetadata, R2StorageError, uploadFile } from '../services/r2.service';
 import { sendError, sendSuccess } from '../utils/response';
 
-// POST /api/assets (Admin only: register Cloudflare R2 asset metadata, no live R2 upload yet)
+// POST /api/assets (Admin only: register Cloudflare R2 asset metadata after presigned upload or external reference)
 export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
   try {
     const {
       productId,
+      bundleId,
       purchaseOptionDuration,
       assetType,
       privateObjectKey,
@@ -24,8 +28,14 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
       isActive,
     } = req.body;
 
-    if (!productId || !mongoose.Types.ObjectId.isValid(productId)) {
+    if (!productId && !bundleId) {
+      return sendError(res, 'Valid productId or bundleId is required.', 400);
+    }
+    if (productId && !mongoose.Types.ObjectId.isValid(productId)) {
       return sendError(res, 'Valid productId is required.', 400);
+    }
+    if (bundleId && !mongoose.Types.ObjectId.isValid(bundleId)) {
+      return sendError(res, 'Valid bundleId is required.', 400);
     }
     if (!assetType || !(DELIVERY_TYPES as readonly string[]).includes(assetType)) {
       return sendError(res, 'Valid assetType (file, license, hosted_link, external_access) is required.', 400);
@@ -38,17 +48,27 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Invalid purchaseOptionDuration.', 400);
     }
 
-    const product = await Product.findById(productId).select('_id').lean();
-    if (!product) {
-      return sendError(res, 'Product not found.', 404);
+    if (productId) {
+      const product = await Product.findById(productId).select('_id').lean();
+      if (!product) return sendError(res, 'Product not found.', 404);
+    }
+    if (bundleId) {
+      const bundle = await Bundle.findById(bundleId).select('_id').lean();
+      if (!bundle) return sendError(res, 'Bundle not found.', 404);
     }
 
+    const safeKey =
+      typeof privateObjectKey === 'string' && privateObjectKey.trim()
+        ? validateObjectKey(privateObjectKey)
+        : '';
+
     const asset = await DigitalAsset.create({
-      product: productId,
+      ...(productId ? { product: productId } : {}),
+      ...(bundleId ? { bundle: bundleId } : {}),
       purchaseOptionDuration: purchaseOptionDuration || null,
       assetType,
       storageProvider: 'cloudflare_r2',
-      privateObjectKey: typeof privateObjectKey === 'string' ? privateObjectKey.trim() : '',
+      privateObjectKey: safeKey,
       originalFilename: typeof originalFilename === 'string' ? originalFilename.trim() : '',
       mimeType: typeof mimeType === 'string' ? mimeType.trim() : '',
       fileSize: fileSize !== undefined ? Math.max(0, Number(fileSize) || 0) : 0,
@@ -62,6 +82,135 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
     const sanitized = await DigitalAsset.findById(asset._id).lean();
     return sendSuccess(res, sanitized, 'Digital asset metadata created.', 201);
   } catch (error: any) {
+    if (error instanceof FileValidationError) {
+      return sendError(res, error.message, error.statusCode);
+    }
+    return sendError(res, error.message);
+  }
+};
+
+// POST /api/assets/upload (Admin only: upload digital asset directly to R2 and record DigitalAsset atomically)
+export const uploadDigitalAsset = async (req: AuthRequest, res: Response) => {
+  let uploadedKey: string | null = null;
+  try {
+    if (!req.file) {
+      return sendError(res, 'File is required.', 400);
+    }
+
+    const { productId, bundleId, purchaseOptionDuration, version } = req.body;
+    if (!productId && !bundleId) {
+      return sendError(res, 'productId or bundleId is required.', 400);
+    }
+    if (productId && !mongoose.Types.ObjectId.isValid(productId)) {
+      return sendError(res, 'Invalid productId.', 400);
+    }
+    if (bundleId && !mongoose.Types.ObjectId.isValid(bundleId)) {
+      return sendError(res, 'Invalid bundleId.', 400);
+    }
+    if (
+      purchaseOptionDuration !== undefined &&
+      purchaseOptionDuration !== null &&
+      purchaseOptionDuration !== '' &&
+      !(DURATION_TYPES as readonly string[]).includes(purchaseOptionDuration)
+    ) {
+      return sendError(res, 'Invalid purchaseOptionDuration.', 400);
+    }
+
+    if (productId) {
+      const product = await Product.findById(productId).select('_id').lean();
+      if (!product) return sendError(res, 'Product not found.', 404);
+    }
+    if (bundleId) {
+      const bundle = await Bundle.findById(bundleId).select('_id').lean();
+      if (!bundle) return sendError(res, 'Bundle not found.', 404);
+    }
+
+    const uploadResult = await uploadFile({
+      buffer: req.file.buffer,
+      originalName: req.file.originalname,
+      mimeType: req.file.mimetype,
+      category: bundleId ? 'bundle_asset' : 'digital_asset',
+      entityId: productId || bundleId,
+    });
+    uploadedKey = uploadResult.objectKey;
+
+    const asset = await DigitalAsset.create({
+      ...(productId ? { product: productId } : {}),
+      ...(bundleId ? { bundle: bundleId } : {}),
+      purchaseOptionDuration: purchaseOptionDuration || null,
+      assetType: 'file',
+      storageProvider: 'cloudflare_r2',
+      privateObjectKey: uploadResult.objectKey,
+      originalFilename: req.file.originalname,
+      mimeType: uploadResult.contentType,
+      fileSize: uploadResult.size,
+      checksum: uploadResult.checksum,
+      version: typeof version === 'string' && version.trim() ? version.trim() : '1.0.0',
+      isActive: true,
+      createdBy: req.user._id,
+    });
+
+    const sanitized = await DigitalAsset.findById(asset._id).lean();
+    return sendSuccess(res, sanitized, 'Digital asset uploaded and registered.', 201);
+  } catch (error: any) {
+    // Prevent orphaned R2 object if MongoDB create failed
+    if (uploadedKey) {
+      await deleteFile(uploadedKey).catch(() => {});
+    }
+    if (error instanceof FileValidationError || error instanceof R2StorageError) {
+      return sendError(res, error.message, error.statusCode);
+    }
+    return sendError(res, error.message);
+  }
+};
+
+// GET /api/assets/:id/metadata (Admin only)
+export const getDigitalAssetMetadata = async (req: AuthRequest, res: Response) => {
+  try {
+    const id = String(req.params.id || '');
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return sendError(res, 'Invalid asset ID.', 400);
+    }
+
+    const asset = await DigitalAsset.findById(id).select('+privateObjectKey').lean();
+    if (!asset) return sendError(res, 'Digital asset not found.', 404);
+
+    let storageMeta = null;
+    if (asset.privateObjectKey) {
+      storageMeta = await getFileMetadata(asset.privateObjectKey);
+    }
+
+    const { privateObjectKey: _omitted, ...publicAsset } = asset;
+    return sendSuccess(res, { asset: publicAsset, storageMeta });
+  } catch (error: any) {
+    if (error instanceof R2StorageError) {
+      return sendError(res, error.message, error.statusCode);
+    }
+    return sendError(res, error.message);
+  }
+};
+
+// DELETE /api/assets/:id (Admin only)
+export const deleteDigitalAsset = async (req: AuthRequest, res: Response) => {
+  try {
+    const id = String(req.params.id || '');
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return sendError(res, 'Invalid asset ID.', 400);
+    }
+
+    const asset = await DigitalAsset.findById(id).select('+privateObjectKey');
+    if (!asset) return sendError(res, 'Digital asset not found.', 404);
+
+    if (asset.privateObjectKey) {
+      await deleteFile(asset.privateObjectKey);
+    }
+
+    await asset.deleteOne();
+    return sendSuccess(res, null, 'Digital asset and storage object deleted.');
+  } catch (error: any) {
+    if (error instanceof R2StorageError || error instanceof FileValidationError) {
+      return sendError(res, error.message, error.statusCode);
+    }
     return sendError(res, error.message);
   }
 };

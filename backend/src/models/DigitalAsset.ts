@@ -2,7 +2,9 @@ import mongoose, { Schema, Document } from 'mongoose';
 import { DELIVERY_TYPES, DeliveryType, DURATION_TYPES, DurationType } from '../utils/d2c';
 
 export interface IDigitalAsset extends Document {
-  product: mongoose.Types.ObjectId;
+  product?: mongoose.Types.ObjectId;
+  bundle?: mongoose.Types.ObjectId;
+  order?: mongoose.Types.ObjectId;
   purchaseOptionDuration?: DurationType | null;
   assetType: DeliveryType;
   storageProvider: 'cloudflare_r2';
@@ -23,7 +25,17 @@ const digitalAssetSchema = new Schema<IDigitalAsset>(
     product: {
       type: Schema.Types.ObjectId,
       ref: 'Product',
-      required: true,
+      required: false,
+    },
+    bundle: {
+      type: Schema.Types.ObjectId,
+      ref: 'Bundle',
+      required: false,
+    },
+    order: {
+      type: Schema.Types.ObjectId,
+      ref: 'Order',
+      required: false,
     },
     purchaseOptionDuration: {
       type: String,
@@ -89,6 +101,8 @@ const digitalAssetSchema = new Schema<IDigitalAsset>(
 
 digitalAssetSchema.index({ product: 1, isActive: 1 });
 digitalAssetSchema.index({ product: 1, purchaseOptionDuration: 1, isActive: 1 });
+digitalAssetSchema.index({ bundle: 1, isActive: 1 });
+digitalAssetSchema.index({ order: 1, isActive: 1 });
 digitalAssetSchema.index({ createdBy: 1 });
 
 export const DigitalAsset = mongoose.model<IDigitalAsset>('DigitalAsset', digitalAssetSchema);

@@ -33,6 +33,7 @@ export interface IProduct extends Document {
   category: string;
   tags: string[];
   images: string[];
+  imageKeys?: string[];
   status: 'draft' | 'active' | 'inactive' | 'pending' | 'sold';
   featured: boolean;
   createdBy?: mongoose.Types.ObjectId;
@@ -136,6 +137,10 @@ const productSchema = new Schema<IProduct>(
       default: [],
     },
     images: {
+      type: [String],
+      default: [],
+    },
+    imageKeys: {
       type: [String],
       default: [],
     },

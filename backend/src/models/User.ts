@@ -10,6 +10,7 @@ export interface IUser extends Document {
   applicationSubmittedAt?: Date;
   approvedAt?: Date;
   avatar?: string;
+  avatarKey?: string;
   isVerified: boolean;
   verificationSource?: 'none' | 'automatic' | 'admin';
   verifiedAt?: Date;
@@ -75,6 +76,10 @@ const userSchema = new Schema<IUser>(
       type: Date,
     },
     avatar: {
+      type: String,
+      default: '',
+    },
+    avatarKey: {
       type: String,
       default: '',
     },

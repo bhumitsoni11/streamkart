@@ -47,6 +47,7 @@ export interface IOrder extends Document {
     userAgent?: string;
     ipHash?: string;
   };
+  deliveryAssets?: mongoose.Types.ObjectId[];
   isLegacy: boolean;
   amount: number;
   paymentMethod: 'upi' | 'razorpay' | 'coupon' | 'wallet';
@@ -159,6 +160,10 @@ const orderSchema = new Schema<IOrder>(
       source: { type: String, trim: true },
       userAgent: { type: String, trim: true },
       ipHash: { type: String, trim: true },
+    },
+    deliveryAssets: {
+      type: [{ type: Schema.Types.ObjectId, ref: 'DigitalAsset' }],
+      default: [],
     },
     isLegacy: {
       type: Boolean,
