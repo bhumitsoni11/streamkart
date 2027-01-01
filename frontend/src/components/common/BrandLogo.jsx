@@ -1,17 +1,12 @@
 const BrandLogo = ({ compact = false, className = '' }) => (
-  <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+  <span className={`inline-flex items-center select-none ${className}`}>
     <img
-      src="/favicon-icon.png"
-      alt="StreamKart logo"
-      className={`${compact ? 'h-6 w-6' : 'h-7 w-7'} object-contain flex-shrink-0`}
-    />
-    <span
+      src="/streamkart-logo-nav.png"
+      alt="StreamKart"
       className={`${
-        compact ? 'text-[15px]' : 'text-[17px]'
-      } font-semibold tracking-tight text-[#F4F4F5] font-['Plus_Jakarta_Sans']`}
-    >
-      StreamKart
-    </span>
+        compact ? 'h-7' : 'h-8 sm:h-9'
+      } w-auto max-w-[165px] object-contain flex-shrink-0`}
+    />
   </span>
 );
 
