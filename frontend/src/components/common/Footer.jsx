@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { HiShieldCheck, HiClock, HiSupport } from 'react-icons/hi';
+import BrandLogo from './BrandLogo';
+import ThemeToggle from './ThemeToggle';
 
 const Footer = () => {
   const columns = [
@@ -43,17 +45,13 @@ const Footer = () => {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-8 gap-y-10">
           <div className="col-span-2">
-            <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
-              <span className="h-7 w-7 rounded-[6px] bg-[#7C3AED] flex items-center justify-center border border-white/15">
-                <span className="h-2.5 w-2.5 rounded-[2px] bg-[#F4F4F5]" />
-              </span>
-              <span className="text-[17px] font-semibold tracking-tight font-['Plus_Jakarta_Sans']">
-                StreamKart
-              </span>
+            <Link to="/" className="inline-flex items-center mb-4">
+              <BrandLogo />
             </Link>
-            <p className="text-[#A1A1AA] text-sm leading-relaxed max-w-xs">
+            <p className="text-[#A1A1AA] text-sm leading-relaxed max-w-xs mb-5">
               Direct-to-consumer digital tools, software licenses, curated bundles, and upcoming custom engineering services.
             </p>
+            <ThemeToggle showLabels />
           </div>
 
           {columns.map((col) => (

@@ -57,18 +57,18 @@ const RevenueChart = ({ data = defaultData }) => {
                 <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.06)" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--sk-border)" />
             <XAxis
               dataKey="name"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#71717A', fontSize: 12 }}
+              tick={{ fill: 'var(--sk-muted)', fontSize: 12 }}
               dy={8}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#71717A', fontSize: 12 }}
+              tick={{ fill: 'var(--sk-muted)', fontSize: 12 }}
               dx={-6}
               tickFormatter={(value) =>
                 value >= 1000 ? `₹${(value / 1000).toFixed(value % 1000 === 0 ? 0 : 1)}k` : `₹${value}`
@@ -86,8 +86,8 @@ const RevenueChart = ({ data = defaultData }) => {
               strokeWidth={2}
               fillOpacity={1}
               fill="url(#skRevenueFill)"
-              dot={{ r: 3, fill: '#16161A', stroke: '#8B5CF6', strokeWidth: 2 }}
-              activeDot={{ r: 5, fill: '#8B5CF6', stroke: '#F4F4F5', strokeWidth: 2 }}
+              dot={{ r: 3, fill: 'var(--sk-card)', stroke: '#8B5CF6', strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: '#8B5CF6', stroke: 'var(--sk-text)', strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>

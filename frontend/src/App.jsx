@@ -7,6 +7,7 @@ import { SocketProvider, useSocket } from './context/SocketContext';
 import EnablePushPrompt from './components/common/EnablePushPrompt';
 import { onForegroundMessage, requestNotificationPermission } from './firebase/messaging';
 import useAuthStore from './store/authStore';
+import useUiStore, { applyThemeToDocument } from './store/uiStore';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -102,9 +103,33 @@ function NotificationListener({ children }) {
   return children;
 }
 
+function ThemeWatcher() {
+  const theme = useUiStore((s) => s.theme);
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    if (theme !== 'system' || typeof window === 'undefined' || !window.matchMedia) {
+      return undefined;
+    }
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = () => applyThemeToDocument('system');
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener(handleChange);
+  }, [theme]);
+
+  return null;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <ThemeWatcher />
       <AuthProvider>
         <SocketProvider>
           <NotificationListener>
@@ -115,11 +140,11 @@ function App() {
               toastOptions={{
                 duration: 4000,
                 style: {
-                  background: '#16161A',
-                  color: '#F4F4F5',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  background: 'var(--sk-card)',
+                  color: 'var(--sk-text)',
+                  border: '1px solid var(--sk-border-strong)',
                   borderRadius: '10px',
-                  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
+                  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)',
                   padding: '10px 14px',
                   fontSize: '13px',
                   fontWeight: 500,

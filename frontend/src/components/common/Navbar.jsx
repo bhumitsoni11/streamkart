@@ -22,6 +22,8 @@ import { signOut } from '../../firebase/auth';
 import { useSocket } from '../../context/SocketContext';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
+import BrandLogo from './BrandLogo';
+import ThemeToggle from './ThemeToggle';
 import toast from 'react-hot-toast';
 
 const Navbar = () => {
@@ -125,13 +127,8 @@ const Navbar = () => {
             </button>
           )}
 
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <span className="h-7 w-7 rounded-[6px] bg-[#7C3AED] flex items-center justify-center border border-white/15">
-              <span className="h-2.5 w-2.5 rounded-[2px] bg-[#F4F4F5]" />
-            </span>
-            <span className="text-[17px] font-semibold tracking-tight text-[#F4F4F5] font-['Plus_Jakarta_Sans']">
-              StreamKart
-            </span>
+          <Link to="/" className="flex items-center">
+            <BrandLogo />
           </Link>
 
           <nav aria-label="Primary" className="hidden md:flex items-center gap-1 ml-6">
@@ -154,7 +151,11 @@ const Navbar = () => {
         </div>
 
         {/* Right Utility Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
+
           <Link
             to="/search"
             aria-label="Search catalog"
@@ -305,6 +306,10 @@ const Navbar = () => {
               {link.label}
             </NavLink>
           ))}
+          <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between">
+            <span className="text-xs font-medium text-[#71717A]">Appearance</span>
+            <ThemeToggle showLabels />
+          </div>
           {!isAuthenticated && (
             <div className="pt-2 border-t border-white/[0.08] flex gap-2">
               <Link to="/login" className="flex-1">

@@ -1,5 +1,7 @@
 import { useOutlet, Link, ScrollRestoration } from 'react-router-dom';
 import { HiArrowLeft, HiShieldCheck } from 'react-icons/hi';
+import BrandLogo from '../common/BrandLogo';
+import ThemeToggle from '../common/ThemeToggle';
 
 const AuthLayout = () => {
   const outlet = useOutlet();
@@ -7,7 +9,7 @@ const AuthLayout = () => {
   return (
     <div className="min-h-screen w-full bg-[#0F0F12] text-[#F4F4F5] flex flex-col justify-between">
       {/* Top Bar */}
-      <header className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <header className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] px-3 py-1.5 rounded-[8px] bg-[#16161A] border border-white/[0.08] transition-colors"
@@ -16,12 +18,12 @@ const AuthLayout = () => {
           <span>Back to store</span>
         </Link>
 
-        <Link to="/" className="flex items-center gap-2">
-          <span className="h-6 w-6 rounded-[6px] bg-[#7C3AED] flex items-center justify-center border border-white/15">
-            <span className="h-2 w-2 rounded-[2px] bg-[#F4F4F5]" />
-          </span>
-          <span className="text-sm font-semibold font-['Plus_Jakarta_Sans']">StreamKart</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link to="/" className="flex items-center">
+            <BrandLogo compact />
+          </Link>
+        </div>
       </header>
 
       {/* Main Auth Card */}
