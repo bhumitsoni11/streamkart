@@ -29,6 +29,7 @@ import payoutRoutes from './routes/payout.routes';
 import walletRoutes from './routes/wallet.routes';
 import walletAdminRoutes from './routes/walletAdmin.routes';
 import { assetRouter, licenseKeyRouter } from './routes/asset.routes';
+import entitlementRoutes from './routes/entitlement.routes';
 import storageRoutes from './routes/storage.routes';
 
 const app = express();
@@ -49,8 +50,17 @@ app.use(
 );
 app.use(apiLimiter);
 
-// Body Parser
-app.use(express.json({ limit: '10mb' }));
+// Body Parser (capture exact raw buffer for payment webhook signature verification)
+app.use(
+  express.json({
+    limit: '10mb',
+    verify: (req: any, _res, buf) => {
+      if (req.originalUrl && req.originalUrl.startsWith('/api/payments/razorpay/webhook')) {
+        req.rawBody = buf;
+      }
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true }));
 
 // Health Check
@@ -80,6 +90,7 @@ app.use('/api/wallet', walletRoutes);
 app.use('/api/admin/wallet', walletAdminRoutes);
 app.use('/api/assets', assetRouter);
 app.use('/api/license-keys', licenseKeyRouter);
+app.use('/api/entitlements', entitlementRoutes);
 app.use('/api/storage', storageRoutes);
 
 import { User } from './models/User';

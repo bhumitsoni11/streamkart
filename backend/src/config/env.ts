@@ -19,6 +19,9 @@ interface EnvConfig {
   R2_BUCKET_NAME: string;
   R2_ENDPOINT: string;
   R2_PUBLIC_URL: string;
+  RAZORPAY_KEY_ID: string;
+  RAZORPAY_KEY_SECRET: string;
+  RAZORPAY_WEBHOOK_SECRET: string;
 }
 
 const getEnv = (key: string, fallback?: string): string => {
@@ -53,4 +56,7 @@ export const env: EnvConfig = {
   R2_BUCKET_NAME: getEnv('R2_BUCKET_NAME', 'streamkart-assets'),
   R2_ENDPOINT: getEnv('R2_ENDPOINT', defaultR2Endpoint),
   R2_PUBLIC_URL: getEnv('R2_PUBLIC_URL', ''),
+  RAZORPAY_KEY_ID: getEnv('RAZORPAY_KEY_ID', ''),
+  RAZORPAY_KEY_SECRET: getEnv('RAZORPAY_KEY_SECRET', ''),
+  RAZORPAY_WEBHOOK_SECRET: getEnv('RAZORPAY_WEBHOOK_SECRET', ''),
 };

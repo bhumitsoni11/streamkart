@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { DELIVERY_TYPES, DeliveryType, DURATION_TYPES, DurationType } from '../utils/d2c';
 
-export type EntitlementStatus = 'active' | 'expired' | 'revoked' | 'refunded';
+export type EntitlementStatus = 'pending' | 'active' | 'expired' | 'revoked' | 'refunded';
 
 export interface IOrderEntitlement extends Document {
   user: mongoose.Types.ObjectId;
@@ -13,6 +13,7 @@ export interface IOrderEntitlement extends Document {
   startsAt: Date;
   expiresAt: Date | null;
   status: EntitlementStatus;
+  fulfilmentError?: string;
   maxDownloads: number | null;
   downloadsUsed: number;
   licenseKey?: mongoose.Types.ObjectId;
@@ -67,8 +68,14 @@ const orderEntitlementSchema = new Schema<IOrderEntitlement>(
     },
     status: {
       type: String,
-      enum: ['active', 'expired', 'revoked', 'refunded'],
+      enum: ['pending', 'active', 'expired', 'revoked', 'refunded'],
       default: 'active',
+    },
+    fulfilmentError: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: '',
     },
     maxDownloads: {
       type: Number,

@@ -9,6 +9,8 @@ export interface IDigitalAsset extends Document {
   assetType: DeliveryType;
   storageProvider: 'cloudflare_r2';
   privateObjectKey: string;
+  privateExternalUrl?: string;
+  accessInstructions?: string;
   originalFilename: string;
   mimeType: string;
   fileSize: number;
@@ -58,6 +60,19 @@ const digitalAssetSchema = new Schema<IDigitalAsset>(
       trim: true,
       default: '',
       select: false, // Never expose private storage object keys in default or public queries
+    },
+    privateExternalUrl: {
+      type: String,
+      trim: true,
+      default: '',
+      select: false, // Never expose private hosted/external URLs in default or public queries
+    },
+    accessInstructions: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: '',
+      select: false,
     },
     originalFilename: {
       type: String,
