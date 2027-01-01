@@ -14,6 +14,7 @@ import { getMyEntitlements } from '../../services/entitlement.service';
 import StatsCard from '../../components/common/StatsCard';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
+import { MaskedReveal } from '../../components/motion/KineticMotion';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -49,9 +50,11 @@ const Dashboard = () => {
           <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
             Customer Account
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
-            Overview
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
+              Overview
+            </h1>
+          </MaskedReveal>
           <p className="text-sm text-[#A1A1AA] mt-1">
             Welcome back, <span className="text-[#F4F4F5] font-medium">{user?.name || 'Customer'}</span>.
           </p>

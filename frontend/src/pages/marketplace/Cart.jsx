@@ -4,6 +4,7 @@ import useCartStore from '../../store/cartStore';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import EmptyState from '../../components/ui/EmptyState';
+import { MaskedReveal, ScrollReveal } from '../../components/motion/KineticMotion';
 import { DELIVERY_TYPE_META, DURATION_OPTIONS_META, getCategoryLabel } from '../../utils/catalog';
 
 const Cart = () => {
@@ -41,7 +42,9 @@ const Cart = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-white/[0.08]">
         <div>
           <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1.5">Checkout Queue</p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">Shopping Cart</h1>
+          <MaskedReveal>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">Shopping Cart</h1>
+          </MaskedReveal>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs font-mono text-[#A1A1AA] tabular-nums">
@@ -57,7 +60,7 @@ const Cart = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <ScrollReveal y={12} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Cart Items */}
         <div className="lg:col-span-8 divide-y divide-white/[0.08] bg-[#16161A] border border-white/[0.08] rounded-xl overflow-hidden">
           {items.map((item) => {
@@ -206,7 +209,7 @@ const Cart = () => {
             </Link>
           </div>
         </aside>
-      </div>
+      </ScrollReveal>
     </div>
   );
 };

@@ -6,6 +6,7 @@ import { HiArrowLeft, HiArrowRight, HiExclamationCircle, HiShieldCheck } from 'r
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import { SkeletonBlock } from '../../components/ui/Skeleton';
+import { MaskedReveal } from '../../components/motion/KineticMotion';
 import { getRazorpayOrderStatus } from '../../services/payment.service';
 
 dayjs.extend(utc);
@@ -63,9 +64,11 @@ const OrderDetail = () => {
           <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
             Order Receipt
           </p>
-          <h1 className="text-2xl font-bold text-[#F4F4F5] font-mono tracking-tight">
-            Order #{id?.slice(-8).toUpperCase()}
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-2xl font-bold text-[#F4F4F5] font-mono tracking-tight">
+              Order #{id?.slice(-8).toUpperCase()}
+            </h1>
+          </MaskedReveal>
           <p className="text-xs text-[#A1A1AA] font-mono mt-1">
             Placed {dayjs.utc(order.createdAt).format('MMM DD, YYYY HH:mm')} UTC
           </p>

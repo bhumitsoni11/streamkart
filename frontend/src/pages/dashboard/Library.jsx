@@ -19,6 +19,7 @@ import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonBlock } from '../../components/ui/Skeleton';
+import { MaskedReveal } from '../../components/motion/KineticMotion';
 import {
   getEntitlementDownloadUrl,
   getEntitlementHostedLink,
@@ -157,9 +158,11 @@ const Library = () => {
           <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
             Fulfilment Vault
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
-            Digital Library
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
+              Digital Library
+            </h1>
+          </MaskedReveal>
           <p className="text-sm text-[#A1A1AA] mt-1">
             Access your purchased digital files, encrypted license keys, and hosted access links.
           </p>

@@ -23,6 +23,7 @@ import {
 import api, { apiPost } from '../../services/api';
 import toast from 'react-hot-toast';
 import { DURATION_OPTIONS_META } from '../../utils/catalog';
+import { MaskedReveal, ScrollReveal } from '../../components/motion/KineticMotion';
 
 const getCartItemUnitPrice = (item) => {
   if (Array.isArray(item.purchaseOptions) && item.purchaseOptions.length > 0) {
@@ -280,7 +281,9 @@ const Checkout = () => {
           <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
             Order Confirmation
           </p>
-          <h1 className="text-2xl font-bold text-[#F4F4F5] tracking-tight">Checkout</h1>
+          <MaskedReveal>
+            <h1 className="text-2xl font-bold text-[#F4F4F5] tracking-tight">Checkout</h1>
+          </MaskedReveal>
         </div>
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] bg-[#16161A] border border-white/[0.08] px-3 py-1.5 rounded-lg">
@@ -292,7 +295,7 @@ const Checkout = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <ScrollReveal y={10} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left — Payment Method & Verification Notice */}
         <div className="lg:col-span-7 space-y-6">
           <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 sm:p-8">
@@ -524,7 +527,7 @@ const Checkout = () => {
             Entitlements activate only after server-side Razorpay signature verification.
           </p>
         </aside>
-      </div>
+      </ScrollReveal>
     </div>
   );
 };

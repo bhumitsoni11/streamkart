@@ -23,6 +23,7 @@ import {
   uploadEnquiryAttachment,
 } from '../../services/serviceCatalog.service';
 import useAuthStore from '../../store/authStore';
+import { ImageClipReveal, MaskedReveal } from '../../components/motion/KineticMotion';
 
 const ServiceDetail = () => {
   const { slug } = useParams();
@@ -190,9 +191,11 @@ const ServiceDetail = () => {
               <Badge variant="default">Custom Quotation</Badge>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#F4F4F5] tracking-tight">
-              {service.title}
-            </h1>
+            <MaskedReveal>
+              <h1 className="text-3xl sm:text-4xl font-bold text-[#F4F4F5] tracking-tight">
+                {service.title}
+              </h1>
+            </MaskedReveal>
 
             {service.shortDescription && (
               <p className="text-base text-[#A1A1AA] leading-relaxed">
@@ -203,7 +206,7 @@ const ServiceDetail = () => {
 
           {/* Gallery */}
           {images.length > 0 && (
-            <div className="space-y-3">
+            <ImageClipReveal className="space-y-3">
               <div className="aspect-[16/9] bg-[#0F0F12] border border-white/[0.08] rounded-xl overflow-hidden">
                 <img
                   src={activeImg}
@@ -229,7 +232,7 @@ const ServiceDetail = () => {
                   ))}
                 </div>
               )}
-            </div>
+            </ImageClipReveal>
           )}
 
           {/* Description */}

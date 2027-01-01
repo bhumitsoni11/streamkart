@@ -213,7 +213,7 @@ html.light .sk-floating-pill {
 }
 
 .sk-vantaui-footer .sk-brand-logo {
-  filter: brightness(1.14) contrast(1.08) drop-shadow(0 0 10px rgba(255, 255, 255, 0.14));
+  filter: brightness(1.22) contrast(1.08) saturate(1.1) drop-shadow(0 0 12px rgba(255, 255, 255, 0.22));
 }
 
 footer.sk-vantaui-footer .text-\[\#A1A1AA\],
@@ -221,9 +221,22 @@ footer.sk-vantaui-footer .text-\[\#71717A\] {
   color: #A1A1AA;
 }
 
+footer.sk-vantaui-footer .text-\[\#A78BFA\] {
+  color: #C4B5FD;
+}
+
 footer.sk-vantaui-footer .text-\[\#F4F4F5\],
 footer.sk-vantaui-footer .hover\:text-\[\#F4F4F5\]:hover {
   color: #FFFFFF;
+}
+
+footer.sk-vantaui-footer .bg-\[\#F4F4F5\] {
+  background-color: #FFFFFF;
+  color: #050507;
+}
+
+footer.sk-vantaui-footer .text-\[\#0A0A0C\] {
+  color: #050507;
 }
 
 footer.sk-vantaui-footer .bg-\[\#16161A\] {
@@ -235,7 +248,8 @@ footer.sk-vantaui-footer .hover\:bg-\[\#1F1F26\]:hover {
   background-color: rgba(255, 255, 255, 0.12);
 }
 
-footer.sk-vantaui-footer .border-white\/\[0\.08\] {
+footer.sk-vantaui-footer .border-white\/\[0\.08\],
+footer.sk-vantaui-footer .border-white\/\[0\.1\] {
   border-color: rgba(255, 255, 255, 0.12);
 }
 
@@ -259,6 +273,64 @@ footer.sk-vantaui-footer .border-white\/\[0\.08\] {
 @media (prefers-reduced-motion: reduce) {
   .sk-marquee-track {
     animation: none;
+  }
+}
+
+/* Chromatic glitch hover wordmark inspired by VantaUI footer */
+.sk-glitch-wordmark {
+  position: relative;
+  display: inline-block;
+}
+
+.sk-glitch-wordmark::before,
+.sk-glitch-wordmark::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sk-glitch-wordmark:hover::before {
+  opacity: 0.85;
+  text-shadow: -6px 0 #a855f7;
+  animation: skGlitchSlice 2.2s infinite linear alternate-reverse;
+}
+
+.sk-glitch-wordmark:hover::after {
+  opacity: 0.85;
+  text-shadow: 6px 0 #22d3ee;
+  animation: skGlitchSlice 1.6s infinite linear alternate;
+}
+
+@keyframes skGlitchSlice {
+  0% {
+    clip-path: inset(12% 0 74% 0);
+    transform: translate(-2px, 0);
+  }
+  25% {
+    clip-path: inset(52% 0 28% 0);
+    transform: translate(2px, 0);
+  }
+  50% {
+    clip-path: inset(76% 0 8% 0);
+    transform: translate(-1px, 0);
+  }
+  75% {
+    clip-path: inset(28% 0 54% 0);
+    transform: translate(2px, 0);
+  }
+  100% {
+    clip-path: inset(60% 0 18% 0);
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-glitch-wordmark:hover::before,
+  .sk-glitch-wordmark:hover::after {
+    animation: none;
+    opacity: 0;
   }
 }
 

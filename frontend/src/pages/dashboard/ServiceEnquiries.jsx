@@ -12,6 +12,7 @@ import Badge from '../../components/ui/Badge';
 import Pagination from '../../components/ui/Pagination';
 import EmptyState from '../../components/ui/EmptyState';
 import { TableSkeleton } from '../../components/ui/Skeleton';
+import { MaskedReveal } from '../../components/motion/KineticMotion';
 import { getMyServiceEnquiries } from '../../services/serviceCatalog.service';
 
 const STATUS_FILTERS = [
@@ -53,9 +54,11 @@ const ServiceEnquiries = () => {
           <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
             Custom Services
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
-            My Service Enquiries
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
+              My Service Enquiries
+            </h1>
+          </MaskedReveal>
           <p className="text-sm text-[#A1A1AA] mt-1">
             Track submitted project briefs, uploaded documents, and review status.
           </p>

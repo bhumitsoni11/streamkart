@@ -14,6 +14,7 @@ import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import useCart from '../../hooks/useCart';
 import { DURATION_OPTIONS_META, getCategoryLabel } from '../../utils/catalog';
+import { MaskedReveal, ScrollReveal } from '../../components/motion/KineticMotion';
 
 const BundleDetail = () => {
   const { id } = useParams();
@@ -120,17 +121,21 @@ const BundleDetail = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left: Included Products & Overview */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="bg-[#16161A] border border-white/[0.08] rounded-[16px] p-6 space-y-4">
-            <span className="text-xs font-mono text-[#A78BFA]">
-              {getCategoryLabel(bundle.category)}
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">{bundle.title}</h1>
-            {bundle.description && (
-              <p className="text-sm text-[#A1A1AA] leading-relaxed whitespace-pre-wrap">
-                {bundle.description}
-              </p>
-            )}
-          </div>
+          <ScrollReveal>
+            <div className="bg-[#16161A] border border-white/[0.08] rounded-[16px] p-6 space-y-4">
+              <span className="text-xs font-mono text-[#A78BFA]">
+                {getCategoryLabel(bundle.category)}
+              </span>
+              <MaskedReveal>
+                <h1 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">{bundle.title}</h1>
+              </MaskedReveal>
+              {bundle.description && (
+                <p className="text-sm text-[#A1A1AA] leading-relaxed whitespace-pre-wrap">
+                  {bundle.description}
+                </p>
+              )}
+            </div>
+          </ScrollReveal>
 
           <div className="bg-[#16161A] border border-white/[0.08] rounded-[12px] p-6 space-y-4">
             <h2 className="text-base font-semibold text-[#F4F4F5]">
