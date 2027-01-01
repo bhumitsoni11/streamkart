@@ -11,7 +11,7 @@ const DashboardLayout = () => {
       <Navbar />
       <PaymentApprovalHandler />
       <Sidebar />
-      <main className="pt-16 min-h-screen overflow-x-hidden lg:pl-[256px]">
+      <main className="pt-[72px] min-h-screen overflow-x-hidden lg:pl-[256px]">
         <div className="max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">{outlet}</div>
       </main>
       <ScrollRestoration />

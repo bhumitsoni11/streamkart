@@ -112,7 +112,7 @@ const Navbar = () => {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-[#0A0A0C]/95 backdrop-blur-md border-b border-white/[0.08]">
+    <header className="fixed top-0 left-0 right-0 z-40 h-[72px] bg-[#0A0A0C]/95 backdrop-blur-md border-b border-white/[0.08]">
       <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Left: Mobile Sidebar Toggle + Brand */}
         <div className="flex items-center gap-3">

@@ -11,7 +11,7 @@ const MainLayout = () => {
     <div className="min-h-screen bg-[#0F0F12] text-[#F4F4F5] flex flex-col">
       <Navbar />
       <PaymentApprovalHandler />
-      <main className="flex-1 pt-16 overflow-x-hidden">{outlet}</main>
+      <main className="flex-1 pt-[72px] overflow-x-hidden">{outlet}</main>
       <Footer />
       <GlobalLoginPrompt />
       <ScrollRestoration />

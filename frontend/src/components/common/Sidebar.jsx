@@ -106,7 +106,7 @@ const Sidebar = () => {
 
       <aside
         aria-label={isAdminContext ? 'Admin navigation' : 'Customer dashboard navigation'}
-        className={`fixed top-16 left-0 bottom-0 w-[256px] bg-[#0A0A0C] border-r border-white/[0.08] z-30 overflow-y-auto transition-transform duration-200 lg:translate-x-0 flex flex-col justify-between ${
+        className={`fixed top-[72px] left-0 bottom-0 w-[256px] bg-[#0A0A0C] border-r border-white/[0.08] z-30 overflow-y-auto transition-transform duration-200 lg:translate-x-0 flex flex-col justify-between ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
