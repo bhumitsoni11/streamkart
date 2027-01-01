@@ -27,7 +27,7 @@ import useAuthStore from '../../store/authStore';
 import { DotGridBackground, ShinyText, SpotlightCard } from '../../components/reactbits';
 
 const categories = [
-  { value: 'ott', label: 'OTT Platforms', icon: HiFilm, bg: 'bg-indigo-50', text: 'text-[#5B4BFF]' },
+  { value: 'ott', label: 'OTT Platforms', icon: HiFilm, bg: 'bg-indigo-50', text: 'text-[#00C853]' },
   { value: 'ai-tools', label: 'AI & Productivity', icon: HiLightningBolt, bg: 'bg-blue-50', text: 'text-blue-600' },
   { value: 'vpn', label: 'VPN & Security', icon: HiShieldCheck, bg: 'bg-cyan-50', text: 'text-cyan-600' },
   { value: 'gaming', label: 'Games & Accounts', icon: HiPuzzle, bg: 'bg-emerald-50', text: 'text-emerald-600' },
@@ -39,9 +39,9 @@ const categories = [
 ];
 
 const priorityOptions = [
-  { value: 'High', label: 'Urgent', sub: 'Need within 24 hours', badge: '⚡ High', activeColor: 'border-[#5B4BFF] bg-[#F3F1FF] text-[#5B4BFF]' },
-  { value: 'Medium', label: 'Standard', sub: 'Looking for 2-3 days', badge: '🔥 Standard', activeColor: 'border-[#5B4BFF] bg-[#F3F1FF] text-[#5B4BFF]' },
-  { value: 'Low', label: 'Flexible', sub: 'Prioritizing best price', badge: '💡 Flexible', activeColor: 'border-[#5B4BFF] bg-[#F3F1FF] text-[#5B4BFF]' },
+  { value: 'High', label: 'Urgent', sub: 'Need within 24 hours', badge: '⚡ High', activeColor: 'border-[#00C853] bg-[#F3F1FF] text-[#00C853]' },
+  { value: 'Medium', label: 'Standard', sub: 'Looking for 2-3 days', badge: '🔥 Standard', activeColor: 'border-[#00C853] bg-[#F3F1FF] text-[#00C853]' },
+  { value: 'Low', label: 'Flexible', sub: 'Prioritizing best price', badge: '💡 Flexible', activeColor: 'border-[#00C853] bg-[#F3F1FF] text-[#00C853]' },
 ];
 
 const recentFulfilled = [
@@ -108,7 +108,7 @@ const RequestProduct = () => {
     <div className="relative min-h-screen bg-[#FAFBFF] pt-28 pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
       {/* Background Ambience */}
       <DotGridBackground opacity={0.3} spacing={32} dotColor="#C7D2FE" />
-      <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#5B4BFF]/[0.07] via-[#A855F7]/[0.04] to-transparent rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#00C853]/[0.07] via-[#00C853]/[0.04] to-transparent rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
         
@@ -118,8 +118,8 @@ const RequestProduct = () => {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
-          <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md text-[#5B4BFF] border border-[#5B4BFF]/25 rounded-full px-4 py-1.5 text-xs font-extrabold mb-4 shadow-[0_4px_16px_rgba(91,75,255,0.08)]">
-            <HiSparkles className="w-4 h-4 text-[#A855F7]" />
+          <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md text-[#00C853] border border-[#00C853]/25 rounded-full px-4 py-1.5 text-xs font-extrabold mb-4 shadow-[0_4px_16px_rgba(91,75,255,0.08)]">
+            <HiSparkles className="w-4 h-4 text-[#00C853]" />
             <span>VIP Sourcing Network</span>
           </div>
 
@@ -134,7 +134,7 @@ const RequestProduct = () => {
           {/* Social Proof Tags */}
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 mt-6 text-xs font-bold text-slate-500">
             <span className="flex items-center gap-1.5 bg-white/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-slate-200/80 shadow-xs">
-              <HiClock className="w-4 h-4 text-[#5B4BFF]" />
+              <HiClock className="w-4 h-4 text-[#00C853]" />
               Avg. Response: &lt; 4 Hours
             </span>
             <span className="flex items-center gap-1.5 bg-white/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-slate-200/80 shadow-xs">
@@ -152,7 +152,7 @@ const RequestProduct = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
           <SpotlightCard className="p-6">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-[#5B4BFF] flex items-center justify-center font-black text-base flex-shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-[#00C853] flex items-center justify-center font-black text-base flex-shrink-0 shadow-xs">
                 01
               </div>
               <div>
@@ -166,7 +166,7 @@ const RequestProduct = () => {
 
           <SpotlightCard className="p-6">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 text-[#7C3AED] flex items-center justify-center font-black text-base flex-shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 text-[#00C853] flex items-center justify-center font-black text-base flex-shrink-0 shadow-xs">
                 02
               </div>
               <div>
@@ -204,14 +204,14 @@ const RequestProduct = () => {
             className="lg:col-span-8 bg-white rounded-[32px] shadow-[0_20px_50px_rgba(91,75,255,0.08)] border border-slate-200/90 p-6 sm:p-10 relative overflow-hidden"
           >
             {/* Top decorative gradient */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#5B4BFF] via-[#A855F7] to-[#3B82F6]" />
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#00C853] via-[#00C853] to-[#3B82F6]" />
 
             <form onSubmit={handleSubmit} className="space-y-7">
               
               {/* Product Title */}
               <div>
                 <label htmlFor="title" className="block text-sm font-extrabold text-[#0F172A] mb-2 flex items-center gap-1.5">
-                  <HiTag className="w-4 h-4 text-[#5B4BFF]" />
+                  <HiTag className="w-4 h-4 text-[#00C853]" />
                   <span>Product or Service Name *</span>
                 </label>
                 <input
@@ -221,7 +221,7 @@ const RequestProduct = () => {
                   required
                   value={formData.title}
                   onChange={handleChange}
-                  className="w-full px-4 py-3.5 rounded-[16px] bg-[#F8FAFC] border border-slate-200 focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/15 focus:border-[#5B4BFF] transition-all outline-none text-slate-900 font-semibold text-sm placeholder-slate-400"
+                  className="w-full px-4 py-3.5 rounded-[16px] bg-[#F8FAFC] border border-slate-200 focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/15 focus:border-[#00C853] transition-all outline-none text-slate-900 font-semibold text-sm placeholder-slate-400"
                   placeholder="e.g. Adobe Creative Cloud All Apps, Netflix 4K UHD, TradingView Premium..."
                 />
               </div>
@@ -230,7 +230,7 @@ const RequestProduct = () => {
               <div>
                 <label className="block text-sm font-extrabold text-[#0F172A] mb-2.5 flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <HiCollection className="w-4 h-4 text-[#5B4BFF]" />
+                    <HiCollection className="w-4 h-4 text-[#00C853]" />
                     <span>Select Category *</span>
                   </span>
                   <span className="text-xs font-semibold text-slate-400">Choose best match</span>
@@ -247,7 +247,7 @@ const RequestProduct = () => {
                         onClick={() => handleCategorySelect(cat.value)}
                         className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-[#EEF2FF] border-[#5B4BFF] text-[#5B4BFF] font-bold shadow-xs ring-1 ring-[#5B4BFF]/20'
+                            ? 'bg-[#EEF2FF] border-[#00C853] text-[#00C853] font-bold shadow-xs ring-1 ring-[#00C853]/20'
                             : 'bg-[#F8FAFC] border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-100/80 font-medium'
                         }`}
                       >
@@ -266,7 +266,7 @@ const RequestProduct = () => {
                 {/* Urgency Selector */}
                 <div>
                   <label className="block text-sm font-extrabold text-[#0F172A] mb-2 flex items-center gap-1.5">
-                    <HiClock className="w-4 h-4 text-[#5B4BFF]" />
+                    <HiClock className="w-4 h-4 text-[#00C853]" />
                     <span>Urgency / Timeline *</span>
                   </label>
                   
@@ -280,7 +280,7 @@ const RequestProduct = () => {
                           onClick={() => handlePrioritySelect(opt.value)}
                           className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                             isSelected
-                              ? 'bg-[#EEF2FF] border-[#5B4BFF] text-[#5B4BFF] font-bold ring-1 ring-[#5B4BFF]/20'
+                              ? 'bg-[#EEF2FF] border-[#00C853] text-[#00C853] font-bold ring-1 ring-[#00C853]/20'
                               : 'bg-[#F8FAFC] border-slate-200 text-slate-700 hover:bg-slate-100/80'
                           }`}
                         >
@@ -289,7 +289,7 @@ const RequestProduct = () => {
                             <span className="text-[11px] text-slate-400 block">{opt.sub}</span>
                           </div>
                           <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md ${
-                            isSelected ? 'bg-[#5B4BFF] text-white' : 'bg-slate-200/80 text-slate-600'
+                            isSelected ? 'bg-[#00C853] text-white' : 'bg-slate-200/80 text-slate-600'
                           }`}>
                             {opt.badge}
                           </span>
@@ -303,7 +303,7 @@ const RequestProduct = () => {
                 <div className="space-y-4">
                   <div>
                     <label htmlFor="duration" className="block text-sm font-extrabold text-[#0F172A] mb-2 flex items-center gap-1.5">
-                      <HiClock className="w-4 h-4 text-[#5B4BFF]" />
+                      <HiClock className="w-4 h-4 text-[#00C853]" />
                       <span>Duration (Months)</span>
                     </label>
                     <input
@@ -313,14 +313,14 @@ const RequestProduct = () => {
                       min="1"
                       value={formData.duration}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-[14px] bg-[#F8FAFC] border border-slate-200 focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/15 focus:border-[#5B4BFF] transition-all outline-none text-slate-900 font-semibold text-sm"
+                      className="w-full px-4 py-3 rounded-[14px] bg-[#F8FAFC] border border-slate-200 focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/15 focus:border-[#00C853] transition-all outline-none text-slate-900 font-semibold text-sm"
                       placeholder="e.g. 1, 3, 6, 12"
                     />
                   </div>
 
                   <div>
                     <label htmlFor="referenceUrl" className="block text-sm font-extrabold text-[#0F172A] mb-2 flex items-center gap-1.5">
-                      <HiLink className="w-4 h-4 text-[#5B4BFF]" />
+                      <HiLink className="w-4 h-4 text-[#00C853]" />
                       <span>Reference URL (Optional)</span>
                     </label>
                     <input
@@ -329,7 +329,7 @@ const RequestProduct = () => {
                       id="referenceUrl"
                       value={formData.referenceUrl}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-[14px] bg-[#F8FAFC] border border-slate-200 focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/15 focus:border-[#5B4BFF] transition-all outline-none text-slate-900 font-medium text-sm placeholder-slate-400"
+                      className="w-full px-4 py-3 rounded-[14px] bg-[#F8FAFC] border border-slate-200 focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/15 focus:border-[#00C853] transition-all outline-none text-slate-900 font-medium text-sm placeholder-slate-400"
                       placeholder="https://official-pricing-page.com"
                     />
                   </div>
@@ -339,7 +339,7 @@ const RequestProduct = () => {
               {/* Requirements & Description */}
               <div>
                 <label htmlFor="description" className="block text-sm font-extrabold text-[#0F172A] mb-2 flex items-center gap-1.5">
-                  <HiDocumentText className="w-4 h-4 text-[#5B4BFF]" />
+                  <HiDocumentText className="w-4 h-4 text-[#00C853]" />
                   <span>Requirements & Specifications *</span>
                 </label>
                 <textarea
@@ -349,7 +349,7 @@ const RequestProduct = () => {
                   required
                   value={formData.description}
                   onChange={handleChange}
-                  className="w-full px-4 py-3.5 rounded-[16px] bg-[#F8FAFC] border border-slate-200 focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/15 focus:border-[#5B4BFF] transition-all outline-none text-slate-900 font-medium text-sm placeholder-slate-400 resize-none leading-relaxed"
+                  className="w-full px-4 py-3.5 rounded-[16px] bg-[#F8FAFC] border border-slate-200 focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/15 focus:border-[#00C853] transition-all outline-none text-slate-900 font-medium text-sm placeholder-slate-400 resize-none leading-relaxed"
                   placeholder="Describe your specific preferences: private email activation vs shared profile, number of allowed devices, renewal support..."
                 />
               </div>
@@ -359,7 +359,7 @@ const RequestProduct = () => {
                 <Button 
                   type="submit" 
                   size="lg"
-                  className="w-full py-4 text-base font-extrabold rounded-[18px] bg-gradient-to-r from-[#5B4BFF] to-[#7C3AED] hover:from-[#4F3FE8] hover:to-[#6D28D9] shadow-[0_8px_24px_rgba(91,75,255,0.35)] flex items-center justify-center gap-2 cursor-pointer" 
+                  className="w-full py-4 text-base font-extrabold rounded-[18px] bg-gradient-to-r from-[#00C853] to-[#00C853] hover:from-[#4F3FE8] hover:to-[#38B24F] shadow-[0_8px_24px_rgba(91,75,255,0.35)] flex items-center justify-center gap-2 cursor-pointer" 
                   isLoading={loading}
                 >
                   <HiPaperAirplane className="w-5 h-5 rotate-45 transform -translate-y-0.5" />
@@ -397,7 +397,7 @@ const RequestProduct = () => {
                       <p className="text-[13px] font-bold text-slate-800 leading-tight">{item.name}</p>
                       <span className="text-[11px] text-slate-400 font-semibold">{item.time}</span>
                     </div>
-                    <span className="text-xs font-black text-[#5B4BFF] bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                    <span className="text-xs font-black text-[#00C853] bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-2xs">
                       {item.price}
                     </span>
                   </div>
@@ -406,7 +406,7 @@ const RequestProduct = () => {
             </div>
 
             {/* Guarantee Card */}
-            <div className="bg-gradient-to-br from-[#5B4BFF] to-[#7C3AED] rounded-[28px] p-6 text-white shadow-[0_12px_32px_rgba(91,75,255,0.25)] relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#00C853] to-[#00C853] rounded-[28px] p-6 text-white shadow-[0_12px_32px_rgba(91,75,255,0.25)] relative overflow-hidden">
               <div className="absolute -right-8 -bottom-8 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" />
               
               <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white mb-4">
@@ -429,7 +429,7 @@ const RequestProduct = () => {
               <HiQuestionMarkCircle className="w-8 h-8 text-slate-400 mx-auto mb-2" />
               <h5 className="text-sm font-bold text-slate-800 mb-1">Have questions before requesting?</h5>
               <p className="text-xs text-slate-500 mb-3">Our support team is available 24/7 to assist with custom orders.</p>
-              <Link to="/contact" className="text-xs font-extrabold text-[#5B4BFF] hover:underline">
+              <Link to="/contact" className="text-xs font-extrabold text-[#00C853] hover:underline">
                 Contact Support &rarr;
               </Link>
             </div>

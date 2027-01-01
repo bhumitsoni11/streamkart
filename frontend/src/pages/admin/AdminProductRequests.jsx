@@ -105,7 +105,7 @@ const AdminProductRequests = () => {
         <div>
           <div className="flex items-center gap-2.5 mb-1">
             <h1 className="text-[26px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Product Demand Board</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#5B4BFF] border border-[#E0E7FF]">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#00C853] border border-[#E0E7FF]">
               {requests.length} Requests
             </span>
           </div>
@@ -118,7 +118,7 @@ const AdminProductRequests = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[12px] font-bold text-[#64748B] uppercase tracking-wider">Total Requests</span>
-            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#5B4BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#00C853] flex items-center justify-center">
               <HiOutlineLightBulb className="w-5 h-5" />
             </div>
           </div>
@@ -177,7 +177,7 @@ const AdminProductRequests = () => {
                 onClick={() => setSelectedStatus(tab.id)}
                 className={`px-3.5 py-2 rounded-[12px] text-[13px] font-bold transition-all whitespace-nowrap ${
                   selectedStatus === tab.id
-                    ? 'bg-white text-[#5B4BFF] shadow-sm border border-[#E2E8F0]'
+                    ? 'bg-white text-[#00C853] shadow-sm border border-[#E2E8F0]'
                     : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white/50'
                 }`}
               >
@@ -194,7 +194,7 @@ const AdminProductRequests = () => {
               placeholder="Search request, category, user..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 focus:bg-white transition-all"
+              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 focus:bg-white transition-all"
             />
           </div>
         </div>
@@ -218,7 +218,7 @@ const AdminProductRequests = () => {
                 <tr>
                   <td colSpan={5} className="p-16 text-center text-[#94A3B8] font-medium">
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <div className="w-8 h-8 border-3 border-[#5B4BFF] border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-8 h-8 border-3 border-[#00C853] border-t-transparent rounded-full animate-spin"></div>
                       <span className="text-sm font-semibold">Loading product demand stream...</span>
                     </div>
                   </td>
@@ -252,11 +252,11 @@ const AdminProductRequests = () => {
                   <tr key={request._id} className="hover:bg-[#F8FAFC] transition-colors group">
                     {/* Product & Category */}
                     <td className="p-4 pl-6">
-                      <div className="font-bold text-[14px] text-[#0F172A] group-hover:text-[#5B4BFF] transition-colors">
+                      <div className="font-bold text-[14px] text-[#0F172A] group-hover:text-[#00C853] transition-colors">
                         {request.title}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[11px] font-semibold text-[#5B4BFF] bg-[#EEF2FF] px-2 py-0.5 rounded-[6px] capitalize">
+                        <span className="text-[11px] font-semibold text-[#00C853] bg-[#EEF2FF] px-2 py-0.5 rounded-[6px] capitalize">
                           {request.category || 'General'}
                         </span>
                         {request.budget && (
@@ -312,7 +312,7 @@ const AdminProductRequests = () => {
                               <button
                                 onClick={() => handleUpdateStatus(request._id, 'In Progress')}
                                 disabled={actionLoading === request._id}
-                                className="px-2.5 py-1 rounded-[8px] bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#5B4BFF] text-[12px] font-bold transition-colors"
+                                className="px-2.5 py-1 rounded-[8px] bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#00C853] text-[12px] font-bold transition-colors"
                               >
                                 Mark In Progress
                               </button>
@@ -354,7 +354,7 @@ const AdminProductRequests = () => {
             </label>
             <input
               type="text"
-              className="w-full px-4 py-3 rounded-[14px] border border-[#E2E8F0] focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] outline-none text-[14px] font-mono font-medium text-[#0F172A] placeholder:text-[#94A3B8]"
+              className="w-full px-4 py-3 rounded-[14px] border border-[#E2E8F0] focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] outline-none text-[14px] font-mono font-medium text-[#0F172A] placeholder:text-[#94A3B8]"
               placeholder="e.g. 660f58d92a4f6c001a4e..."
               value={productIdInput}
               onChange={(e) => setProductIdInput(e.target.value)}
@@ -367,7 +367,7 @@ const AdminProductRequests = () => {
             <Button 
               onClick={submitFulfill} 
               isLoading={actionLoading === fulfillModal}
-              className="bg-[#5B4BFF] hover:bg-[#4B3BE6] text-white"
+              className="bg-[#00C853] hover:bg-[#4B3BE6] text-white"
             >
               Confirm Fulfillment
             </Button>

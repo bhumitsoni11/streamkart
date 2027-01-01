@@ -150,7 +150,7 @@ const CreateBundle = () => {
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
       {/* Header */}
       <div>
-        <Link to="/seller/bundles" className="text-[13px] font-bold text-[#5B4BFF] hover:underline mb-1 inline-block">
+        <Link to="/seller/bundles" className="text-[13px] font-bold text-[#00C853] hover:underline mb-1 inline-block">
           ← Back to Combo Bundles
         </Link>
         <h1 className="text-[26px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Create Combo Bundle Package</h1>
@@ -172,7 +172,7 @@ const CreateBundle = () => {
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               required
-              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-[14px] font-bold focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white transition-all"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-[14px] font-bold focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white transition-all"
             />
           </div>
 
@@ -182,7 +182,7 @@ const CreateBundle = () => {
             </label>
             <textarea 
               rows={3}
-              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-[13.5px] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white transition-all resize-none"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-[13.5px] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white transition-all resize-none"
               placeholder="Describe the combined benefits, screen accounts, and instant delivery details..."
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -200,7 +200,7 @@ const CreateBundle = () => {
                 placeholder="e.g. 1 Month, 3 Months"
                 value={form.duration}
                 onChange={(e) => setForm({ ...form, duration: e.target.value })}
-                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-4 py-2.5 text-[#0F172A] text-[13.5px] font-semibold focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white transition-all"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-4 py-2.5 text-[#0F172A] text-[13.5px] font-semibold focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white transition-all"
               />
             </div>
             <div>
@@ -212,7 +212,7 @@ const CreateBundle = () => {
                 placeholder="e.g. ott, movies, premium, combo"
                 value={form.tags}
                 onChange={(e) => setForm({ ...form, tags: e.target.value })}
-                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-4 py-2.5 text-[#0F172A] text-[13.5px] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white transition-all"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-4 py-2.5 text-[#0F172A] text-[13.5px] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white transition-all"
               />
             </div>
           </div>
@@ -225,7 +225,7 @@ const CreateBundle = () => {
               <h2 className="text-[16px] font-extrabold text-[#0F172A]">2. Add Subscriptions to Bundle</h2>
               <p className="text-[13px] text-[#64748B]">Select at least 2 products to build your package deal.</p>
             </div>
-            <span className="text-[11px] font-extrabold text-[#5B4BFF] bg-[#EEF2FF] px-3 py-1 rounded-full border border-[#E0E7FF]">
+            <span className="text-[11px] font-extrabold text-[#00C853] bg-[#EEF2FF] px-3 py-1 rounded-full border border-[#E0E7FF]">
               {selectedProducts.length} Items Selected
             </span>
           </div>
@@ -234,7 +234,7 @@ const CreateBundle = () => {
           <div className="relative" ref={dropdownRef}>
             <div 
               onClick={() => setIsOpen(!isOpen)}
-              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#5B4BFF]/50 rounded-[16px] px-4 py-3.5 text-[#0F172A] cursor-pointer flex items-center justify-between transition-all"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#00C853]/50 rounded-[16px] px-4 py-3.5 text-[#0F172A] cursor-pointer flex items-center justify-between transition-all"
             >
               <span className="text-[#64748B] font-semibold text-[14px]">+ Add a subscription to bundle...</span>
               <svg className={`w-4 h-4 text-[#64748B] transition-transform ${isOpen ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor">
@@ -250,7 +250,7 @@ const CreateBundle = () => {
                     placeholder="Search product to add..."
                     value={masterSearch}
                     onChange={(e) => setMasterSearch(e.target.value)}
-                    className="w-full bg-white border border-[#E2E8F0] rounded-[12px] px-3.5 py-2 text-[13px] text-[#0F172A] outline-none focus:border-[#5B4BFF]"
+                    className="w-full bg-white border border-[#E2E8F0] rounded-[12px] px-3.5 py-2 text-[13px] text-[#0F172A] outline-none focus:border-[#00C853]"
                     autoFocus
                   />
                 </div>
@@ -325,7 +325,7 @@ const CreateBundle = () => {
                           value={p.price}
                           onChange={(e) => updateProductDetails(p.id, 'price', e.target.value)}
                           required
-                          className="w-full bg-white border border-[#E2E8F0] rounded-[10px] px-3 py-2 text-[13px] font-bold text-[#0F172A] focus:border-[#5B4BFF] outline-none"
+                          className="w-full bg-white border border-[#E2E8F0] rounded-[10px] px-3 py-2 text-[13px] font-bold text-[#0F172A] focus:border-[#00C853] outline-none"
                         />
                       </div>
                       <div>
@@ -337,7 +337,7 @@ const CreateBundle = () => {
                           value={p.duration}
                           onChange={(e) => updateProductDetails(p.id, 'duration', e.target.value)}
                           required
-                          className="w-full bg-white border border-[#E2E8F0] rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#0F172A] focus:border-[#5B4BFF] outline-none"
+                          className="w-full bg-white border border-[#E2E8F0] rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#0F172A] focus:border-[#00C853] outline-none"
                         />
                       </div>
                       <div>
@@ -349,7 +349,7 @@ const CreateBundle = () => {
                           value={p.accountType}
                           onChange={(e) => updateProductDetails(p.id, 'accountType', e.target.value)}
                           required
-                          className="w-full bg-white border border-[#E2E8F0] rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#0F172A] focus:border-[#5B4BFF] outline-none"
+                          className="w-full bg-white border border-[#E2E8F0] rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#0F172A] focus:border-[#00C853] outline-none"
                         />
                       </div>
                       <div>
@@ -361,7 +361,7 @@ const CreateBundle = () => {
                           value={p.screens}
                           onChange={(e) => updateProductDetails(p.id, 'screens', e.target.value)}
                           required
-                          className="w-full bg-white border border-[#E2E8F0] rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#0F172A] focus:border-[#5B4BFF] outline-none"
+                          className="w-full bg-white border border-[#E2E8F0] rounded-[10px] px-3 py-2 text-[13px] font-medium text-[#0F172A] focus:border-[#00C853] outline-none"
                         />
                       </div>
                     </div>
@@ -381,7 +381,7 @@ const CreateBundle = () => {
               <label className="block text-[12px] font-bold text-[#64748B] uppercase tracking-wider mb-1.5">
                 Bundle Selling Price (₹)
               </label>
-              <div className="flex items-center gap-2 bg-white rounded-[14px] border border-[#E2E8F0] px-4 py-3 focus-within:border-[#5B4BFF] focus-within:ring-4 focus-within:ring-[#5B4BFF]/10 transition-all">
+              <div className="flex items-center gap-2 bg-white rounded-[14px] border border-[#E2E8F0] px-4 py-3 focus-within:border-[#00C853] focus-within:ring-4 focus-within:ring-[#00C853]/10 transition-all">
                 <span className="text-[#94A3B8] font-black text-base">₹</span>
                 <input 
                   type="number"
@@ -403,7 +403,7 @@ const CreateBundle = () => {
               </div>
               <div className="flex justify-between items-center text-[14px]">
                 <span className="text-[#64748B] font-bold">Bundle Deal Price:</span>
-                <span className="text-[#5B4BFF] font-black text-xl">₹{form.bundlePrice || 0}</span>
+                <span className="text-[#00C853] font-black text-xl">₹{form.bundlePrice || 0}</span>
               </div>
               
               {discountPercent > 0 && (
@@ -411,7 +411,7 @@ const CreateBundle = () => {
                   <span className="px-2.5 py-1 bg-[#ECFDF5] text-[#059669] font-bold text-xs rounded-full border border-[#A7F3D0]">
                     Save ₹{discountAmount}
                   </span>
-                  <span className="px-2.5 py-1 bg-[#EEF2FF] text-[#5B4BFF] font-bold text-xs rounded-full border border-[#E0E7FF]">
+                  <span className="px-2.5 py-1 bg-[#EEF2FF] text-[#00C853] font-bold text-xs rounded-full border border-[#E0E7FF]">
                     {discountPercent}% OFF
                   </span>
                 </div>
@@ -433,7 +433,7 @@ const CreateBundle = () => {
           <Button 
             type="submit" 
             isLoading={createBundleMutation.isPending}
-            className="bg-[#5B4BFF] hover:bg-[#4F3FE8] text-white font-bold shadow-[0_4px_14px_rgba(91,75,255,0.25)] px-7"
+            className="bg-[#00C853] hover:bg-[#4F3FE8] text-white font-bold shadow-[0_4px_14px_rgba(91,75,255,0.25)] px-7"
           >
             Publish Bundle Package
           </Button>

@@ -123,7 +123,7 @@ const BundleDetail = () => {
         <div className="lg:col-span-7 space-y-6">
           <ScrollReveal>
             <div className="bg-[#16161A] border border-white/[0.08] rounded-[16px] p-6 space-y-4">
-              <span className="text-xs font-mono text-[#A78BFA]">
+              <span className="text-xs font-mono text-[#4ADE80]">
                 {getCategoryLabel(bundle.category)}
               </span>
               <MaskedReveal>
@@ -153,7 +153,7 @@ const BundleDetail = () => {
                         to={pid ? `/products/${pid}` : '#'}
                         className="p-4 rounded-[10px] bg-[#0F0F12] border border-white/[0.08] hover:border-white/20 flex items-center gap-3 transition-colors"
                       >
-                        <div className="h-10 w-10 rounded-[8px] bg-[#1F1F26] border border-white/[0.08] flex items-center justify-center text-[#A78BFA] flex-shrink-0">
+                        <div className="h-10 w-10 rounded-[8px] bg-[#1F1F26] border border-white/[0.08] flex items-center justify-center text-[#4ADE80] flex-shrink-0">
                           <HiCollection className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
@@ -219,7 +219,7 @@ const BundleDetail = () => {
                       onClick={() => setSelectedDuration(opt.durationType)}
                       className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-[10px] border text-left transition-colors ${
                         selected
-                          ? 'bg-[#7C3AED]/15 border-[#8B5CF6]'
+                          ? 'bg-[#00C853]/15 border-[#00C853]'
                           : 'bg-[#0F0F12] border-white/[0.08] hover:border-white/20'
                       }`}
                     >
@@ -262,7 +262,7 @@ const BundleDetail = () => {
 
             <div className="pt-4 border-t border-white/[0.08] flex flex-wrap gap-4 text-xs text-[#71717A]">
               <span className="inline-flex items-center gap-1.5">
-                <HiLockClosed className="w-3.5 h-3.5 text-[#A78BFA]" />
+                <HiLockClosed className="w-3.5 h-3.5 text-[#4ADE80]" />
                 Razorpay verified checkout
               </span>
               <span className="inline-flex items-center gap-1.5">

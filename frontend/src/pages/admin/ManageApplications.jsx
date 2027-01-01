@@ -87,7 +87,7 @@ const ManageApplications = () => {
         <div>
           <div className="flex items-center gap-2.5 mb-1">
             <h1 className="text-[26px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Seller KYC Applications</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#5B4BFF] border border-[#E0E7FF]">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#00C853] border border-[#E0E7FF]">
               {applications.length} Submissions
             </span>
           </div>
@@ -100,7 +100,7 @@ const ManageApplications = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[12px] font-bold text-[#64748B] uppercase tracking-wider">Total Submissions</span>
-            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#5B4BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#00C853] flex items-center justify-center">
               <HiOutlineUserGroup className="w-5 h-5" />
             </div>
           </div>
@@ -158,14 +158,14 @@ const ManageApplications = () => {
                 onClick={() => setSelectedStatus(tab.id)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-[12px] text-[13px] font-bold transition-all whitespace-nowrap ${
                   selectedStatus === tab.id
-                    ? 'bg-white text-[#5B4BFF] shadow-sm border border-[#E2E8F0]'
+                    ? 'bg-white text-[#00C853] shadow-sm border border-[#E2E8F0]'
                     : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white/50'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                   selectedStatus === tab.id
-                    ? 'bg-[#EEF2FF] text-[#5B4BFF]'
+                    ? 'bg-[#EEF2FF] text-[#00C853]'
                     : 'bg-[#E2E8F0] text-[#64748B]'
                 }`}>
                   {tab.count}
@@ -182,7 +182,7 @@ const ManageApplications = () => {
               placeholder="Search applicant name, email, phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 focus:bg-white transition-all"
+              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 focus:bg-white transition-all"
             />
           </div>
         </div>
@@ -205,7 +205,7 @@ const ManageApplications = () => {
                 <tr>
                   <td colSpan="4" className="p-16 text-center text-[#94A3B8] font-medium">
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <div className="w-8 h-8 border-3 border-[#5B4BFF] border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-8 h-8 border-3 border-[#00C853] border-t-transparent rounded-full animate-spin"></div>
                       <span className="text-sm font-semibold">Loading applications...</span>
                     </div>
                   </td>
@@ -240,11 +240,11 @@ const ManageApplications = () => {
                     {/* Applicant Profile */}
                     <td className="p-4 pl-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] border border-[#C7D2FE] text-[#5B4BFF] flex items-center justify-center font-extrabold text-sm shadow-sm flex-shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] border border-[#C7D2FE] text-[#00C853] flex items-center justify-center font-extrabold text-sm shadow-sm flex-shrink-0">
                           {app.fullName?.charAt(0) || 'A'}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[#0F172A] font-bold text-[14px] group-hover:text-[#5B4BFF] transition-colors mb-0.5">
+                          <p className="text-[#0F172A] font-bold text-[14px] group-hover:text-[#00C853] transition-colors mb-0.5">
                             {app.fullName}
                           </p>
                           <p className="text-[#64748B] text-[12px] flex items-center gap-1">
@@ -271,7 +271,7 @@ const ManageApplications = () => {
                           href={app.additionalInfo.startsWith('http') ? app.additionalInfo : `https://${app.additionalInfo}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-[#5B4BFF] text-[11px] font-bold hover:underline mt-1 bg-[#EEF2FF] px-2 py-0.5 rounded-[6px]"
+                          className="inline-flex items-center gap-1 text-[#00C853] text-[11px] font-bold hover:underline mt-1 bg-[#EEF2FF] px-2 py-0.5 rounded-[6px]"
                         >
                           <HiOutlineExternalLink className="w-3 h-3" /> Proof / Store Link
                         </a>
@@ -299,7 +299,7 @@ const ManageApplications = () => {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setActiveDetailApp(app)}
-                          className="p-2 text-[#64748B] hover:text-[#5B4BFF] hover:bg-[#EEF2FF] rounded-[10px] transition-colors"
+                          className="p-2 text-[#64748B] hover:text-[#00C853] hover:bg-[#EEF2FF] rounded-[10px] transition-colors"
                           title="View Full Application"
                         >
                           <HiOutlineDocumentText className="w-5 h-5" />
@@ -347,7 +347,7 @@ const ManageApplications = () => {
           <div className="space-y-5 p-1">
             {/* Applicant Profile Header */}
             <div className="flex items-center gap-3.5 p-4 rounded-[16px] bg-[#F8FAFC] border border-[#E2E8F0]">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] border border-[#C7D2FE] text-[#5B4BFF] flex items-center justify-center font-extrabold text-lg shadow-sm flex-shrink-0">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] border border-[#C7D2FE] text-[#00C853] flex items-center justify-center font-extrabold text-lg shadow-sm flex-shrink-0">
                 {activeDetailApp.fullName?.charAt(0) || 'A'}
               </div>
               <div className="min-w-0 flex-1">
@@ -386,7 +386,7 @@ const ManageApplications = () => {
                     href={activeDetailApp.additionalInfo.startsWith('http') ? activeDetailApp.additionalInfo : `https://${activeDetailApp.additionalInfo}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[12px] font-bold text-[#5B4BFF] hover:underline flex items-center gap-1 flex-shrink-0"
+                    className="text-[12px] font-bold text-[#00C853] hover:underline flex items-center gap-1 flex-shrink-0"
                   >
                     Open Link <HiOutlineExternalLink className="w-3.5 h-3.5" />
                   </a>

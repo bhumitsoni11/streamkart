@@ -330,7 +330,7 @@ const AdminBundles = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-1">
             Bundled Packaging
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -354,7 +354,7 @@ const AdminBundles = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search bundles by title, category, or ID..."
-            className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED]"
+            className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
           />
         </div>
         <div className="sm:col-span-4">
@@ -413,7 +413,7 @@ const AdminBundles = () => {
 
           {/* Included D2C Products */}
           <div className="space-y-2.5">
-            <label className="text-xs font-mono uppercase tracking-[0.08em] text-[#A78BFA] block">
+            <label className="text-xs font-mono uppercase tracking-[0.08em] text-[#4ADE80] block">
               Included D2C Products ({form.selectedProductIds.length} selected — min 2)
             </label>
             {d2cActiveProducts.length === 0 ? (
@@ -429,7 +429,7 @@ const AdminBundles = () => {
                       key={p._id}
                       className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-colors ${
                         checked
-                          ? 'bg-[#7C3AED]/10 border-[#7C3AED]/45'
+                          ? 'bg-[#00C853]/10 border-[#00C853]/45'
                           : 'bg-[#0F0F12] border-white/[0.08] hover:border-white/[0.16]'
                       }`}
                     >
@@ -437,7 +437,7 @@ const AdminBundles = () => {
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleIncludedProduct(p._id)}
-                        className="mt-0.5 rounded border-white/20 bg-[#16161A] text-[#7C3AED]"
+                        className="mt-0.5 rounded border-white/20 bg-[#16161A] text-[#00C853]"
                       />
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-[#F4F4F5] truncate">{p.title}</p>
@@ -457,7 +457,7 @@ const AdminBundles = () => {
 
           {/* Bundle Pricing by Duration */}
           <div className="space-y-3 pt-4 border-t border-white/[0.08]">
-            <label className="text-xs font-mono uppercase tracking-[0.08em] text-[#A78BFA] block">
+            <label className="text-xs font-mono uppercase tracking-[0.08em] text-[#4ADE80] block">
               Bundle Purchase Options
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -468,7 +468,7 @@ const AdminBundles = () => {
                     key={opt.durationType}
                     className={`p-3.5 rounded-xl border ${
                       opt.enabled
-                        ? 'bg-[#0F0F12] border-[#7C3AED]/40'
+                        ? 'bg-[#0F0F12] border-[#00C853]/40'
                         : 'bg-[#0F0F12]/50 border-white/[0.06] opacity-75'
                     }`}
                   >
@@ -484,7 +484,7 @@ const AdminBundles = () => {
                             ),
                           }))
                         }
-                        className="rounded border-white/20 bg-[#16161A] text-[#7C3AED]"
+                        className="rounded border-white/20 bg-[#16161A] text-[#00C853]"
                       />
                       <span className="text-xs font-semibold text-[#F4F4F5]">
                         {DURATION_OPTIONS_META[opt.durationType]?.label}

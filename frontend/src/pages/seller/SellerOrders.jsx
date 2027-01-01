@@ -65,7 +65,7 @@ const SellerOrders = () => {
         <div>
           <div className="flex items-center gap-2.5 mb-1">
             <h1 className="text-[26px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Customer Orders</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#5B4BFF] border border-[#E0E7FF]">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#00C853] border border-[#E0E7FF]">
               {orders.length} Completed Purchases
             </span>
           </div>
@@ -78,7 +78,7 @@ const SellerOrders = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[12px] font-bold text-[#64748B] uppercase tracking-wider">Total Sales Volume</span>
-            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#5B4BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#00C853] flex items-center justify-center">
               <HiOutlineCurrencyRupee className="w-5 h-5" />
             </div>
           </div>
@@ -126,14 +126,14 @@ const SellerOrders = () => {
                 onClick={() => setSelectedStatus(tab.id)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-[12px] text-[13px] font-bold transition-all whitespace-nowrap ${
                   selectedStatus === tab.id
-                    ? 'bg-white text-[#5B4BFF] shadow-sm border border-[#E2E8F0]'
+                    ? 'bg-white text-[#00C853] shadow-sm border border-[#E2E8F0]'
                     : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white/50'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                   selectedStatus === tab.id
-                    ? 'bg-[#EEF2FF] text-[#5B4BFF]'
+                    ? 'bg-[#EEF2FF] text-[#00C853]'
                     : 'bg-[#E2E8F0] text-[#64748B]'
                 }`}>
                   {tab.count}
@@ -150,7 +150,7 @@ const SellerOrders = () => {
               placeholder="Search Order ID, product, buyer..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 focus:bg-white transition-all"
+              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 focus:bg-white transition-all"
             />
           </div>
         </div>
@@ -175,7 +175,7 @@ const SellerOrders = () => {
                 <tr>
                   <td colSpan={6} className="p-16 text-center text-[#94A3B8] font-medium">
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <div className="w-8 h-8 border-3 border-[#5B4BFF] border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-8 h-8 border-3 border-[#00C853] border-t-transparent rounded-full animate-spin"></div>
                       <span className="text-sm font-semibold">Loading customer orders...</span>
                     </div>
                   </td>
@@ -222,7 +222,7 @@ const SellerOrders = () => {
                           navigator.clipboard.writeText(order._id);
                           toast.success('Order ID copied!');
                         }}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-[#F8FAFC] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#C7D2FE] text-[12px] font-mono font-bold text-[#475569] hover:text-[#5B4BFF] transition-all"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-[#F8FAFC] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#C7D2FE] text-[12px] font-mono font-bold text-[#475569] hover:text-[#00C853] transition-all"
                         title="Copy full Order ID"
                       >
                         <HiClipboardCopy className="w-3.5 h-3.5" />
@@ -233,7 +233,7 @@ const SellerOrders = () => {
                     {/* Product */}
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-[10px] bg-[#EEF2FF] border border-[#E0E7FF] flex items-center justify-center text-[#5B4BFF] font-extrabold text-sm flex-shrink-0 shadow-xs overflow-hidden p-1">
+                        <div className="h-10 w-10 rounded-[10px] bg-[#EEF2FF] border border-[#E0E7FF] flex items-center justify-center text-[#00C853] font-extrabold text-sm flex-shrink-0 shadow-xs overflow-hidden p-1">
                           {order.product?.logo ? (
                             <img src={order.product.logo} className="w-full h-full object-contain" alt="" />
                           ) : (
@@ -241,7 +241,7 @@ const SellerOrders = () => {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <span className="text-[14px] font-bold text-[#0F172A] line-clamp-1 group-hover:text-[#5B4BFF] transition-colors block truncate max-w-[200px]">
+                          <span className="text-[14px] font-bold text-[#0F172A] line-clamp-1 group-hover:text-[#00C853] transition-colors block truncate max-w-[200px]">
                             {order.product?.title}
                           </span>
                           <span className="text-[11px] font-semibold text-[#64748B]">

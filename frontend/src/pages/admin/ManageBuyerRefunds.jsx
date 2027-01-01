@@ -169,7 +169,7 @@ const ManageBuyerRefunds = () => {
             <h1 className="text-[26px] sm:text-[28px] font-extrabold text-[#0F172A] tracking-[-0.03em]">
               Customer Refunds & Escrow Returns
             </h1>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#5B4BFF]/10 text-[#5B4BFF] border border-[#5B4BFF]/20">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#00C853]/10 text-[#00C853] border border-[#00C853]/20">
               <HiSparkles className="w-3.5 h-3.5" /> 24h SLA
             </span>
           </div>
@@ -202,7 +202,7 @@ const ManageBuyerRefunds = () => {
             <div className="text-[28px] font-extrabold text-[#0F172A]">₹{stats.pendingTotal.toLocaleString()}</div>
             <p className="text-[12px] text-[#94A3B8] font-medium mt-1">Held in refund escrow buffer</p>
           </div>
-          <div className="w-12 h-12 rounded-[14px] bg-indigo-50 border border-indigo-200 text-[#5B4BFF] flex items-center justify-center shadow-sm">
+          <div className="w-12 h-12 rounded-[14px] bg-indigo-50 border border-indigo-200 text-[#00C853] flex items-center justify-center shadow-sm">
             <HiCreditCard className="w-6 h-6" />
           </div>
         </div>
@@ -254,7 +254,7 @@ const ManageBuyerRefunds = () => {
               placeholder="Search customer, email or UPI..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white border border-[#E2E8F0] rounded-[12px] text-[13.5px] font-medium text-[#0F172A] focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 outline-none transition-all placeholder:text-[#94A3B8]"
+              className="w-full pl-10 pr-4 py-2 bg-white border border-[#E2E8F0] rounded-[12px] text-[13.5px] font-medium text-[#0F172A] focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 outline-none transition-all placeholder:text-[#94A3B8]"
             />
           </div>
         </div>
@@ -296,7 +296,7 @@ const ManageBuyerRefunds = () => {
                         <div className="flex items-center gap-3">
                           <Avatar src={refund.user?.avatar} name={refund.user?.name} size="md" />
                           <div>
-                            <div className="text-[14.5px] font-bold text-[#0F172A] group-hover:text-[#5B4BFF] transition-colors">
+                            <div className="text-[14.5px] font-bold text-[#0F172A] group-hover:text-[#00C853] transition-colors">
                               {refund.user?.name || 'Customer'}
                             </div>
                             <div className="text-[12px] text-[#64748B]">{refund.user?.email}</div>
@@ -314,10 +314,10 @@ const ManageBuyerRefunds = () => {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleCopyUpi(refund.upiId)}
-                            className="inline-flex items-center gap-1.5 text-[12.5px] font-mono font-bold text-[#5B4BFF] bg-indigo-50/80 border border-indigo-100 hover:border-indigo-300 px-2.5 py-1 rounded-[8px] transition-colors"
+                            className="inline-flex items-center gap-1.5 text-[12.5px] font-mono font-bold text-[#00C853] bg-indigo-50/80 border border-indigo-100 hover:border-indigo-300 px-2.5 py-1 rounded-[8px] transition-colors"
                           >
                             <span>{refund.upiId}</span>
-                            <HiClipboardCopy className="w-3.5 h-3.5 text-[#5B4BFF]" />
+                            <HiClipboardCopy className="w-3.5 h-3.5 text-[#00C853]" />
                           </button>
                         </div>
                         {refund.beneficiaryName && (
@@ -417,7 +417,7 @@ const ManageBuyerRefunds = () => {
             </div>
             <div className="flex justify-between text-xs items-center">
               <span className="text-[#64748B] font-bold">Destination UPI</span>
-              <code className="bg-white px-2.5 py-1 rounded-[8px] border border-indigo-200 text-[#5B4BFF] font-bold font-mono">
+              <code className="bg-white px-2.5 py-1 rounded-[8px] border border-indigo-200 text-[#00C853] font-bold font-mono">
                 {selectedRefund?.upiId}
               </code>
             </div>

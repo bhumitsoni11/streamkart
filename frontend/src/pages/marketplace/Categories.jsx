@@ -38,7 +38,7 @@ const Categories = () => {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/[0.08]">
           <div>
-            <Link to="/categories" className="text-xs text-[#A78BFA] hover:underline">
+            <Link to="/categories" className="text-xs text-[#4ADE80] hover:underline">
               ← All categories
             </Link>
             <h1 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5] mt-2">
@@ -54,7 +54,7 @@ const Categories = () => {
               setSortBy(e.target.value);
               setPage(1);
             }}
-            className="h-9 px-3 rounded-[8px] bg-[#16161A] border border-white/10 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#8B5CF6] self-start sm:self-auto"
+            className="h-9 px-3 rounded-[8px] bg-[#16161A] border border-white/10 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#00C853] self-start sm:self-auto"
           >
             <option value="createdAt_desc">Newest first</option>
             <option value="price_asc">Price: Low to high</option>
@@ -143,18 +143,18 @@ const Categories = () => {
             <ScrollReveal key={cat.value} delay={Math.min(idx * 0.04, 0.2)}>
               <Link
                 to={`/categories/${cat.value}`}
-                className="group h-full bg-[#16161A] border border-white/[0.08] hover:border-[#8B5CF6]/50 rounded-[12px] p-6 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1"
+                className="group h-full bg-[#16161A] border border-white/[0.08] hover:border-[#00C853]/50 rounded-[12px] p-6 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-2">
-                    <h2 className="text-base font-semibold text-[#F4F4F5] group-hover:text-[#A78BFA] transition-colors">{cat.label}</h2>
+                    <h2 className="text-base font-semibold text-[#F4F4F5] group-hover:text-[#4ADE80] transition-colors">{cat.label}</h2>
                     <span className="font-mono sk-tabular text-xs px-2.5 py-0.5 rounded-[4px] bg-[#1F1F26] border border-white/[0.08] text-[#A1A1AA]">
                       {cat.count}
                     </span>
                   </div>
                   <p className="text-xs text-[#A1A1AA] leading-relaxed">{cat.description}</p>
                 </div>
-                <span className="text-xs font-medium text-[#A78BFA] inline-flex items-center gap-1">
+                <span className="text-xs font-medium text-[#4ADE80] inline-flex items-center gap-1">
                   Browse category <HiArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                 </span>
               </Link>

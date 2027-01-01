@@ -83,7 +83,7 @@ const SellerProducts = () => {
         <div>
           <div className="flex items-center gap-2.5 mb-1">
             <h1 className="text-[26px] font-extrabold text-[#0F172A] tracking-[-0.02em]">My Inventory</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#5B4BFF] border border-[#E0E7FF]">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#00C853] border border-[#E0E7FF]">
               {products.length} Items Listed
             </span>
           </div>
@@ -102,7 +102,7 @@ const SellerProducts = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[12px] font-bold text-[#64748B] uppercase tracking-wider">Total Listings</span>
-            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#5B4BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#00C853] flex items-center justify-center">
               <HiOutlineCube className="w-5 h-5" />
             </div>
           </div>
@@ -160,14 +160,14 @@ const SellerProducts = () => {
                 onClick={() => setSelectedStatus(tab.id)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-[12px] text-[13px] font-bold transition-all whitespace-nowrap ${
                   selectedStatus === tab.id
-                    ? 'bg-white text-[#5B4BFF] shadow-sm border border-[#E2E8F0]'
+                    ? 'bg-white text-[#00C853] shadow-sm border border-[#E2E8F0]'
                     : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white/50'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                   selectedStatus === tab.id
-                    ? 'bg-[#EEF2FF] text-[#5B4BFF]'
+                    ? 'bg-[#EEF2FF] text-[#00C853]'
                     : 'bg-[#E2E8F0] text-[#64748B]'
                 }`}>
                   {tab.count}
@@ -184,7 +184,7 @@ const SellerProducts = () => {
               placeholder="Search title, category, ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 focus:bg-white transition-all"
+              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 focus:bg-white transition-all"
             />
           </div>
         </div>
@@ -233,12 +233,12 @@ const SellerProducts = () => {
                             <img src={product.logo} alt={product.title} className="max-w-full max-h-full object-contain" />
                           </div>
                         ) : (
-                          <div className="w-11 h-11 rounded-[12px] bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] border border-[#C7D2FE] text-[#5B4BFF] flex items-center justify-center font-extrabold text-base shadow-xs flex-shrink-0">
+                          <div className="w-11 h-11 rounded-[12px] bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] border border-[#C7D2FE] text-[#00C853] flex items-center justify-center font-extrabold text-base shadow-xs flex-shrink-0">
                             {product.title?.charAt(0) || 'P'}
                           </div>
                         )}
                         <div className="min-w-0">
-                          <span className="font-bold text-[14px] text-[#0F172A] group-hover:text-[#5B4BFF] transition-colors block truncate max-w-[220px]">
+                          <span className="font-bold text-[14px] text-[#0F172A] group-hover:text-[#00C853] transition-colors block truncate max-w-[220px]">
                             {product.title}
                           </span>
                           <button
@@ -246,7 +246,7 @@ const SellerProducts = () => {
                               navigator.clipboard.writeText(product._id);
                               toast.success('Product ID copied!');
                             }}
-                            className="inline-flex items-center gap-1 text-[11px] font-mono text-[#94A3B8] hover:text-[#5B4BFF] transition-colors mt-0.5"
+                            className="inline-flex items-center gap-1 text-[11px] font-mono text-[#94A3B8] hover:text-[#00C853] transition-colors mt-0.5"
                             title="Copy ID"
                           >
                             <HiClipboardCopy className="w-3 h-3" />
@@ -298,7 +298,7 @@ const SellerProducts = () => {
                       <div className="flex items-center justify-end gap-1.5">
                         <Link 
                           to={`/seller/products/${product._id}/edit`} 
-                          className="p-2 text-[#64748B] hover:text-[#5B4BFF] hover:bg-[#EEF2FF] rounded-[10px] transition-colors"
+                          className="p-2 text-[#64748B] hover:text-[#00C853] hover:bg-[#EEF2FF] rounded-[10px] transition-colors"
                           title="Edit Listing"
                         >
                           <HiPencil className="w-4 h-4" />

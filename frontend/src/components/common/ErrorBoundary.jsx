@@ -44,7 +44,7 @@ class ErrorBoundary extends React.Component {
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-4">
           <div className="bg-white rounded-[24px] border border-[#E2E8F0] shadow-xl p-8 max-w-md w-full text-center">
-            <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6 text-[#5B4BFF]">
+            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 text-[#00C853]">
               <HiExclamationCircle className="w-10 h-10" />
             </div>
             <h2 className="text-2xl font-black text-[#0F172A] mb-2 tracking-tight">
@@ -57,7 +57,7 @@ class ErrorBoundary extends React.Component {
             </p>
             <Button
               onClick={this.handleReload}
-              className="w-full flex items-center justify-center gap-2 bg-[#5B4BFF] hover:bg-[#4F46E5] text-white font-extrabold py-3 rounded-[14px]"
+              className="w-full flex items-center justify-center gap-2 bg-[#00C853] hover:bg-[#4F46E5] text-white font-extrabold py-3 rounded-[14px]"
               size="lg"
             >
               <HiRefresh className="w-5 h-5" />

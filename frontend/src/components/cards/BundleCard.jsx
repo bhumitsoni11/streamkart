@@ -46,7 +46,7 @@ const BundleCard = ({ bundle }) => {
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-5 flex flex-col transition-[border-color,background-color] duration-200 hover:border-[#8B5CF6]/40 hover:bg-[#19191F]"
+      className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-5 flex flex-col transition-[border-color,background-color] duration-200 hover:border-[#00C853]/40 hover:bg-[#19191F]"
     >
       <div className="relative mb-4">
         <Link to={`/bundles/${bundle._id}`} className="block">
@@ -61,7 +61,7 @@ const BundleCard = ({ bundle }) => {
               />
             ) : (
               <div className="text-center space-y-1">
-                <span className="text-xs font-mono text-[#A78BFA] block">Curated Bundle</span>
+                <span className="text-xs font-mono text-[#4ADE80] block">Curated Bundle</span>
                 <span className="text-xl font-semibold text-[#F4F4F5]">
                   {itemCount} Included Products
                 </span>
@@ -95,7 +95,7 @@ const BundleCard = ({ bundle }) => {
       </div>
 
       <Link to={`/bundles/${bundle._id}`} className="block mb-1.5">
-        <h3 className="text-[15px] font-semibold text-[#F4F4F5] group-hover:text-[#C4B5FD] transition-colors line-clamp-1">
+        <h3 className="text-[15px] font-semibold text-[#F4F4F5] group-hover:text-[#86EFAC] transition-colors line-clamp-1">
           {bundle.title}
         </h3>
       </Link>
@@ -141,7 +141,7 @@ const BundleCard = ({ bundle }) => {
         <button
           type="button"
           onClick={handleQuickAdd}
-          className="h-9 px-3 rounded-[8px] bg-[#1F1F26] hover:bg-[#7C3AED] text-[#F4F4F5] border border-white/10 hover:border-[#8B5CF6] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+          className="h-9 px-3 rounded-[8px] bg-[#1F1F26] hover:bg-[#00C853] text-[#F4F4F5] border border-white/10 hover:border-[#00C853] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
         >
           <HiShoppingCart className="w-3.5 h-3.5" />
           <span>Add</span>

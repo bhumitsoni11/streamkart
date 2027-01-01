@@ -122,7 +122,7 @@ const OrderDetail = () => {
           </div>
           <Link
             to="/dashboard/library"
-            className="text-xs font-medium text-[#A78BFA] inline-flex items-center gap-1 mt-3 hover:text-[#C4B5FD]"
+            className="text-xs font-medium text-[#4ADE80] inline-flex items-center gap-1 mt-3 hover:text-[#86EFAC]"
           >
             Open Digital Library <HiArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -133,7 +133,7 @@ const OrderDetail = () => {
       <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
           <h2 className="text-sm font-semibold text-[#F4F4F5] flex items-center gap-2">
-            <HiShieldCheck className="w-4 h-4 text-[#8B5CF6]" /> Fulfilled Products
+            <HiShieldCheck className="w-4 h-4 text-[#00C853]" /> Fulfilled Products
           </h2>
           <Link to="/dashboard/library">
             <Button size="sm" variant="secondary">Manage Downloads &amp; Keys</Button>

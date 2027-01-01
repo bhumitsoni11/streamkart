@@ -149,13 +149,13 @@ const NotificationSettingsCard = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#F1F5F9]">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#5B4BFF]/10 border border-[#5B4BFF]/20 flex items-center justify-center text-[#5B4BFF]">
+          <div className="w-12 h-12 rounded-2xl bg-[#00C853]/10 border border-[#00C853]/20 flex items-center justify-center text-[#00C853]">
             <HiBell className="w-6 h-6" />
           </div>
           <div>
             <h3 className="text-[18px] font-bold text-[#0F172A] flex items-center gap-2">
               <span>Notification Preferences</span>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#5B4BFF] border border-[#C7D2FE]">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#00C853] border border-[#C7D2FE]">
                 Real-Time Push
               </span>
             </h3>
@@ -198,7 +198,7 @@ const NotificationSettingsCard = () => {
           onClick={handleMasterToggle}
           disabled={isProcessingToggle}
           className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-            pushEnabled ? 'bg-[#5B4BFF]' : 'bg-[#CBD5E1]'
+            pushEnabled ? 'bg-[#00C853]' : 'bg-[#CBD5E1]'
           } ${isProcessingToggle ? 'opacity-50 cursor-wait' : ''}`}
         >
           <span
@@ -218,7 +218,7 @@ const NotificationSettingsCard = () => {
         {/* Order Updates */}
         <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#F1F5F9] hover:bg-white hover:border-[#E2E8F0] transition-colors">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#5B4BFF]">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#00C853]">
               <HiOutlineShoppingBag className="w-5 h-5" />
             </div>
             <div>
@@ -230,7 +230,7 @@ const NotificationSettingsCard = () => {
             type="button"
             onClick={() => handleCategoryToggle('orderUpdates')}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-              (settings?.orderUpdates ?? true) ? 'bg-[#5B4BFF]' : 'bg-[#CBD5E1]'
+              (settings?.orderUpdates ?? true) ? 'bg-[#00C853]' : 'bg-[#CBD5E1]'
             }`}
           >
             <span
@@ -244,7 +244,7 @@ const NotificationSettingsCard = () => {
         {/* Chat Messages */}
         <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#F1F5F9] hover:bg-white hover:border-[#E2E8F0] transition-colors">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-[#7C3AED]">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#00C853]">
               <HiOutlineChatAlt2 className="w-5 h-5" />
             </div>
             <div>
@@ -256,7 +256,7 @@ const NotificationSettingsCard = () => {
             type="button"
             onClick={() => handleCategoryToggle('chatMessages')}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-              (settings?.chatMessages ?? true) ? 'bg-[#5B4BFF]' : 'bg-[#CBD5E1]'
+              (settings?.chatMessages ?? true) ? 'bg-[#00C853]' : 'bg-[#CBD5E1]'
             }`}
           >
             <span
@@ -282,7 +282,7 @@ const NotificationSettingsCard = () => {
             type="button"
             onClick={() => handleCategoryToggle('paymentUpdates')}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-              (settings?.paymentUpdates ?? true) ? 'bg-[#5B4BFF]' : 'bg-[#CBD5E1]'
+              (settings?.paymentUpdates ?? true) ? 'bg-[#00C853]' : 'bg-[#CBD5E1]'
             }`}
           >
             <span
@@ -308,7 +308,7 @@ const NotificationSettingsCard = () => {
             type="button"
             onClick={() => handleCategoryToggle('accountAlerts')}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-              (settings?.accountAlerts ?? true) ? 'bg-[#5B4BFF]' : 'bg-[#CBD5E1]'
+              (settings?.accountAlerts ?? true) ? 'bg-[#00C853]' : 'bg-[#CBD5E1]'
             }`}
           >
             <span
@@ -330,7 +330,7 @@ const NotificationSettingsCard = () => {
           disabled={testPushMutation.isPending || browserPermission !== 'granted'}
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] text-[13px] font-bold rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
         >
-          <HiOutlineSparkles className="w-4 h-4 text-[#5B4BFF]" />
+          <HiOutlineSparkles className="w-4 h-4 text-[#00C853]" />
           <span>{testPushMutation.isPending ? 'Sending...' : 'Send Test Notification'}</span>
         </button>
       </div>

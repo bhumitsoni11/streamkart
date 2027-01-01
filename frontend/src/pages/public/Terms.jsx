@@ -36,7 +36,7 @@ const Terms = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="pb-6 mb-8 border-b border-white/[0.08]">
-        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-2">Legal</p>
+        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-2">Legal</p>
         <h1 className="text-3xl font-bold text-[#F4F4F5] tracking-tight mb-2">Terms &amp; Conditions</h1>
         <p className="text-xs font-mono text-[#71717A]">StreamKart Digital Products &amp; Licensing Terms</p>
       </div>

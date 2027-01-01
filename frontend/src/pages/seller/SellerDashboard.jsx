@@ -104,7 +104,7 @@ const SellerDashboard = () => {
           </Link>
           <Link to="/seller/bundles/create">
             <Button size="md" variant="secondary" className="border-[#E2E8F0] flex items-center gap-1.5 font-bold">
-              <HiOutlineSparkles className="w-4 h-4 text-[#5B4BFF]" /> Create Bundle
+              <HiOutlineSparkles className="w-4 h-4 text-[#00C853]" /> Create Bundle
             </Button>
           </Link>
         </div>
@@ -148,11 +148,11 @@ const SellerDashboard = () => {
 
         {/* Luminous Payout Card (Strict Light Mode) */}
         <div className="bg-gradient-to-br from-white via-[#F8FAFC] to-[#EEF2FF] rounded-[24px] p-7 border border-[#C7D2FE]/60 shadow-[0_4px_20px_rgba(91,75,255,0.06)] relative overflow-hidden flex flex-col justify-between">
-          <div className="absolute top-0 right-0 -mr-12 -mt-12 w-40 h-40 bg-gradient-to-br from-[#5B4BFF]/20 to-[#7C3AED]/20 rounded-full blur-[32px] pointer-events-none"></div>
+          <div className="absolute top-0 right-0 -mr-12 -mt-12 w-40 h-40 bg-gradient-to-br from-[#00C853]/20 to-[#00C853]/20 rounded-full blur-[32px] pointer-events-none"></div>
 
           <div>
             <div className="flex items-center justify-between mb-4">
-              <span className="text-[11px] font-extrabold text-[#5B4BFF] uppercase tracking-[0.08em] bg-[#EEF2FF] px-2.5 py-1 rounded-full border border-[#E0E7FF]">
+              <span className="text-[11px] font-extrabold text-[#00C853] uppercase tracking-[0.08em] bg-[#EEF2FF] px-2.5 py-1 rounded-full border border-[#E0E7FF]">
                 Instant Merchant Payout
               </span>
               <div className="flex items-center gap-1.5">
@@ -174,7 +174,7 @@ const SellerDashboard = () => {
 
           <div className="space-y-2.5 pt-4 border-t border-[#E2E8F0]">
             <Link to="/seller/wallet" className="block">
-              <Button className="w-full bg-[#5B4BFF] hover:bg-[#4F3FE8] text-white font-bold shadow-[0_4px_14px_rgba(91,75,255,0.25)] flex items-center justify-center gap-2">
+              <Button className="w-full bg-[#00C853] hover:bg-[#4F3FE8] text-white font-bold shadow-[0_4px_14px_rgba(91,75,255,0.25)] flex items-center justify-center gap-2">
                 <HiArrowSmUp className="w-4 h-4" /> Withdraw Funds Now
               </Button>
             </Link>
@@ -195,7 +195,7 @@ const SellerDashboard = () => {
             <div className="flex items-center justify-between mb-5 border-b border-[#F1F5F9] pb-4">
               <h3 className="font-extrabold text-[17px] text-[#0F172A]">Store Alerts</h3>
               <Link to="/notifications">
-                <span className="text-[12px] font-bold text-[#5B4BFF] hover:underline">View All</span>
+                <span className="text-[12px] font-bold text-[#00C853] hover:underline">View All</span>
               </Link>
             </div>
             
@@ -209,11 +209,11 @@ const SellerDashboard = () => {
               ) : (
                 notifications.slice(0, 4).map((notif) => (
                   <div key={notif._id} className="flex items-start gap-3 p-3 rounded-[16px] hover:bg-[#F8FAFC] transition-colors cursor-pointer group border border-transparent hover:border-[#E2E8F0]">
-                    <div className={`h-10 w-10 rounded-[12px] flex items-center justify-center text-lg flex-shrink-0 shadow-xs ${!notif.read ? 'bg-[#EEF2FF] border border-[#E0E7FF] text-[#5B4BFF]' : 'bg-[#F8FAFC] border border-[#F1F5F9] text-[#64748B]'}`}>
+                    <div className={`h-10 w-10 rounded-[12px] flex items-center justify-center text-lg flex-shrink-0 shadow-xs ${!notif.read ? 'bg-[#EEF2FF] border border-[#E0E7FF] text-[#00C853]' : 'bg-[#F8FAFC] border border-[#F1F5F9] text-[#64748B]'}`}>
                       {notif.type === 'order' ? '📦' : notif.type === 'review' ? '⭐' : '📣'}
                     </div>
                     <div className="flex-1 min-w-0 pt-0.5">
-                      <p className={`text-[13.5px] leading-tight mb-1 truncate group-hover:text-[#5B4BFF] transition-colors ${!notif.read ? 'text-[#0F172A] font-bold' : 'text-[#334155] font-semibold'}`}>
+                      <p className={`text-[13.5px] leading-tight mb-1 truncate group-hover:text-[#00C853] transition-colors ${!notif.read ? 'text-[#0F172A] font-bold' : 'text-[#334155] font-semibold'}`}>
                         {notif.title}
                       </p>
                       <p className="text-[#64748B] text-[12px] line-clamp-2 leading-relaxed">
@@ -271,12 +271,12 @@ const SellerDashboard = () => {
                                 <img src={p.logo} alt={p.title} className="max-w-full max-h-full object-contain" />
                               </div>
                             ) : (
-                              <div className="w-10 h-10 rounded-[10px] bg-[#EEF2FF] border border-[#E0E7FF] text-[#5B4BFF] flex items-center justify-center text-sm font-extrabold shadow-xs flex-shrink-0">
+                              <div className="w-10 h-10 rounded-[10px] bg-[#EEF2FF] border border-[#E0E7FF] text-[#00C853] flex items-center justify-center text-sm font-extrabold shadow-xs flex-shrink-0">
                                 {p.title?.[0] || 'P'}
                               </div>
                             )}
                             <div className="min-w-0">
-                              <span className="text-[#0F172A] font-bold text-[14px] group-hover:text-[#5B4BFF] transition-colors block truncate max-w-[180px]">
+                              <span className="text-[#0F172A] font-bold text-[14px] group-hover:text-[#00C853] transition-colors block truncate max-w-[180px]">
                                 {p.title}
                               </span>
                               {p.duration && (

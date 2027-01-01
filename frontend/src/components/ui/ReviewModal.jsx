@@ -105,7 +105,7 @@ const ReviewModal = ({ isOpen, onClose, onSubmit, otherUserName, bundleProducts 
 
               <div className="shrink-0">
                 <label className="block text-[11px] font-bold text-[#64748B] mb-2 uppercase tracking-[0.08em]">Write a Review (Optional)</label>
-                <textarea rows="2" value={reviewComment} onChange={e=>setReviewComment(e.target.value)} placeholder="Describe your experience with this seller..." className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[2px] focus:ring-[#5B4BFF]/20 focus:border-[#5B4BFF] outline-none transition-all resize-none text-[#0F172A] text-[13px] placeholder-[#94A3B8]"></textarea>
+                <textarea rows="2" value={reviewComment} onChange={e=>setReviewComment(e.target.value)} placeholder="Describe your experience with this seller..." className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[2px] focus:ring-[#00C853]/20 focus:border-[#00C853] outline-none transition-all resize-none text-[#0F172A] text-[13px] placeholder-[#94A3B8]"></textarea>
               </div>
 
               <div className="flex gap-3 pt-2 shrink-0">

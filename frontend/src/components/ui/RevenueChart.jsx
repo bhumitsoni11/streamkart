@@ -43,7 +43,7 @@ const RevenueChart = ({ data = defaultData }) => {
         </div>
 
         <div className="flex items-center gap-2 text-xs text-[#A1A1AA] bg-[#1F1F26] border border-white/[0.08] px-3 py-1.5 rounded-[8px] self-start sm:self-auto">
-          <span className="w-2 h-2 rounded-full bg-[#8B5CF6]" />
+          <span className="w-2 h-2 rounded-full bg-[#00C853]" />
           <span>Monthly INR</span>
         </div>
       </div>
@@ -53,8 +53,8 @@ const RevenueChart = ({ data = defaultData }) => {
           <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
             <defs>
               <linearGradient id="skRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.28} />
-                <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.0} />
+                <stop offset="5%" stopColor="#00C853" stopOpacity={0.28} />
+                <stop offset="95%" stopColor="#00C853" stopOpacity={0.0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--sk-border)" />
@@ -77,17 +77,17 @@ const RevenueChart = ({ data = defaultData }) => {
             />
             <Tooltip
               content={<CustomTooltip />}
-              cursor={{ stroke: 'rgba(139, 92, 246, 0.5)', strokeWidth: 1, strokeDasharray: '3 3' }}
+              cursor={{ stroke: 'rgba(56, 178, 79, 0.5)', strokeWidth: 1, strokeDasharray: '3 3' }}
             />
             <Area
               type="monotone"
               dataKey="value"
-              stroke="#8B5CF6"
+              stroke="#00C853"
               strokeWidth={2}
               fillOpacity={1}
               fill="url(#skRevenueFill)"
-              dot={{ r: 3, fill: 'var(--sk-card)', stroke: '#8B5CF6', strokeWidth: 2 }}
-              activeDot={{ r: 5, fill: '#8B5CF6', stroke: 'var(--sk-text)', strokeWidth: 2 }}
+              dot={{ r: 3, fill: 'var(--sk-card)', stroke: '#00C853', strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: '#00C853', stroke: 'var(--sk-text)', strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>

@@ -304,7 +304,7 @@ const AdminInventory = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-1">
             Fulfilment Inventory
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -358,7 +358,7 @@ const AdminInventory = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
                 active
-                  ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                  ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
                   : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:text-[#F4F4F5]'
               }`}
             >

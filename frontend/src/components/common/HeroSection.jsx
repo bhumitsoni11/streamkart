@@ -54,9 +54,9 @@ const HeroSection = ({ onSearch }) => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-xl text-[#5B4BFF] border border-[#5B4BFF]/20 rounded-full px-4 py-2 text-[13px] font-bold mb-6 shadow-[0_4px_20px_rgba(91,75,255,0.1)]"
+                className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-xl text-[#00C853] border border-[#00C853]/20 rounded-full px-4 py-2 text-[13px] font-bold mb-6 shadow-[0_4px_20px_rgba(91,75,255,0.1)]"
               >
-                <HiSparkles className="w-4 h-4 text-[#A855F7] animate-pulse" />
+                <HiSparkles className="w-4 h-4 text-[#00C853] animate-pulse" />
                 <span>
                   Trusted by <CountUp to={rawUserCount} duration={2} suffix="+" className="font-extrabold text-[#0F172A]" /> users worldwide
                 </span>
@@ -88,7 +88,7 @@ const HeroSection = ({ onSearch }) => {
                 className="relative max-w-lg mb-10"
               >
                 <div className="relative group">
-                  <div className="absolute -inset-1 rounded-[22px] bg-gradient-to-r from-[#5B4BFF] via-[#A855F7] to-[#3B82F6] opacity-30 blur-lg group-hover:opacity-60 transition duration-500" />
+                  <div className="absolute -inset-1 rounded-[22px] bg-gradient-to-r from-[#00C853] via-[#00C853] to-[#3B82F6] opacity-30 blur-lg group-hover:opacity-60 transition duration-500" />
                   <div className="relative bg-white rounded-[20px] shadow-lg">
                     <SearchBar onSearch={onSearch} className="w-full" size="lg" buttonText="Search" buttonColor="primary" />
                   </div>
@@ -112,7 +112,7 @@ const HeroSection = ({ onSearch }) => {
 
                 <Magnet magnetStrength={0.25}>
                   <div className="flex items-center gap-2 text-[14px] font-bold bg-white/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/80 shadow-xs cursor-default">
-                    <div className="w-5 h-5 rounded-[6px] bg-transparent border-2 border-[#5B4BFF] flex items-center justify-center text-[#5B4BFF]">
+                    <div className="w-5 h-5 rounded-[6px] bg-transparent border-2 border-[#00C853] flex items-center justify-center text-[#00C853]">
                       <HiShieldCheck className="w-3.5 h-3.5" />
                     </div>
                     24h Refunds
@@ -139,7 +139,7 @@ const HeroSection = ({ onSearch }) => {
                 className="absolute inset-0 flex items-center justify-center"
               >
                 {/* Multi-layered dynamic halos */}
-                <div className="w-[360px] h-[360px] rounded-full bg-gradient-to-tr from-[#5B4BFF]/30 via-[#A855F7]/25 to-[#38BDF8]/20 blur-[60px] animate-pulse" />
+                <div className="w-[360px] h-[360px] rounded-full bg-gradient-to-tr from-[#00C853]/30 via-[#00C853]/25 to-[#38BDF8]/20 blur-[60px] animate-pulse" />
                 
                 {/* Main Center Specular Glass Hub Card */}
                 <motion.div 
@@ -148,13 +148,13 @@ const HeroSection = ({ onSearch }) => {
                   className="absolute z-20 flex items-center justify-center"
                 >
                   <div className="relative w-72 h-72">
-                    <div className="absolute -inset-1 bg-gradient-to-tr from-[#5B4BFF] via-[#A855F7] to-[#38BDF8] rounded-[36px] blur-lg opacity-40" />
+                    <div className="absolute -inset-1 bg-gradient-to-tr from-[#00C853] via-[#00C853] to-[#38BDF8] rounded-[36px] blur-lg opacity-40" />
                     <div className="relative inset-0 bg-white/90 backdrop-blur-2xl rounded-[34px] shadow-[0_25px_60px_rgba(91,75,255,0.22)] flex flex-col items-center justify-center border border-white/90 p-8 rotate-[-3deg]">
-                      <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-[#5B4BFF] to-[#7C3AED] flex items-center justify-center text-white shadow-[0_12px_28px_rgba(91,75,255,0.35)] mb-4">
+                      <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-[#00C853] to-[#00C853] flex items-center justify-center text-white shadow-[0_12px_28px_rgba(91,75,255,0.35)] mb-4">
                         <svg className="w-16 h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                       </div>
                       <span className="text-[16px] font-extrabold text-[#0F172A] tracking-tight">StreamKart Hub</span>
-                      <span className="text-[12px] font-semibold text-[#5B4BFF] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full mt-1">Instant Digital Pass</span>
+                      <span className="text-[12px] font-semibold text-[#00C853] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full mt-1">Instant Digital Pass</span>
                     </div>
                   </div>
                 </motion.div>

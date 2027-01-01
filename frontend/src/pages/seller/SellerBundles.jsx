@@ -98,7 +98,7 @@ const SellerBundles = () => {
         <div>
           <div className="flex items-center gap-2.5 mb-1">
             <h1 className="text-[26px] font-extrabold text-[#0F172A] tracking-[-0.02em]">My Combo Bundles</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#5B4BFF] border border-[#E0E7FF]">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#00C853] border border-[#E0E7FF]">
               {bundles.length} Packages
             </span>
           </div>
@@ -117,7 +117,7 @@ const SellerBundles = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[12px] font-bold text-[#64748B] uppercase tracking-wider">Total Bundles</span>
-            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#5B4BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#00C853] flex items-center justify-center">
               <HiOutlineGift className="w-5 h-5" />
             </div>
           </div>
@@ -174,14 +174,14 @@ const SellerBundles = () => {
                 onClick={() => setSelectedStatus(tab.id)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-[12px] text-[13px] font-bold transition-all whitespace-nowrap ${
                   selectedStatus === tab.id
-                    ? 'bg-white text-[#5B4BFF] shadow-sm border border-[#E2E8F0]'
+                    ? 'bg-white text-[#00C853] shadow-sm border border-[#E2E8F0]'
                     : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white/50'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                   selectedStatus === tab.id
-                    ? 'bg-[#EEF2FF] text-[#5B4BFF]'
+                    ? 'bg-[#EEF2FF] text-[#00C853]'
                     : 'bg-[#E2E8F0] text-[#64748B]'
                 }`}>
                   {tab.count}
@@ -198,7 +198,7 @@ const SellerBundles = () => {
               placeholder="Search bundle title..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 focus:bg-white transition-all"
+              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 focus:bg-white transition-all"
             />
           </div>
         </div>
@@ -253,11 +253,11 @@ const SellerBundles = () => {
                           </div>
                         )}
                         <div className="min-w-0">
-                          <span className="font-bold text-[14px] text-[#0F172A] group-hover:text-[#5B4BFF] transition-colors block truncate max-w-[220px]">
+                          <span className="font-bold text-[14px] text-[#0F172A] group-hover:text-[#00C853] transition-colors block truncate max-w-[220px]">
                             {bundle.title}
                           </span>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[11px] font-semibold text-[#5B4BFF] bg-[#EEF2FF] px-2 py-0.5 rounded-[6px] capitalize">
+                            <span className="text-[11px] font-semibold text-[#00C853] bg-[#EEF2FF] px-2 py-0.5 rounded-[6px] capitalize">
                               {bundle.category || 'Bundle'}
                             </span>
                             <button
@@ -265,7 +265,7 @@ const SellerBundles = () => {
                                 navigator.clipboard.writeText(bundle._id);
                                 toast.success('Bundle ID copied!');
                               }}
-                              className="text-[11px] font-mono text-[#94A3B8] hover:text-[#5B4BFF] transition-colors"
+                              className="text-[11px] font-mono text-[#94A3B8] hover:text-[#00C853] transition-colors"
                               title="Copy ID"
                             >
                               #{bundle._id.slice(-6)}
@@ -315,7 +315,7 @@ const SellerBundles = () => {
                       <div className="flex items-center justify-end gap-1.5">
                         <Link 
                           to={`/seller/bundles/${bundle._id}/edit`} 
-                          className="p-2 text-[#64748B] hover:text-[#5B4BFF] hover:bg-[#EEF2FF] rounded-[10px] transition-colors"
+                          className="p-2 text-[#64748B] hover:text-[#00C853] hover:bg-[#EEF2FF] rounded-[10px] transition-colors"
                           title="Edit Bundle"
                         >
                           <HiPencil className="w-4 h-4" />

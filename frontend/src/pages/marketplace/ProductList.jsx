@@ -110,7 +110,7 @@ const ProductList = () => {
             setPage(1);
           }}
           placeholder="Search products"
-          className="w-full h-9 px-3 rounded-[8px] bg-[#1F1F26] border border-white/10 text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#8B5CF6]"
+          className="w-full h-9 px-3 rounded-[8px] bg-[#1F1F26] border border-white/10 text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
         />
       </div>
 
@@ -122,7 +122,7 @@ const ProductList = () => {
             <button
               type="button"
               onClick={() => setSelectedCats([])}
-              className="text-[11px] text-[#A78BFA] hover:underline"
+              className="text-[11px] text-[#4ADE80] hover:underline"
             >
               Reset
             </button>
@@ -141,7 +141,7 @@ const ProductList = () => {
                   onClick={() => toggleCategory(cat.value)}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-[8px] text-xs border transition-colors ${
                     checked
-                      ? 'bg-[#7C3AED]/15 border-[#8B5CF6] text-[#F4F4F5]'
+                      ? 'bg-[#00C853]/15 border-[#00C853] text-[#F4F4F5]'
                       : 'bg-[#16161A] border-white/[0.06] text-[#A1A1AA] hover:text-[#F4F4F5]'
                   }`}
                 >
@@ -167,7 +167,7 @@ const ProductList = () => {
                 onClick={() => toggleDuration(dur)}
                 className={`w-full text-left px-3 py-2 rounded-[8px] text-xs border transition-colors ${
                   checked
-                    ? 'bg-[#7C3AED]/15 border-[#8B5CF6] text-[#F4F4F5]'
+                    ? 'bg-[#00C853]/15 border-[#00C853] text-[#F4F4F5]'
                     : 'bg-[#16161A] border-white/[0.06] text-[#A1A1AA] hover:text-[#F4F4F5]'
                 }`}
               >
@@ -192,7 +192,7 @@ const ProductList = () => {
               }}
               className={`w-full text-left px-3 py-2 rounded-[8px] text-xs border transition-colors ${
                 maxPrice === preset.value
-                  ? 'bg-[#7C3AED]/15 border-[#8B5CF6] text-[#F4F4F5]'
+                  ? 'bg-[#00C853]/15 border-[#00C853] text-[#F4F4F5]'
                   : 'bg-[#16161A] border-white/[0.06] text-[#A1A1AA] hover:text-[#F4F4F5]'
               }`}
             >
@@ -240,7 +240,7 @@ const ProductList = () => {
               setSortBy(e.target.value);
               setPage(1);
             }}
-            className="h-9 px-3 rounded-[8px] bg-[#16161A] border border-white/10 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#8B5CF6]"
+            className="h-9 px-3 rounded-[8px] bg-[#16161A] border border-white/10 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#00C853]"
           >
             <option value="createdAt_desc">Newest first</option>
             <option value="price_asc">Price: Low to high</option>
@@ -263,7 +263,7 @@ const ProductList = () => {
             <span className="font-mono sk-tabular">
               {totalCount} {totalCount === 1 ? 'product' : 'products'} available
             </span>
-            <Link to="/bundles" className="text-[#A78BFA] hover:underline">
+            <Link to="/bundles" className="text-[#4ADE80] hover:underline">
               Looking for bundles? →
             </Link>
           </div>

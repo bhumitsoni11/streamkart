@@ -93,7 +93,7 @@ const PhoneLogin = () => {
           <button
             type="button"
             onClick={() => setStep('phone')}
-            className="text-xs text-[#A78BFA] hover:underline w-full text-center"
+            className="text-xs text-[#4ADE80] hover:underline w-full text-center"
           >
             Change phone number
           </button>
@@ -101,7 +101,7 @@ const PhoneLogin = () => {
       )}
 
       <p className="text-center text-xs text-[#A1A1AA]">
-        <Link to="/login" className="text-[#A78BFA] hover:underline">
+        <Link to="/login" className="text-[#4ADE80] hover:underline">
           ← Back to sign in
         </Link>
       </p>

@@ -287,7 +287,7 @@ export const ScrollProgressBar = () => {
     <motion.div
       style={{ scaleX }}
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[2px] bg-[#7C3AED] origin-left z-50 pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2px] bg-[#00C853] origin-left z-50 pointer-events-none"
     />
   );
 };
@@ -313,7 +313,7 @@ export const SideScrollRail = () => {
     >
       <motion.div
         style={{ scaleY }}
-        className="w-full h-full bg-[#8B5CF6] origin-top rounded-full"
+        className="w-full h-full bg-[#00C853] origin-top rounded-full"
       />
     </div>
   );
@@ -380,7 +380,7 @@ export const DesktopCursorFollower = () => {
         opacity: interactive ? 0.65 : 0.32,
       }}
       transition={{ duration: 0.16 }}
-      className="hidden lg:block fixed top-0 left-0 z-50 pointer-events-none w-5 h-5 rounded-full border border-[#8B5CF6]/70 mix-blend-difference"
+      className="hidden lg:block fixed top-0 left-0 z-50 pointer-events-none w-5 h-5 rounded-full border border-[#00C853]/70 mix-blend-difference"
     />
   );
 };
@@ -403,7 +403,7 @@ export const KineticMarquee = ({ items = [], className = '' }) => {
             key={`${label}-${idx}`}
             className="inline-flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.16em] text-[#A1A1AA] whitespace-nowrap"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#00C853]" />
             <span>{label}</span>
           </span>
         ))}

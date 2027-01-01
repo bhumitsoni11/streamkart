@@ -45,7 +45,7 @@ const AuthLayout = () => {
       {/* Footer Note */}
       <footer className="py-5 px-4 text-center border-t border-white/[0.06] bg-[#0A0A0C]">
         <p className="inline-flex items-center gap-1.5 text-xs text-[#71717A]">
-          <HiShieldCheck className="w-4 h-4 text-[#8B5CF6]" />
+          <HiShieldCheck className="w-4 h-4 text-[#00C853]" />
           Protected by Firebase Authentication and encrypted checkout
         </p>
       </footer>

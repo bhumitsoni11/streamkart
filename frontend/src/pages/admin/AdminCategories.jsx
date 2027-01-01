@@ -21,7 +21,7 @@ const AdminCategories = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-1">
             Taxonomy
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -57,7 +57,7 @@ const AdminCategories = () => {
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <div className="inline-flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#A78BFA] flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#4ADE80] flex items-center justify-center">
                       <HiOutlineTag className="w-4 h-4" />
                     </div>
                     <code className="text-xs font-mono text-[#71717A]">{cat.value}</code>
@@ -74,7 +74,7 @@ const AdminCategories = () => {
               <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs">
                 <Link
                   to={`/admin/products?category=${cat.value}`}
-                  className="text-[#A78BFA] hover:text-[#C4B5FD] font-medium inline-flex items-center gap-1"
+                  className="text-[#4ADE80] hover:text-[#86EFAC] font-medium inline-flex items-center gap-1"
                 >
                   Filter in Products <HiArrowRight className="w-3.5 h-3.5" />
                 </Link>

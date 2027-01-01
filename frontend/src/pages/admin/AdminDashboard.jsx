@@ -129,7 +129,7 @@ const AdminDashboard = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-1">
             StreamKart Operations
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -195,22 +195,22 @@ const AdminDashboard = () => {
               <Link
                 key={action.to}
                 to={action.to}
-                className="group bg-[#16161A] border border-white/[0.08] hover:border-[#7C3AED]/45 rounded-xl p-5 flex flex-col justify-between transition-colors"
+                className="group bg-[#16161A] border border-white/[0.08] hover:border-[#00C853]/45 rounded-xl p-5 flex flex-col justify-between transition-colors"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-9 h-9 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#A78BFA] flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#4ADE80] flex items-center justify-center">
                       <Icon className="w-4 h-4" />
                     </div>
                     <Badge variant="neutral" size="sm">{action.tag}</Badge>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#F4F4F5] group-hover:text-[#A78BFA] transition-colors">
+                  <h3 className="text-sm font-semibold text-[#F4F4F5] group-hover:text-[#4ADE80] transition-colors">
                     {action.title}
                   </h3>
                   <p className="text-xs text-[#A1A1AA] mt-1 leading-relaxed">{action.desc}</p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium text-[#A78BFA]">
+                <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium text-[#4ADE80]">
                   <span>Open</span>
                   <HiArrowRight className="w-3.5 h-3.5" />
                 </div>
@@ -227,7 +227,7 @@ const AdminDashboard = () => {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-[#F4F4F5]">Recent Orders</h2>
-          <Link to="/admin/orders" className="text-xs font-medium text-[#A78BFA] hover:underline">
+          <Link to="/admin/orders" className="text-xs font-medium text-[#4ADE80] hover:underline">
             View all orders
           </Link>
         </div>

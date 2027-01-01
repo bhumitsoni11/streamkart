@@ -125,7 +125,7 @@ const Chats = () => {
                   key={order._id}
                   onClick={() => handleSelectChat(order._id)}
                   className={`flex items-center gap-4 p-3.5 rounded-[16px] cursor-pointer transition-all duration-200 mb-1.5 ${
-                    isActive ? 'bg-white border border-[#5B4BFF]/20 shadow-[0_2px_8px_rgba(91,75,255,0.08)]' : 'bg-transparent border border-transparent hover:bg-white hover:border-[#E2E8F0] hover:shadow-sm'
+                    isActive ? 'bg-white border border-[#00C853]/20 shadow-[0_2px_8px_rgba(91,75,255,0.08)]' : 'bg-transparent border border-transparent hover:bg-white hover:border-[#E2E8F0] hover:shadow-sm'
                   }`}
                 >
                   <div className="relative shrink-0">
@@ -141,7 +141,7 @@ const Chats = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between items-baseline mb-1">
                       <h3 className={`font-bold truncate pr-2 text-[15px] ${isActive ? 'text-[#0F172A]' : 'text-[#334155]'}`}>{otherUser?.name || 'Unknown'}</h3>
-                      <span className={`text-[11px] whitespace-nowrap font-medium ${unreadCount > 0 ? 'text-[#5B4BFF] font-bold' : 'text-[#94A3B8]'}`}>
+                      <span className={`text-[11px] whitespace-nowrap font-medium ${unreadCount > 0 ? 'text-[#00C853] font-bold' : 'text-[#94A3B8]'}`}>
                         {dayjs(lastActivity).fromNow(true)}
                       </span>
                     </div>
@@ -188,9 +188,9 @@ const Chats = () => {
               className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 hidden md:flex bg-[#F8FAFC]"
             >
               <div className="relative mb-6">
-                <div className="absolute inset-0 bg-[#5B4BFF]/20 rounded-full blur-[24px] animate-pulse" />
+                <div className="absolute inset-0 bg-[#00C853]/20 rounded-full blur-[24px] animate-pulse" />
                 <div className="relative w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.06)] border border-[#E2E8F0]">
-                  <svg className="w-10 h-10 text-[#5B4BFF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-10 h-10 text-[#00C853]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                   </svg>
                 </div>

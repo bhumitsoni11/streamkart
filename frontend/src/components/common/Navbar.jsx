@@ -150,7 +150,7 @@ const Navbar = () => {
       >
         <HiShoppingCart className="w-[17px] h-[17px]" />
         {itemCount > 0 && (
-          <span className="text-[11px] font-mono sk-tabular font-semibold px-1.5 py-0.5 rounded-full bg-[#7C3AED] text-white">
+          <span className="text-[11px] font-mono sk-tabular font-semibold px-1.5 py-0.5 rounded-full bg-[#00C853] text-[#050A06]">
             {itemCount}
           </span>
         )}
@@ -164,7 +164,7 @@ const Navbar = () => {
         >
           <HiBell className="w-[17px] h-[17px]" />
           {badgeCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#8B5CF6]" />
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#00C853]" />
           )}
         </Link>
       )}
@@ -197,7 +197,7 @@ const Navbar = () => {
                 {user?.role === 'admin' && (
                   <Link
                     to="/admin"
-                    className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#C4B5FD] hover:bg-[#1F1F26]"
+                    className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#86EFAC] hover:bg-[#1F1F26]"
                   >
                     <HiViewGrid className="w-4 h-4" />
                     <span>Admin Console</span>

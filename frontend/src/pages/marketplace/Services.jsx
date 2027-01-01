@@ -82,7 +82,7 @@ const Services = () => {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-8 border-b border-white/[0.08]">
         <div className="lg:col-span-8 space-y-3">
           <MaskedReveal>
-            <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6]">
+            <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853]">
               StreamKart Custom Engineering
             </p>
           </MaskedReveal>
@@ -144,7 +144,7 @@ const Services = () => {
               value={searchInput}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search services (e.g. website, AI, domain setup)..."
-              className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED]"
+              className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
             />
           </div>
           <span className="text-xs font-mono text-[#71717A] sk-tabular">
@@ -159,7 +159,7 @@ const Services = () => {
             onClick={() => handleCategoryChange('')}
             className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
               selectedCategory === ''
-                ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
                 : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:text-[#F4F4F5]'
             }`}
           >
@@ -176,7 +176,7 @@ const Services = () => {
                   onClick={() => handleCategoryChange(cat.slug)}
                   className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
                     active
-                      ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                      ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
                       : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:text-[#F4F4F5]'
                   }`}
                 >
@@ -237,7 +237,7 @@ const Services = () => {
                 <ScrollReveal key={service._id} delay={Math.min(idx * 0.05, 0.25)}>
                   <Link
                     to={`/services/${service.slug}`}
-                    className="group h-full bg-[#16161A] border border-white/[0.08] hover:border-[#7C3AED]/45 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1"
+                    className="group h-full bg-[#16161A] border border-white/[0.08] hover:border-[#00C853]/45 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1"
                   >
                     <div>
                       <div className="aspect-[16/9] bg-[#0F0F12] border-b border-white/[0.06] overflow-hidden relative">
@@ -248,12 +248,12 @@ const Services = () => {
                             className="w-full h-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[#A78BFA]">
+                          <div className="w-full h-full flex items-center justify-center text-[#4ADE80]">
                             <HiOutlineBriefcase className="w-8 h-8 opacity-65" />
                           </div>
                         )}
                         {service.featured && (
-                          <span className="absolute top-3 left-3 px-2 py-0.5 rounded-[6px] bg-[#7C3AED] text-white text-[11px] font-medium">
+                          <span className="absolute top-3 left-3 px-2 py-0.5 rounded-[6px] bg-[#00C853] text-[#050A06] font-semibold text-[11px] font-medium">
                             Featured
                           </span>
                         )}
@@ -272,7 +272,7 @@ const Services = () => {
                           )}
                         </div>
 
-                        <h2 className="text-lg font-semibold text-[#F4F4F5] group-hover:text-[#A78BFA] transition-colors">
+                        <h2 className="text-lg font-semibold text-[#F4F4F5] group-hover:text-[#4ADE80] transition-colors">
                           {service.title}
                         </h2>
 
@@ -288,7 +288,7 @@ const Services = () => {
                       </div>
                     </div>
 
-                    <div className="px-5 py-3.5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium text-[#A78BFA]">
+                    <div className="px-5 py-3.5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium text-[#4ADE80]">
                       <span>View scope &amp; request quote</span>
                       <HiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </div>

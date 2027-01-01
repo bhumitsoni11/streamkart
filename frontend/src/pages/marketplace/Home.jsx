@@ -236,7 +236,7 @@ const Home = () => {
                           onClick={() => setPreviewTier(tier.id)}
                           className={`relative py-2 px-3 rounded-[8px] border text-xs font-mono transition-colors text-left cursor-pointer ${
                             active
-                              ? 'border-[#8B5CF6] text-[#F4F4F5]'
+                              ? 'border-[#00C853] text-[#F4F4F5]'
                               : 'bg-[#1F1F26] border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F5]'
                           }`}
                         >
@@ -244,7 +244,7 @@ const Home = () => {
                             <motion.span
                               layoutId="skHeroDurationTab"
                               transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                              className="absolute inset-0 rounded-[7px] bg-[#7C3AED]/15"
+                              className="absolute inset-0 rounded-[7px] bg-[#00C853]/15"
                             />
                           )}
                           <span className="relative z-10">{tier.label}</span>
@@ -259,21 +259,21 @@ const Home = () => {
                 <div className="divide-y divide-white/[0.06] border border-white/[0.08] rounded-[10px] bg-[#0F0F12] text-xs">
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
-                      <HiDocumentDownload className="w-4 h-4 text-[#A78BFA]" />
+                      <HiDocumentDownload className="w-4 h-4 text-[#4ADE80]" />
                       Digital File
                     </span>
                     <span className="font-mono text-[#71717A]">120s R2 presigned URL</span>
                   </div>
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
-                      <HiKey className="w-4 h-4 text-[#A78BFA]" />
+                      <HiKey className="w-4 h-4 text-[#4ADE80]" />
                       License Key
                     </span>
                     <span className="font-mono text-[#71717A]">AES-256-GCM encrypted</span>
                   </div>
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
-                      <HiLink className="w-4 h-4 text-[#A78BFA]" />
+                      <HiLink className="w-4 h-4 text-[#4ADE80]" />
                       Hosted Link
                     </span>
                     <span className="font-mono text-[#71717A]">Owner-gated HTTPS access</span>
@@ -307,7 +307,7 @@ const Home = () => {
           </BlurFadeReveal>
           <Link
             to="/products"
-            className="text-sm font-medium text-[#A78BFA] hover:text-[#C4B5FD] inline-flex items-center gap-1.5"
+            className="text-sm font-medium text-[#4ADE80] hover:text-[#86EFAC] inline-flex items-center gap-1.5"
           >
             <RollingTextHover label="View all products" />
             <HiArrowRight className="w-4 h-4" />
@@ -342,7 +342,7 @@ const Home = () => {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
           <BlurFadeReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#A78BFA] mb-2">
+              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#4ADE80] mb-2">
                 Fulfilment Inspection
               </p>
               <h2 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">
@@ -365,7 +365,7 @@ const Home = () => {
                 className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
               >
                 <div className="lg:col-span-7 space-y-4">
-                  <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#7C3AED]/15 border border-[#7C3AED]/30 text-[11px] font-mono text-[#C4B5FD]">
+                  <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#00C853]/15 border border-[#00C853]/30 text-[11px] font-mono text-[#86EFAC]">
                     <ActiveModeIcon className="w-3.5 h-3.5" />
                     <span>{activeMode.badge}</span>
                   </span>
@@ -416,7 +416,7 @@ const Home = () => {
                           className="absolute inset-0 rounded-full bg-[#1F1F26] border border-white/[0.1]"
                         />
                       )}
-                      <ModeIcon className="w-3.5 h-3.5 relative z-10 text-[#A78BFA]" />
+                      <ModeIcon className="w-3.5 h-3.5 relative z-10 text-[#4ADE80]" />
                       <span className="relative z-10">{mode.label}</span>
                     </button>
                   );
@@ -440,7 +440,7 @@ const Home = () => {
               </BlurFadeReveal>
               <Link
                 to="/categories"
-                className="text-sm font-medium text-[#A78BFA] hover:text-[#C4B5FD] inline-flex items-center gap-1.5"
+                className="text-sm font-medium text-[#4ADE80] hover:text-[#86EFAC] inline-flex items-center gap-1.5"
               >
                 <RollingTextHover label="All categories" />
                 <HiArrowRight className="w-4 h-4" />
@@ -452,10 +452,10 @@ const Home = () => {
                 <ScrollReveal key={cat.value} delay={Math.min(idx * 0.04, 0.2)}>
                   <Link
                     to={`/categories/${cat.value}`}
-                    className="group bg-[#16161A] border border-white/[0.08] hover:border-[#8B5CF6]/50 hover:-translate-y-0.5 rounded-[12px] p-4 flex items-center justify-between gap-4 transition-[border-color,transform] duration-200"
+                    className="group bg-[#16161A] border border-white/[0.08] hover:border-[#00C853]/50 hover:-translate-y-0.5 rounded-[12px] p-4 flex items-center justify-between gap-4 transition-[border-color,transform] duration-200"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#F4F4F5] group-hover:text-[#C4B5FD] transition-colors truncate">
+                      <p className="text-sm font-semibold text-[#F4F4F5] group-hover:text-[#86EFAC] transition-colors truncate">
                         {cat.label}
                       </p>
                       <p className="text-xs text-[#71717A] truncate mt-0.5">{cat.description}</p>
@@ -483,7 +483,7 @@ const Home = () => {
             </BlurFadeReveal>
             <Link
               to="/bundles"
-              className="text-sm font-medium text-[#A78BFA] hover:text-[#C4B5FD] inline-flex items-center gap-1.5"
+              className="text-sm font-medium text-[#4ADE80] hover:text-[#86EFAC] inline-flex items-center gap-1.5"
             >
               <RollingTextHover label="View all bundles" />
               <HiArrowRight className="w-4 h-4" />
@@ -530,10 +530,10 @@ const Home = () => {
           {EDITORIAL_CAPABILITIES.map((cap) => (
             <div
               key={cap.index}
-              className="w-[290px] sm:w-[340px] shrink-0 bg-[#16161A] border border-white/[0.08] hover:border-[#8B5CF6]/40 rounded-[14px] p-6 space-y-4 transition-colors"
+              className="w-[290px] sm:w-[340px] shrink-0 bg-[#16161A] border border-white/[0.08] hover:border-[#00C853]/40 rounded-[14px] p-6 space-y-4 transition-colors"
             >
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#A78BFA]">{cap.index}</span>
+                <span className="text-[#4ADE80]">{cap.index}</span>
                 <span className="text-[#71717A]">{cap.tag}</span>
               </div>
               <h3 className="text-base font-semibold text-[#F4F4F5]">{cap.title}</h3>
@@ -549,7 +549,7 @@ const Home = () => {
           <ScrollReveal>
             <div className="bg-[#16161A] border border-white/[0.08] rounded-[12px] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
-                <span className="inline-block text-xs font-mono text-[#A78BFA]">
+                <span className="inline-block text-xs font-mono text-[#4ADE80]">
                   Custom Engineering Vertical
                 </span>
                 <h2 className="text-xl font-semibold text-[#F4F4F5]">

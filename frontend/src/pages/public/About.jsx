@@ -67,7 +67,7 @@ const About = () => {
       {/* Header */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-white/[0.08] pb-12">
         <div className="lg:col-span-8">
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-3">
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-3">
             About StreamKart
           </p>
           <MaskedReveal>
@@ -139,7 +139,7 @@ const About = () => {
             return (
               <ScrollReveal key={pillar.title} delay={idx * 0.06}>
                 <div className="h-full bg-[#16161A] border border-white/[0.08] hover:border-white/[0.16] rounded-xl p-6 flex items-start gap-4 transition-colors">
-                  <div className="w-10 h-10 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#A78BFA] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#4ADE80] flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
@@ -156,7 +156,7 @@ const About = () => {
       {/* CTA Strip */}
       <section className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-[#7C3AED]/15 border border-[#7C3AED]/30 text-[#A78BFA] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#00C853]/15 border border-[#00C853]/30 text-[#4ADE80] flex items-center justify-center shrink-0">
             <HiOutlineCollection className="w-5 h-5" />
           </div>
           <div>

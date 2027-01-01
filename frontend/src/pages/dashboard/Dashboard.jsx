@@ -98,7 +98,7 @@ const Dashboard = () => {
             <h2 className="text-sm font-semibold text-[#F4F4F5]">Recent Orders</h2>
             <Link
               to="/dashboard/orders"
-              className="text-xs font-medium text-[#A78BFA] hover:text-[#C4B5FD] transition-colors"
+              className="text-xs font-medium text-[#4ADE80] hover:text-[#86EFAC] transition-colors"
             >
               View all orders
             </Link>
@@ -125,7 +125,7 @@ const Dashboard = () => {
                   <tr>
                     <td colSpan={4} className="py-10 text-center text-sm text-[#A1A1AA]">
                       No verified orders yet.{' '}
-                      <Link to="/products" className="text-[#A78BFA] hover:underline">
+                      <Link to="/products" className="text-[#4ADE80] hover:underline">
                         Explore products
                       </Link>
                     </td>
@@ -136,7 +136,7 @@ const Dashboard = () => {
                       <td className="py-3.5 px-5">
                         <Link
                           to={`/dashboard/orders/${o._id}`}
-                          className="text-sm font-medium text-[#F4F4F5] hover:text-[#A78BFA] transition-colors block truncate max-w-[220px]"
+                          className="text-sm font-medium text-[#F4F4F5] hover:text-[#4ADE80] transition-colors block truncate max-w-[220px]"
                         >
                           {o.product?.title || o.items?.[0]?.title || 'Digital Order'}
                         </Link>
@@ -174,7 +174,7 @@ const Dashboard = () => {
         {/* Support Card */}
         <aside className="lg:col-span-4 space-y-4">
           <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 space-y-4">
-            <div className="w-10 h-10 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#A78BFA] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#4ADE80] flex items-center justify-center">
               <HiOutlineMail className="w-5 h-5" />
             </div>
             <div>

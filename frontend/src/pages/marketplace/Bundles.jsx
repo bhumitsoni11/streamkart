@@ -41,7 +41,7 @@ const Bundles = () => {
             setSortBy(e.target.value);
             setPage(1);
           }}
-          className="h-9 px-3 rounded-[8px] bg-[#16161A] border border-white/10 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#8B5CF6] self-start sm:self-auto"
+          className="h-9 px-3 rounded-[8px] bg-[#16161A] border border-white/10 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#00C853] self-start sm:self-auto"
         >
           <option value="createdAt_desc">Newest first</option>
           <option value="price_asc">Price: Low to high</option>

@@ -81,7 +81,7 @@ const ServiceEnquiries = () => {
             }}
             className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
               statusFilter === f.id
-                ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
                 : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:text-[#F4F4F5]'
             }`}
           >
@@ -122,7 +122,7 @@ const ServiceEnquiries = () => {
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <code className="text-xs font-mono text-[#A78BFA]">
+                    <code className="text-xs font-mono text-[#4ADE80]">
                       {enq.enquiryNumber}
                     </code>
                     <Badge variant={STATUS_VARIANTS[enq.status] || 'default'}>
@@ -145,7 +145,7 @@ const ServiceEnquiries = () => {
                   <span className="text-xs font-mono text-[#71717A] sk-tabular">
                     {dayjs(enq.createdAt).format('MMM DD, YYYY')}
                   </span>
-                  <HiArrowRight className="w-4 h-4 text-[#A78BFA]" />
+                  <HiArrowRight className="w-4 h-4 text-[#4ADE80]" />
                 </div>
               </Link>
             ))}

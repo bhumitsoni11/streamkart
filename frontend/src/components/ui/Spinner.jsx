@@ -12,7 +12,7 @@ const Spinner = ({ size = 'md', className = '' }) => {
       aria-label="Loading"
       className={`${
         sizes[size] || sizes.md
-      } rounded-full border-white/15 border-t-[#8B5CF6] animate-spin ${className}`}
+      } rounded-full border-white/15 border-t-[#00C853] animate-spin ${className}`}
     />
   );
 };

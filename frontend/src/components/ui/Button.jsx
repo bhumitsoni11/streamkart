@@ -11,7 +11,7 @@ const Button = ({
 }) => {
   const variants = {
     primary:
-      'bg-[#7C3AED] hover:bg-[#6D28D9] text-white border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]',
+      'bg-[#00C853] hover:bg-[#38B24F] text-[#050A06] font-semibold border border-[#00C853]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]',
     inverse:
       'bg-[#F4F4F5] hover:bg-white text-[#0A0A0C] border border-transparent',
     secondary:
@@ -23,7 +23,7 @@ const Button = ({
     ghost:
       'bg-transparent hover:bg-[#1F1F26] text-[#A1A1AA] hover:text-[#F4F4F5]',
     outline:
-      'bg-transparent hover:bg-[#1F1F26] text-[#A78BFA] border border-[#7C3AED]/40 hover:border-[#8B5CF6]',
+      'bg-transparent hover:bg-[#1F1F26] text-[#4ADE80] border border-[#00C853]/45 hover:border-[#00C853]',
   };
 
   const sizes = {

@@ -109,7 +109,7 @@ const PaymentSettings = () => {
             <h1 className="text-[26px] sm:text-[28px] font-extrabold text-[#0F172A] tracking-[-0.03em]">
               UPI Gateway & Payment Config
             </h1>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#5B4BFF]/10 text-[#5B4BFF] border border-[#5B4BFF]/20">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#00C853]/10 text-[#00C853] border border-[#00C853]/20">
               <HiSparkles className="w-3.5 h-3.5" /> Buyer Facing
             </span>
           </div>
@@ -124,7 +124,7 @@ const PaymentSettings = () => {
         {/* Left Form (7 cols) */}
         <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-[24px] shadow-[0_1px_3px_rgba(0,0,0,0.03)] p-6 sm:p-8">
           <h2 className="text-[18px] font-extrabold text-[#0F172A] tracking-[-0.01em] mb-6 flex items-center gap-2">
-            <HiCreditCard className="w-5 h-5 text-[#5B4BFF]" /> Payment Credentials
+            <HiCreditCard className="w-5 h-5 text-[#00C853]" /> Payment Credentials
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -150,7 +150,7 @@ const PaymentSettings = () => {
                 Checkout Payment Instructions
               </label>
               <textarea
-                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 focus:bg-white transition-all resize-y min-h-[110px] placeholder:text-[#94A3B8]"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 focus:bg-white transition-all resize-y min-h-[110px] placeholder:text-[#94A3B8]"
                 placeholder="Step 1: Scan QR or copy UPI ID. Step 2: Complete payment in your UPI app. Step 3: Upload transaction screenshot proof."
                 value={formData.instructions}
                 onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
@@ -165,10 +165,10 @@ const PaymentSettings = () => {
               {!qrCodePreview ? (
                 <div 
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-indigo-200 hover:border-[#5B4BFF] rounded-[20px] bg-indigo-50/30 p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-indigo-50/60 transition-all w-full sm:w-56 h-56 group"
+                  className="border-2 border-dashed border-indigo-200 hover:border-[#00C853] rounded-[20px] bg-indigo-50/30 p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-indigo-50/60 transition-all w-full sm:w-56 h-56 group"
                 >
                   <div className="w-12 h-12 rounded-[14px] bg-white border border-indigo-100 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-xs">
-                    <HiOutlinePhotograph className="w-6 h-6 text-[#5B4BFF]" />
+                    <HiOutlinePhotograph className="w-6 h-6 text-[#00C853]" />
                   </div>
                   <p className="text-[13.5px] font-extrabold text-[#0F172A]">Upload QR Image</p>
                   <p className="text-[11px] text-[#64748B] mt-1">PNG, JPG up to 5MB</p>
@@ -194,7 +194,7 @@ const PaymentSettings = () => {
                 type="submit" 
                 size="lg" 
                 loading={updateMutation.isPending}
-                className="bg-[#5B4BFF] hover:bg-[#4E3EF0] text-white font-bold px-8 shadow-md shadow-[#5B4BFF]/25"
+                className="bg-[#00C853] hover:bg-[#4E3EF0] text-white font-bold px-8 shadow-md shadow-[#00C853]/25"
               >
                 Save Payment Gateway
               </Button>
@@ -206,7 +206,7 @@ const PaymentSettings = () => {
         <div className="lg:col-span-5 bg-gradient-to-br from-indigo-50/40 via-white to-purple-50/20 border border-[#E2E8F0] rounded-[24px] shadow-[0_1px_3px_rgba(0,0,0,0.03)] p-6 sm:p-7 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <span className="text-[11px] font-extrabold text-[#5B4BFF] uppercase tracking-wider bg-white px-3 py-1 rounded-full border border-indigo-100 shadow-xs">
+              <span className="text-[11px] font-extrabold text-[#00C853] uppercase tracking-wider bg-white px-3 py-1 rounded-full border border-indigo-100 shadow-xs">
                 Live Checkout Simulator
               </span>
               <span className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
@@ -240,14 +240,14 @@ const PaymentSettings = () => {
               <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] p-3 flex items-center justify-between">
                 <div className="min-w-0 flex-1 pr-2">
                   <p className="text-[10px] font-bold text-[#94A3B8] uppercase">UPI ID</p>
-                  <p className="text-[13px] font-bold text-[#5B4BFF] font-mono truncate">
+                  <p className="text-[13px] font-bold text-[#00C853] font-mono truncate">
                     {formData.upiId || 'not-configured@upi'}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => formData.upiId && toast.success('Simulated copy!')}
-                  className="px-2.5 py-1 text-[11px] font-bold text-[#5B4BFF] bg-white border border-indigo-100 rounded-[8px] hover:bg-indigo-50 transition-colors flex items-center gap-1 shadow-2xs flex-shrink-0"
+                  className="px-2.5 py-1 text-[11px] font-bold text-[#00C853] bg-white border border-indigo-100 rounded-[8px] hover:bg-indigo-50 transition-colors flex items-center gap-1 shadow-2xs flex-shrink-0"
                 >
                   <HiClipboardCopy className="w-3.5 h-3.5" /> Copy
                 </button>

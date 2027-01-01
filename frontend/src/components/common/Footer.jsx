@@ -267,7 +267,7 @@ const Footer = () => {
           {/* Prominent Final CTA Strip inside the Curtain Footer */}
           <BlurFadeReveal className="pb-8 mb-8 border-b border-white/[0.1] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5 max-w-2xl">
-              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#A78BFA]">
+              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#4ADE80]">
                 Direct Digital Store &amp; Custom Builds
               </p>
               <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
@@ -334,7 +334,7 @@ const Footer = () => {
                 href="mailto:support@streamkart.in"
                 className="inline-flex items-center gap-2 text-xs font-mono text-[#D4D4D8] hover:text-white transition-colors"
               >
-                <HiOutlineMail className="w-4 h-4 text-[#A78BFA]" />
+                <HiOutlineMail className="w-4 h-4 text-[#4ADE80]" />
                 <span>support@streamkart.in</span>
               </a>
             </div>
@@ -401,7 +401,7 @@ const Footer = () => {
         type="button"
         onClick={scrollToTop}
         aria-label="Scroll to top"
-        className={`fixed right-5 bottom-5 sm:right-7 sm:bottom-7 z-40 h-10 w-10 rounded-full bg-[#16161A]/90 hover:bg-[#7C3AED] border border-white/[0.16] text-white flex items-center justify-center backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[transform,opacity,background-color] duration-250 cursor-pointer ${
+        className={`fixed right-5 bottom-5 sm:right-7 sm:bottom-7 z-40 h-10 w-10 rounded-full bg-[#16161A]/90 hover:bg-[#00C853] border border-white/[0.16] text-white hover:text-[#050A06] flex items-center justify-center backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[transform,opacity,background-color,color] duration-250 cursor-pointer ${
           showBackTop ? 'scale-100 opacity-100' : 'scale-0 opacity-0 pointer-events-none'
         }`}
       >

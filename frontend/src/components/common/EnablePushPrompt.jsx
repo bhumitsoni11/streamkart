@@ -79,12 +79,12 @@ const EnablePushPrompt = () => {
         className="fixed bottom-6 right-6 z-50 max-w-sm w-full mx-4 sm:mx-0 bg-white border border-[#E2E8F0] rounded-[24px] p-5 shadow-[0_12px_40px_rgba(91,75,255,0.15)] overflow-hidden"
       >
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#5B4BFF] to-[#7C3AED] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#5B4BFF]/20">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#00C853] to-[#00C853] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#00C853]/20">
             <HiBell className="w-6 h-6 animate-pulse" />
           </div>
 
           <div className="flex-1 min-w-0 pr-4">
-            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#5B4BFF] mb-0.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#00C853] mb-0.5">
               <HiSparkles className="w-3.5 h-3.5" />
               <span>Stay Updated</span>
             </div>
@@ -115,7 +115,7 @@ const EnablePushPrompt = () => {
           <button
             onClick={handleEnable}
             disabled={isEnabling}
-            className="px-4 py-2 bg-[#5B4BFF] hover:bg-[#4838FF] text-white text-[13px] font-bold rounded-xl shadow-sm shadow-[#5B4BFF]/30 transition-all cursor-pointer disabled:opacity-60"
+            className="px-4 py-2 bg-[#00C853] hover:bg-[#38B24F] text-[#050A06] text-[13px] font-bold rounded-xl shadow-sm shadow-[#00C853]/30 transition-all cursor-pointer disabled:opacity-60"
           >
             {isEnabling ? 'Enabling...' : 'Enable Notifications'}
           </button>

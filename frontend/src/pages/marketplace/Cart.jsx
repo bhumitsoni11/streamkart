@@ -84,7 +84,7 @@ const Cart = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="text-xl font-bold text-[#8B5CF6] font-mono">
+                    <span className="text-xl font-bold text-[#00C853] font-mono">
                       {item.title?.charAt(0)?.toUpperCase() || 'S'}
                     </span>
                   )}
@@ -109,7 +109,7 @@ const Cart = () => {
 
                   <Link
                     to={isBundle ? `/bundles/${item._id}` : `/products/${item._id}`}
-                    className="text-base sm:text-lg font-semibold text-[#F4F4F5] hover:text-[#A78BFA] transition-colors line-clamp-1 block"
+                    className="text-base sm:text-lg font-semibold text-[#F4F4F5] hover:text-[#4ADE80] transition-colors line-clamp-1 block"
                   >
                     {item.title}
                   </Link>

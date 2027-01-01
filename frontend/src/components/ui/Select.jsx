@@ -10,7 +10,7 @@ export const Select = forwardRef(({ label, error, options = [], children, classN
     <select
       ref={ref}
       id={id}
-      className={`w-full bg-[#1F1F26] border border-white/10 rounded-[8px] px-3.5 py-2.5 text-[#F4F4F5] text-sm focus:outline-none focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 transition-[border-color] duration-150 ${
+      className={`w-full bg-[#1F1F26] border border-white/10 rounded-[8px] px-3.5 py-2.5 text-[#F4F4F5] text-sm focus:outline-none focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20 transition-[border-color] duration-150 ${
         error ? 'border-[#F87171]/60' : ''
       } ${className}`}
       {...props}
@@ -39,7 +39,7 @@ export const Textarea = forwardRef(({ label, error, className = '', id, rows = 4
       ref={ref}
       id={id}
       rows={rows}
-      className={`w-full bg-[#1F1F26] border border-white/10 rounded-[8px] px-3.5 py-2.5 text-[#F4F4F5] text-sm placeholder-[#71717A] focus:outline-none focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 transition-[border-color] duration-150 resize-y ${
+      className={`w-full bg-[#1F1F26] border border-white/10 rounded-[8px] px-3.5 py-2.5 text-[#F4F4F5] text-sm placeholder-[#71717A] focus:outline-none focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20 transition-[border-color] duration-150 resize-y ${
         error ? 'border-[#F87171]/60' : ''
       } ${className}`}
       {...props}

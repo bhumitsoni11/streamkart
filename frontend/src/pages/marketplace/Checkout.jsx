@@ -191,7 +191,7 @@ const Checkout = () => {
           contact: orderData.prefill?.contact || user?.phone || '',
         },
         theme: {
-          color: '#7C3AED',
+          color: '#00C853',
         },
         handler: async (rzpResponse) => {
           try {
@@ -287,7 +287,7 @@ const Checkout = () => {
         </div>
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] bg-[#16161A] border border-white/[0.08] px-3 py-1.5 rounded-lg">
-            <HiLockClosed className="w-3.5 h-3.5 text-[#8B5CF6]" /> Secure Razorpay Checkout
+            <HiLockClosed className="w-3.5 h-3.5 text-[#00C853]" /> Secure Razorpay Checkout
           </span>
           <Link to="/cart" className="text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors">
             Return to Cart
@@ -308,7 +308,7 @@ const Checkout = () => {
                   Razorpay Standard Checkout
                 </h2>
               </div>
-              <div className="w-10 h-10 rounded-lg bg-[#7C3AED]/10 border border-[#7C3AED]/30 text-[#A78BFA] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#00C853]/10 border border-[#00C853]/30 text-[#4ADE80] flex items-center justify-center shrink-0">
                 <HiCreditCard className="w-5 h-5" />
               </div>
             </div>
@@ -345,7 +345,7 @@ const Checkout = () => {
             )}
 
             {checkoutStatus === 'verifying' && (
-              <div className="p-4 rounded-lg bg-[#7C3AED]/10 border border-[#7C3AED]/30 text-[#C4B5FD] text-xs font-medium mb-4">
+              <div className="p-4 rounded-lg bg-[#00C853]/10 border border-[#00C853]/30 text-[#86EFAC] text-xs font-medium mb-4">
                 Verifying your Razorpay payment signature and activating digital entitlements...
               </div>
             )}
@@ -368,7 +368,7 @@ const Checkout = () => {
                 <HiShieldCheck className="w-4 h-4 text-[#10B981]" /> Server-Verified Activation
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <HiLockClosed className="w-4 h-4 text-[#8B5CF6]" /> Encrypted Gateway
+                <HiLockClosed className="w-4 h-4 text-[#00C853]" /> Encrypted Gateway
               </span>
             </div>
           </div>
@@ -391,7 +391,7 @@ const Checkout = () => {
                       {bundle.thumbnail || bundle.images?.[0] ? (
                         <img src={bundle.thumbnail || bundle.images?.[0]} alt={bundle.title} className="w-full h-full object-cover" />
                       ) : (
-                        <span className="text-[#8B5CF6] font-bold text-sm font-mono">{bundle.title?.[0]}</span>
+                        <span className="text-[#00C853] font-bold text-sm font-mono">{bundle.title?.[0]}</span>
                       )}
                     </div>
                     <div className="min-w-0">
@@ -419,7 +419,7 @@ const Checkout = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-[#8B5CF6] font-bold text-sm font-mono">{item.title?.[0]}</span>
+                          <span className="text-[#00C853] font-bold text-sm font-mono">{item.title?.[0]}</span>
                         )}
                       </div>
                       <div className="min-w-0">
@@ -449,7 +449,7 @@ const Checkout = () => {
                   placeholder="Promo / coupon code"
                   value={couponCodeInput}
                   onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}
-                  className="uppercase flex-1 px-3.5 py-2.5 bg-[#0F0F12] border border-white/[0.1] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED] font-mono"
+                  className="uppercase flex-1 px-3.5 py-2.5 bg-[#0F0F12] border border-white/[0.1] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853] font-mono"
                 />
                 <Button
                   type="submit"

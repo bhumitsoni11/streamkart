@@ -491,7 +491,7 @@ const AdminServices = () => {
       label: 'Enquiry',
       render: (row) => (
         <div>
-          <code className="text-xs font-mono text-[#A78BFA] font-semibold">
+          <code className="text-xs font-mono text-[#4ADE80] font-semibold">
             {row.enquiryNumber}
           </code>
           <p className="text-sm font-medium text-[#F4F4F5] truncate max-w-[220px]">
@@ -563,7 +563,7 @@ const AdminServices = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-1">
             Freelancing Vertical
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -614,7 +614,7 @@ const AdminServices = () => {
               onClick={() => switchTab(t.id)}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
                 active
-                  ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                  ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
                   : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:text-[#F4F4F5]'
               }`}
             >
@@ -636,7 +636,7 @@ const AdminServices = () => {
                 value={serviceSearch}
                 onChange={(e) => setServiceSearch(e.target.value)}
                 placeholder="Search service title or slug..."
-                className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED]"
+                className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
               />
             </div>
             <div className="sm:col-span-3">
@@ -690,7 +690,7 @@ const AdminServices = () => {
                 value={enquirySearch}
                 onChange={(e) => setEnquirySearch(e.target.value)}
                 placeholder="Search by enquiry number, project title, or service..."
-                className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED]"
+                className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
               />
             </div>
             <div className="sm:col-span-4">
@@ -808,7 +808,7 @@ const AdminServices = () => {
 
           {/* R2 Image Upload */}
           <div className="space-y-2 pt-3 border-t border-white/[0.08]">
-            <label className="text-xs font-mono uppercase tracking-[0.08em] text-[#A78BFA] block">
+            <label className="text-xs font-mono uppercase tracking-[0.08em] text-[#4ADE80] block">
               Service Media (Cloudflare R2 `service_image`)
             </label>
             <div className="flex flex-wrap gap-2">
@@ -878,7 +878,7 @@ const AdminServices = () => {
           <div className="space-y-3 pt-3 border-t border-white/[0.08]">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-mono uppercase tracking-[0.08em] text-[#A78BFA]">
+                <h4 className="text-xs font-mono uppercase tracking-[0.08em] text-[#4ADE80]">
                   Dynamic Enquiry Field Schema
                 </h4>
                 <p className="text-xs text-[#71717A]">

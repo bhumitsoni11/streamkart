@@ -407,7 +407,7 @@ const ManageProducts = () => {
               {thumb ? (
                 <img src={thumb} alt={row.title} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-xs font-mono font-bold text-[#8B5CF6]">
+                <span className="text-xs font-mono font-bold text-[#00C853]">
                   {row.title?.[0]?.toUpperCase() || 'P'}
                 </span>
               )}
@@ -474,7 +474,7 @@ const ManageProducts = () => {
         <select
           value={row.status || 'active'}
           onChange={(e) => statusMutation.mutate({ id: row._id, status: e.target.value })}
-          className="bg-[#0F0F12] border border-white/[0.1] rounded-md px-2.5 py-1 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#7C3AED]"
+          className="bg-[#0F0F12] border border-white/[0.1] rounded-md px-2.5 py-1 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#00C853]"
         >
           <option value="active">Active</option>
           <option value="draft">Draft</option>
@@ -490,7 +490,7 @@ const ManageProducts = () => {
         <div className="inline-flex items-center justify-end gap-1.5">
           <Link
             to={`/admin/inventory?productId=${row._id}`}
-            className="p-2 rounded-lg text-[#A1A1AA] hover:text-[#A78BFA] hover:bg-[#1F1F26] transition-colors"
+            className="p-2 rounded-lg text-[#A1A1AA] hover:text-[#4ADE80] hover:bg-[#1F1F26] transition-colors"
             title="Manage files, license keys & hosted links"
           >
             <HiOutlineKey className="w-4 h-4" />
@@ -520,7 +520,7 @@ const ManageProducts = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-1">
             Catalog Management
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -545,7 +545,7 @@ const ManageProducts = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search products by title, category, or ID..."
-            className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED]"
+            className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
           />
         </div>
         <div className="sm:col-span-3">
@@ -597,7 +597,7 @@ const ManageProducts = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* 1. Basic Information */}
           <section className="space-y-4">
-            <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#A78BFA]">
+            <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#4ADE80]">
               1. Basic Information
             </h4>
             <Input
@@ -639,7 +639,7 @@ const ManageProducts = () => {
 
           {/* 2. Category */}
           <section className="space-y-3 pt-4 border-t border-white/[0.08]">
-            <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#A78BFA]">
+            <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#4ADE80]">
               2. Category
             </h4>
             <Select
@@ -658,7 +658,7 @@ const ManageProducts = () => {
           {/* 3 & 4. Pricing, Purchase Options & Conditional Delivery Config */}
           <section className="space-y-4 pt-4 border-t border-white/[0.08]">
             <div>
-              <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#A78BFA]">
+              <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#4ADE80]">
                 3 &amp; 4. Purchase Options &amp; Delivery Configuration
               </h4>
               <p className="text-xs text-[#A1A1AA] mt-1">
@@ -679,7 +679,7 @@ const ManageProducts = () => {
                     key={opt.durationType}
                     className={`p-4 rounded-xl border transition-colors ${
                       opt.enabled
-                        ? 'bg-[#0F0F12] border-[#7C3AED]/40'
+                        ? 'bg-[#0F0F12] border-[#00C853]/40'
                         : 'bg-[#0F0F12]/50 border-white/[0.06] opacity-80'
                     }`}
                   >
@@ -691,7 +691,7 @@ const ManageProducts = () => {
                           onChange={(e) =>
                             updatePurchaseOption(idx, { enabled: e.target.checked })
                           }
-                          className="rounded border-white/20 bg-[#16161A] text-[#7C3AED] focus:ring-[#7C3AED]"
+                          className="rounded border-white/20 bg-[#16161A] text-[#00C853] focus:ring-[#00C853]"
                         />
                         <span className="text-sm font-semibold text-[#F4F4F5]">
                           {meta.label}
@@ -793,7 +793,7 @@ const ManageProducts = () => {
 
           {/* 5. Product Media */}
           <section className="space-y-3 pt-4 border-t border-white/[0.08]">
-            <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#A78BFA]">
+            <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#4ADE80]">
               5. Product Media (Cloudflare R2)
             </h4>
 
@@ -820,7 +820,7 @@ const ManageProducts = () => {
                   value={form.imageUrlInput}
                   onChange={(e) => setForm({ ...form, imageUrlInput: e.target.value })}
                   placeholder="Or paste HTTPS image URL..."
-                  className="flex-1 px-3 py-1.5 bg-[#0F0F12] border border-white/[0.1] rounded-lg text-xs text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED]"
+                  className="flex-1 px-3 py-1.5 bg-[#0F0F12] border border-white/[0.1] rounded-lg text-xs text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
                 />
                 <Button type="button" variant="secondary" size="sm" onClick={handleAddImageUrl}>
                   Add URL
@@ -856,7 +856,7 @@ const ManageProducts = () => {
 
           {/* 6. Availability & Publishing */}
           <section className="space-y-3 pt-4 border-t border-white/[0.08]">
-            <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#A78BFA]">
+            <h4 className="text-xs font-mono uppercase tracking-[0.1em] text-[#4ADE80]">
               6. Availability &amp; Publishing
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
@@ -875,7 +875,7 @@ const ManageProducts = () => {
                   type="checkbox"
                   checked={form.featured}
                   onChange={(e) => setForm({ ...form, featured: e.target.checked })}
-                  className="rounded border-white/20 bg-[#16161A] text-[#7C3AED] focus:ring-[#7C3AED]"
+                  className="rounded border-white/20 bg-[#16161A] text-[#00C853] focus:ring-[#00C853]"
                 />
                 <span className="text-sm text-[#F4F4F5]">Feature on Homepage</span>
               </label>

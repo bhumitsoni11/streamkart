@@ -17,14 +17,14 @@ const Input = forwardRef(
         <div className="relative group">
           {Icon && (
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <Icon className="h-[17px] w-[17px] text-[#71717A] group-focus-within:text-[#A78BFA] transition-colors duration-150" />
+              <Icon className="h-[17px] w-[17px] text-[#71717A] group-focus-within:text-[#4ADE80] transition-colors duration-150" />
             </div>
           )}
           <input
             ref={ref}
             id={id}
             type={inputType}
-            className={`w-full bg-[#1F1F26] border border-white/10 rounded-[8px] px-3.5 py-2.5 text-[#F4F4F5] text-sm placeholder-[#71717A] focus:outline-none focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 transition-[border-color,box-shadow] duration-150 hover:border-white/15 disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`w-full bg-[#1F1F26] border border-white/10 rounded-[8px] px-3.5 py-2.5 text-[#F4F4F5] text-sm placeholder-[#71717A] focus:outline-none focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20 transition-[border-color,box-shadow] duration-150 hover:border-white/15 disabled:opacity-50 disabled:cursor-not-allowed ${
               Icon ? 'pl-10' : ''
             } ${isPassword ? 'pr-10' : ''} ${
               error ? 'border-[#F87171]/60 focus:border-[#F87171] focus:ring-[#F87171]/20' : ''

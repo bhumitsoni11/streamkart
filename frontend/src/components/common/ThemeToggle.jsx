@@ -31,7 +31,7 @@ const ThemeToggle = ({ showLabels = false, className = '' }) => {
               showLabels ? 'px-2.5 text-xs font-medium' : 'w-7'
             } rounded-[6px] transition-colors cursor-pointer ${
               active
-                ? 'bg-[#7C3AED] text-white'
+                ? 'bg-[#00C853] text-[#050A06]'
                 : 'text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1F1F26]'
             }`}
           >

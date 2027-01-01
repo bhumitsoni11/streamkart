@@ -72,7 +72,7 @@ const MyRequests = () => {
   };
 
   if (loading) {
-    return <div className="p-8 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#5B4BFF]" /></div>;
+    return <div className="p-8 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00C853]" /></div>;
   }
 
   return (

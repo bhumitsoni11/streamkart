@@ -69,7 +69,7 @@ const Wishlist = () => {
                 {imgSrc ? (
                   <img src={imgSrc} alt={product.title} className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-[#8B5CF6] text-3xl font-bold font-mono">
+                  <div className="w-full h-full flex items-center justify-center text-[#00C853] text-3xl font-bold font-mono">
                     {product.title?.charAt(0)}
                   </div>
                 )}
@@ -98,7 +98,7 @@ const Wishlist = () => {
 
                 <Link
                   to={isBundle ? `/bundles/${product._id}` : `/products/${product._id}`}
-                  className="font-semibold text-[#F4F4F5] text-base hover:text-[#A78BFA] transition-colors line-clamp-1 mb-1.5"
+                  className="font-semibold text-[#F4F4F5] text-base hover:text-[#4ADE80] transition-colors line-clamp-1 mb-1.5"
                 >
                   {product.title}
                 </Link>

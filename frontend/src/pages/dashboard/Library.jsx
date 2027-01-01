@@ -189,7 +189,7 @@ const Library = () => {
               onClick={() => setStatusFilter(filter.id)}
               className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
                 active
-                  ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                  ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
                   : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:border-white/[0.16] hover:text-[#F4F4F5]'
               }`}
             >
@@ -263,7 +263,7 @@ const Library = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-base font-bold font-mono text-[#8B5CF6]">
+                          <span className="text-base font-bold font-mono text-[#00C853]">
                             {product.title?.[0] || 'D'}
                           </span>
                         )}
@@ -298,7 +298,7 @@ const Library = () => {
                       {orderIdStr ? (
                         <Link
                           to={`/dashboard/orders/${orderIdStr}`}
-                          className="font-mono font-semibold text-[#A78BFA] hover:underline"
+                          className="font-mono font-semibold text-[#4ADE80] hover:underline"
                         >
                           #{String(orderIdStr).slice(-8).toUpperCase()}
                         </Link>
@@ -381,7 +381,7 @@ const Library = () => {
 
                   {/* Hosted Instructions */}
                   {isActive && hostedInfo && (
-                    <div className="p-3.5 rounded-lg bg-[#7C3AED]/10 border border-[#7C3AED]/25 space-y-1 text-xs text-[#C4B5FD]">
+                    <div className="p-3.5 rounded-lg bg-[#00C853]/10 border border-[#00C853]/25 space-y-1 text-xs text-[#86EFAC]">
                       <p className="font-semibold text-[#F4F4F5]">Hosted Access Opened</p>
                       {hostedInfo.instructions && <p>{hostedInfo.instructions}</p>}
                     </div>

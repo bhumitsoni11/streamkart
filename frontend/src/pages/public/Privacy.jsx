@@ -36,7 +36,7 @@ const Privacy = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="pb-6 mb-8 border-b border-white/[0.08]">
-        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-2">Legal</p>
+        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-2">Legal</p>
         <h1 className="text-3xl font-bold text-[#F4F4F5] tracking-tight mb-2">Privacy Policy</h1>
         <p className="text-xs font-mono text-[#71717A]">Applies to StreamKart Direct-to-Consumer Storefront &amp; Customer Library</p>
       </div>
@@ -52,7 +52,7 @@ const Privacy = () => {
 
       <div className="mt-8 flex items-center justify-between text-xs text-[#A1A1AA] pt-6 border-t border-white/[0.08]">
         <Link to="/terms" className="hover:text-[#F4F4F5] transition-colors">Terms of Service</Link>
-        <Link to="/contact" className="text-[#A78BFA] hover:text-[#C4B5FD] transition-colors">Contact Support</Link>
+        <Link to="/contact" className="text-[#4ADE80] hover:text-[#86EFAC] transition-colors">Contact Support</Link>
       </div>
     </div>
   );

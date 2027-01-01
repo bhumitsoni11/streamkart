@@ -13,7 +13,7 @@ const Maintenance = () => {
   return (
     <main className="min-h-screen w-full flex flex-col items-center justify-center bg-[#0A0A0C] text-[#F4F4F5] px-4 py-12">
       <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-8 sm:p-10 max-w-lg w-full text-center">
-        <div className="h-12 w-12 rounded-lg bg-[#7C3AED]/15 border border-[#7C3AED]/30 text-[#A78BFA] flex items-center justify-center mx-auto mb-5">
+        <div className="h-12 w-12 rounded-lg bg-[#00C853]/15 border border-[#00C853]/30 text-[#4ADE80] flex items-center justify-center mx-auto mb-5">
           <HiOutlineCog className="w-6 h-6" />
         </div>
         <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-2">

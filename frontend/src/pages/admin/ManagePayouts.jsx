@@ -139,7 +139,7 @@ const ManagePayouts = () => {
             <h1 className="text-[26px] sm:text-[28px] font-extrabold text-[#0F172A] tracking-[-0.03em]">
               Seller Payouts & Disbursements
             </h1>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#5B4BFF]/10 text-[#5B4BFF] border border-[#5B4BFF]/20">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#00C853]/10 text-[#00C853] border border-[#00C853]/20">
               <HiSparkles className="w-3.5 h-3.5" /> Escrow Settlement
             </span>
           </div>
@@ -165,7 +165,7 @@ const ManagePayouts = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-[22px] p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_20px_rgba(91,75,255,0.08)] transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[12px] font-bold text-[#64748B] uppercase tracking-[0.08em]">Total Pending to Pay</span>
-            <div className="w-10 h-10 rounded-[12px] bg-indigo-50 border border-indigo-200 text-[#5B4BFF] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-[12px] bg-indigo-50 border border-indigo-200 text-[#00C853] flex items-center justify-center font-bold">
               <HiCurrencyRupee className="w-5 h-5" />
             </div>
           </div>
@@ -218,7 +218,7 @@ const ManagePayouts = () => {
               placeholder="Search by seller, UPI, ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white border border-[#E2E8F0] rounded-[12px] pl-10 pr-4 py-2 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] transition-all"
+              className="w-full bg-white border border-[#E2E8F0] rounded-[12px] pl-10 pr-4 py-2 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] transition-all"
             />
           </div>
         </div>
@@ -255,7 +255,7 @@ const ManagePayouts = () => {
                       <div className="flex items-center gap-3">
                         <Avatar src={p.seller?.avatar} name={p.seller?.name || 'Seller'} size="md" />
                         <div>
-                          <p className="text-[14.5px] font-bold text-[#0F172A] group-hover:text-[#5B4BFF] transition-colors leading-snug">
+                          <p className="text-[14.5px] font-bold text-[#0F172A] group-hover:text-[#00C853] transition-colors leading-snug">
                             {p.seller?.name || 'Unknown'}
                           </p>
                           <p className="text-xs text-[#64748B]">{p.seller?.email || 'N/A'}</p>
@@ -274,7 +274,7 @@ const ManagePayouts = () => {
                         <button
                           type="button"
                           onClick={() => handleCopyUpi(p.upiId)}
-                          className="inline-flex items-center gap-1.5 text-[12.5px] font-mono font-bold text-[#5B4BFF] bg-indigo-50/80 border border-indigo-100 hover:border-indigo-300 px-2.5 py-1 rounded-[8px] transition-colors"
+                          className="inline-flex items-center gap-1.5 text-[12.5px] font-mono font-bold text-[#00C853] bg-indigo-50/80 border border-indigo-100 hover:border-indigo-300 px-2.5 py-1 rounded-[8px] transition-colors"
                         >
                           <span>{p.upiId}</span>
                           <HiClipboardCopy className="w-3.5 h-3.5" />
@@ -283,7 +283,7 @@ const ManagePayouts = () => {
                           <button
                             type="button"
                             onClick={() => setQrModalUrl(p.qrCode)}
-                            className="inline-flex items-center gap-1 text-[12px] font-bold text-[#5B4BFF] bg-indigo-100 hover:bg-indigo-200 px-2.5 py-1 rounded-[8px] transition-colors shadow-xs"
+                            className="inline-flex items-center gap-1 text-[12px] font-bold text-[#00C853] bg-indigo-100 hover:bg-indigo-200 px-2.5 py-1 rounded-[8px] transition-colors shadow-xs"
                             title="Scan QR Code"
                           >
                             <HiQrcode className="w-4 h-4" /> Scan QR
@@ -377,7 +377,7 @@ const ManagePayouts = () => {
               placeholder="e.g. 423891002341"
               value={txnRef}
               onChange={(e) => setTxnRef(e.target.value)}
-              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 transition-all font-mono"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 transition-all font-mono"
             />
           </div>
 
@@ -390,7 +390,7 @@ const ManagePayouts = () => {
               placeholder="e.g. Paid via HDFC Current Account"
               value={adminNote}
               onChange={(e) => setAdminNote(e.target.value)}
-              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 transition-all"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 transition-all"
             />
           </div>
 

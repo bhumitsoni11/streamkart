@@ -23,7 +23,7 @@ const RefundPolicy = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
       <div className="pb-6 border-b border-white/[0.08]">
-        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-2">Legal</p>
+        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-2">Legal</p>
         <h1 className="text-3xl font-bold text-[#F4F4F5] tracking-tight mb-2">Refund Policy</h1>
         <p className="text-sm text-[#A1A1AA]">
           Refunds are issued directly through Razorpay to the original payment method. Approved refunds automatically revoke associated digital entitlements.
@@ -58,7 +58,7 @@ const RefundPolicy = () => {
         <h2 className="text-base font-semibold text-[#F4F4F5] mb-2">Legacy Wallet Balances</h2>
         <p className="text-sm text-[#A1A1AA] leading-relaxed">
           Customers with historical wallet balances from earlier versions of StreamKart can withdraw eligible funds directly through the{' '}
-          <Link to="/dashboard/wallet" className="text-[#A78BFA] hover:text-[#C4B5FD]">
+          <Link to="/dashboard/wallet" className="text-[#4ADE80] hover:text-[#86EFAC]">
             Refund Ledger
           </Link>{' '}
           in their dashboard.
