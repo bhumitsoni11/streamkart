@@ -127,6 +127,9 @@ html.light .hover\:bg-\[\#1F1F26\]\/50:hover,
 html.light .hover\:bg-\[\#272730\]:hover {
   background-color: #F1F5F9;
 }
+html.light .hover\:bg-\[\#19191F\]:hover {
+  background-color: #FFFFFF;
+}
 
 html.light .text-\[\#F4F4F5\],
 html.light .hover\:text-\[\#F4F4F5\]:hover {
@@ -188,6 +191,75 @@ html.light .text-sky-400 {
 
 html.light .sk-brand-logo {
   filter: contrast(1.06) drop-shadow(0 1px 2px rgba(15, 23, 42, 0.08));
+}
+
+/* ─── Floating Pill Navbar & VantaUI Footer Canvas ─────────────────────── */
+.sk-floating-pill {
+  background-color: rgba(16, 16, 20, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+}
+
+html.light .sk-floating-pill {
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+/* Keep the VantaUI-inspired footer crisp obsidian-space in all themes */
+.sk-vantaui-footer {
+  background-color: #050507;
+  color: #FFFFFF;
+}
+
+.sk-vantaui-footer .sk-brand-logo {
+  filter: brightness(1.14) contrast(1.08) drop-shadow(0 0 10px rgba(255, 255, 255, 0.14));
+}
+
+footer.sk-vantaui-footer .text-\[\#A1A1AA\],
+footer.sk-vantaui-footer .text-\[\#71717A\] {
+  color: #A1A1AA;
+}
+
+footer.sk-vantaui-footer .text-\[\#F4F4F5\],
+footer.sk-vantaui-footer .hover\:text-\[\#F4F4F5\]:hover {
+  color: #FFFFFF;
+}
+
+footer.sk-vantaui-footer .bg-\[\#16161A\] {
+  background-color: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+
+footer.sk-vantaui-footer .hover\:bg-\[\#1F1F26\]:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+footer.sk-vantaui-footer .border-white\/\[0\.08\] {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@keyframes skMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+}
+
+.sk-marquee-track {
+  animation: skMarquee 32s linear infinite;
+}
+
+.sk-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-marquee-track {
+    animation: none;
+  }
 }
 
 html.light .border-white\/\[0\.06\],

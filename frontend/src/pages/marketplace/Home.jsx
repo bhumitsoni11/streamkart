@@ -18,6 +18,12 @@ import { useProducts } from '../../hooks/useProducts';
 import { getPublicStats } from '../../services/public.service';
 import api from '../../services/api';
 import { getCategoryMeta, PLANNED_SERVICES } from '../../utils/catalog';
+import {
+  KineticMarquee,
+  MaskedReveal,
+  ParallaxContainer,
+  ScrollReveal,
+} from '../../components/motion/KineticMotion';
 
 const HERO_PREVIEW_TIERS = [
   { id: '1_week', label: '1 Week', note: '7 days UTC · Instant activation' },
@@ -65,18 +71,24 @@ const Home = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Copy & Primary Actions */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] bg-[#16161A] border border-white/[0.08] text-xs font-mono text-[#A1A1AA]">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                <span>Direct-to-consumer digital store</span>
-              </div>
+              <MaskedReveal>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] bg-[#16161A] border border-white/[0.08] text-xs font-mono text-[#A1A1AA]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span>Direct-to-consumer digital store</span>
+                </div>
+              </MaskedReveal>
 
-              <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#F4F4F5] max-w-2xl">
-                Company-curated software, developer tooling, and digital assets
-              </h1>
+              <MaskedReveal delay={0.05}>
+                <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#F4F4F5] max-w-2xl">
+                  Company-curated software, developer tooling, and digital assets
+                </h1>
+              </MaskedReveal>
 
-              <p className="text-base sm:text-lg text-[#A1A1AA] max-w-xl leading-relaxed">
-                Purchase verified digital products directly from StreamKart with configurable access durations, encrypted license allocation, and private Cloudflare R2 file delivery.
-              </p>
+              <ScrollReveal delay={0.1} y={14}>
+                <p className="text-base sm:text-lg text-[#A1A1AA] max-w-xl leading-relaxed">
+                  Purchase verified digital products directly from StreamKart with configurable access durations, encrypted license allocation, and private Cloudflare R2 file delivery.
+                </p>
+              </ScrollReveal>
 
               <div className="max-w-lg pt-1">
                 <SearchBar
@@ -101,7 +113,7 @@ const Home = () => {
             </div>
 
             {/* Right Realistic Product & Fulfilment Inspector Moment */}
-            <div className="lg:col-span-5">
+            <ParallaxContainer offset={22} className="lg:col-span-5">
               <div className="bg-[#16161A] border border-white/[0.1] rounded-[16px] p-5 sm:p-6 space-y-5">
                 <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
                   <div>
@@ -165,10 +177,21 @@ const Home = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </ParallaxContainer>
           </div>
         </div>
       </section>
+
+      <KineticMarquee
+        items={[
+          'Direct-to-Consumer Storefront',
+          '1 Week · 1 Month · Lifetime Access',
+          'Razorpay HMAC-Verified Checkout',
+          'Cloudflare R2 Private Delivery',
+          'AES-256 Encrypted License Pool',
+          'Custom Engineering Quotations',
+        ]}
+      />
 
       {/* Featured Digital Products */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -202,8 +225,10 @@ const Home = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product._id} product={product} />
+            {featuredProducts.map((product, idx) => (
+              <ScrollReveal key={product._id} delay={Math.min(idx * 0.05, 0.25)}>
+                <ProductCard product={product} />
+              </ScrollReveal>
             ))}
           </div>
         )}
@@ -277,8 +302,10 @@ const Home = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {featuredBundles.map((bundle) => (
-                <BundleCard key={bundle._id} bundle={bundle} />
+              {featuredBundles.map((bundle, idx) => (
+                <ScrollReveal key={bundle._id} delay={idx * 0.06}>
+                  <BundleCard bundle={bundle} />
+                </ScrollReveal>
               ))}
             </div>
           )}

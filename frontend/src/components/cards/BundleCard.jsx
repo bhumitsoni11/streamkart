@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { HiHeart, HiOutlineHeart, HiShoppingCart } from 'react-icons/hi';
 import useCart from '../../hooks/useCart';
 import useWishlistStore from '../../store/wishlistStore';
@@ -42,7 +43,11 @@ const BundleCard = ({ bundle }) => {
   };
 
   return (
-    <div className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-5 flex flex-col transition-[border-color,background-color] duration-150 hover:border-white/[0.16] hover:bg-[#19191F]">
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-5 flex flex-col transition-[border-color,background-color] duration-200 hover:border-[#8B5CF6]/40 hover:bg-[#19191F]"
+    >
       <div className="relative mb-4">
         <Link to={`/bundles/${bundle._id}`} className="block">
           <div className="h-44 rounded-[8px] bg-[#0F0F12] border border-white/[0.06] flex items-center justify-center overflow-hidden p-4">
@@ -52,7 +57,7 @@ const BundleCard = ({ bundle }) => {
                 alt={bundle.title}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover rounded-[6px]"
+                className="w-full h-full object-cover rounded-[6px] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
               />
             ) : (
               <div className="text-center space-y-1">
@@ -142,7 +147,7 @@ const BundleCard = ({ bundle }) => {
           <span>Add</span>
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

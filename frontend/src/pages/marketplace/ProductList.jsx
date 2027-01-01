@@ -7,6 +7,7 @@ import Pagination from '../../components/ui/Pagination';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import { CardSkeleton } from '../../components/ui/Skeleton';
+import { MaskedReveal, ScrollReveal } from '../../components/motion/KineticMotion';
 import { useProducts } from '../../hooks/useProducts';
 import { getPublicStats } from '../../services/public.service';
 import { D2C_CATEGORY_CATALOG, DURATION_OPTIONS_META } from '../../utils/catalog';
@@ -212,9 +213,11 @@ const ProductList = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-white/[0.08]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">
-            Explore digital products
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">
+              Explore digital products
+            </h1>
+          </MaskedReveal>
           <p className="text-sm text-[#A1A1AA] mt-1">
             Company-managed software, AI utilities, codebases, design kits, and educational resources.
           </p>
@@ -296,8 +299,10 @@ const ProductList = () => {
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                {products.map((product) => (
-                  <ProductCard key={product._id} product={product} />
+                {products.map((product, idx) => (
+                  <ScrollReveal key={product._id} delay={Math.min(idx * 0.04, 0.2)}>
+                    <ProductCard product={product} />
+                  </ScrollReveal>
                 ))}
               </div>
               <Pagination

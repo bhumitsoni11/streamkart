@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { HiHeart, HiOutlineHeart, HiShoppingCart } from 'react-icons/hi';
 import useCart from '../../hooks/useCart';
 import useWishlistStore from '../../store/wishlistStore';
@@ -31,7 +32,11 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <div className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-4 flex flex-col transition-[border-color,background-color] duration-150 hover:border-white/[0.16] hover:bg-[#19191F]">
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-4 flex flex-col transition-[border-color,background-color] duration-200 hover:border-[#8B5CF6]/40 hover:bg-[#19191F]"
+    >
       {/* Media Box */}
       <div className="relative mb-4">
         <Link to={`/products/${product._id}`} className="block">
@@ -42,7 +47,7 @@ const ProductCard = ({ product }) => {
                 alt={product.title}
                 loading="lazy"
                 decoding="async"
-                className="max-h-full max-w-full object-contain rounded-[6px]"
+                className="max-h-full max-w-full object-contain rounded-[6px] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
               />
             ) : (
               <span className="text-2xl font-semibold text-[#A1A1AA] font-['Plus_Jakarta_Sans']">
@@ -131,7 +136,7 @@ const ProductCard = ({ product }) => {
           <span>{isSoldOut ? 'Unavailable' : 'Add'}</span>
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

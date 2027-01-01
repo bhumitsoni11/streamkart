@@ -19,6 +19,7 @@ import {
   getPublicServices,
 } from '../../services/serviceCatalog.service';
 import useAuthStore from '../../store/authStore';
+import { MaskedReveal, ScrollReveal } from '../../components/motion/KineticMotion';
 
 const Services = () => {
   const { isAuthenticated } = useAuthStore();
@@ -80,15 +81,21 @@ const Services = () => {
       {/* Header */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-8 border-b border-white/[0.08]">
         <div className="lg:col-span-8 space-y-3">
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6]">
-            StreamKart Custom Engineering
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#F4F4F5] tracking-tight leading-[1.15]">
-            Technical &amp; Creative Services
-          </h1>
-          <p className="text-sm sm:text-base text-[#A1A1AA] max-w-2xl leading-relaxed">
-            Submit custom requirements directly to the StreamKart engineering team. Every service engagement moves from enquiry to a custom admin-prepared quotation tailored to your exact scope.
-          </p>
+          <MaskedReveal>
+            <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6]">
+              StreamKart Custom Engineering
+            </p>
+          </MaskedReveal>
+          <MaskedReveal delay={0.04}>
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#F4F4F5] tracking-tight leading-[1.15]">
+              Technical &amp; Creative Services
+            </h1>
+          </MaskedReveal>
+          <ScrollReveal delay={0.08} y={12}>
+            <p className="text-sm sm:text-base text-[#A1A1AA] max-w-2xl leading-relaxed">
+              Submit custom requirements directly to the StreamKart engineering team. Every service engagement moves from enquiry to a custom admin-prepared quotation tailored to your exact scope.
+            </p>
+          </ScrollReveal>
         </div>
 
         <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
@@ -224,68 +231,69 @@ const Services = () => {
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {services.map((service) => {
+            {services.map((service, idx) => {
               const cover = service.images?.[0] || '';
               return (
-                <Link
-                  key={service._id}
-                  to={`/services/${service.slug}`}
-                  className="group bg-[#16161A] border border-white/[0.08] hover:border-[#7C3AED]/45 rounded-xl overflow-hidden flex flex-col justify-between transition-colors"
-                >
-                  <div>
-                    <div className="aspect-[16/9] bg-[#0F0F12] border-b border-white/[0.06] overflow-hidden relative">
-                      {cover ? (
-                        <img
-                          src={cover}
-                          alt={service.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[#A78BFA]">
-                          <HiOutlineBriefcase className="w-8 h-8 opacity-65" />
-                        </div>
-                      )}
-                      {service.featured && (
-                        <span className="absolute top-3 left-3 px-2 py-0.5 rounded-[6px] bg-[#7C3AED] text-white text-[11px] font-medium">
-                          Featured
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="p-5 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge variant="default">
-                          {service.category?.name || 'Service'}
-                        </Badge>
-                        {service.estimatedTimeline && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#71717A]">
-                            <HiOutlineClock className="w-3.5 h-3.5" />
-                            {service.estimatedTimeline}
+                <ScrollReveal key={service._id} delay={Math.min(idx * 0.05, 0.25)}>
+                  <Link
+                    to={`/services/${service.slug}`}
+                    className="group h-full bg-[#16161A] border border-white/[0.08] hover:border-[#7C3AED]/45 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1"
+                  >
+                    <div>
+                      <div className="aspect-[16/9] bg-[#0F0F12] border-b border-white/[0.06] overflow-hidden relative">
+                        {cover ? (
+                          <img
+                            src={cover}
+                            alt={service.title}
+                            className="w-full h-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[#A78BFA]">
+                            <HiOutlineBriefcase className="w-8 h-8 opacity-65" />
+                          </div>
+                        )}
+                        {service.featured && (
+                          <span className="absolute top-3 left-3 px-2 py-0.5 rounded-[6px] bg-[#7C3AED] text-white text-[11px] font-medium">
+                            Featured
                           </span>
                         )}
                       </div>
 
-                      <h2 className="text-lg font-semibold text-[#F4F4F5] group-hover:text-[#A78BFA] transition-colors">
-                        {service.title}
-                      </h2>
+                      <div className="p-5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <Badge variant="default">
+                            {service.category?.name || 'Service'}
+                          </Badge>
+                          {service.estimatedTimeline && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#71717A]">
+                              <HiOutlineClock className="w-3.5 h-3.5" />
+                              {service.estimatedTimeline}
+                            </span>
+                          )}
+                        </div>
 
-                      <p className="text-sm text-[#A1A1AA] line-clamp-2 leading-relaxed">
-                        {service.shortDescription || service.description}
-                      </p>
+                        <h2 className="text-lg font-semibold text-[#F4F4F5] group-hover:text-[#A78BFA] transition-colors">
+                          {service.title}
+                        </h2>
 
-                      {Array.isArray(service.deliverables) && service.deliverables.length > 0 && (
-                        <p className="text-xs font-mono text-[#71717A] pt-1">
-                          {service.deliverables.length} deliverables · Custom quotation
+                        <p className="text-sm text-[#A1A1AA] line-clamp-2 leading-relaxed">
+                          {service.shortDescription || service.description}
                         </p>
-                      )}
-                    </div>
-                  </div>
 
-                  <div className="px-5 py-3.5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium text-[#A78BFA]">
-                    <span>View scope &amp; request quote</span>
-                    <HiArrowRight className="w-4 h-4" />
-                  </div>
-                </Link>
+                        {Array.isArray(service.deliverables) && service.deliverables.length > 0 && (
+                          <p className="text-xs font-mono text-[#71717A] pt-1">
+                            {service.deliverables.length} deliverables · Custom quotation
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="px-5 py-3.5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium text-[#A78BFA]">
+                      <span>View scope &amp; request quote</span>
+                      <HiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </div>
+                  </Link>
+                </ScrollReveal>
               );
             })}
           </div>
