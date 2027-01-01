@@ -66,11 +66,17 @@ export const getOrderDeliverableAssets = async (req: AuthRequest, res: Response)
       return sendError(res, 'Digital assets are locked until payment is verified.', 403);
     }
 
-    const entitlement = order.product
-      ? await OrderEntitlement.findOne({ order: order._id, product: order.product }).lean()
-      : null;
+    const entitlements = order.product
+      ? await OrderEntitlement.find({ order: order._id, product: order.product }).lean()
+      : await OrderEntitlement.find({ order: order._id }).lean();
 
-    const assets = await resolveAuthorizedOrderAssets(order, entitlement);
+    const entitlement = entitlements[0] || null;
+    const combinedEntitlement =
+      entitlements.length > 1
+        ? { ...entitlement, assets: entitlements.flatMap((e) => e.assets || []) }
+        : entitlement;
+
+    const assets = await resolveAuthorizedOrderAssets(order, combinedEntitlement);
 
     return sendSuccess(res, {
       entitlement: entitlement
@@ -121,10 +127,22 @@ export const downloadOrderAsset = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Order payment is not verified. Download access denied.', 403);
     }
 
-    // 3. Verify entitlement
-    const entitlement = order.product
+    // 3. Verify entitlement (supports single product, D2C bundle, and multi-item orders)
+    let entitlement = order.product
       ? await OrderEntitlement.findOne({ order: order._id, product: order.product }).lean()
       : null;
+
+    if (!entitlement && !order.product) {
+      const orderEntitlements = await OrderEntitlement.find({ order: order._id }).lean();
+      if (orderEntitlements.length > 0) {
+        entitlement =
+          orderEntitlements.find((e) =>
+            requestedAssetId
+              ? Array.isArray(e.assets) && e.assets.some((id) => id.toString() === requestedAssetId)
+              : e.status === 'active'
+          ) || orderEntitlements[0];
+      }
+    }
 
     const hasDeliveryAssets = Array.isArray(order.deliveryAssets) && order.deliveryAssets.length > 0;
 

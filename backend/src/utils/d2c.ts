@@ -267,3 +267,73 @@ export const resolveProductOptionForCheckout = (
     accessRules: {},
   };
 };
+
+export interface BundleOptionCheckoutResolution {
+  durationType: DurationType;
+  price: number;
+  originalPrice?: number;
+  isD2CBundle: boolean;
+  includedProductIds: string[];
+}
+
+export const resolveBundleOptionForCheckout = (
+  bundle: {
+    bundlePrice?: number;
+    originalPrice?: number;
+    includedProducts?: Array<{ product?: any }>;
+    purchaseOptions?: Array<{
+      durationType: DurationType;
+      price: number;
+      originalPrice?: number;
+      enabled: boolean;
+    }>;
+    isLegacy?: boolean;
+  },
+  requestedDuration?: string
+): BundleOptionCheckoutResolution => {
+  const options = Array.isArray(bundle.purchaseOptions) ? bundle.purchaseOptions : [];
+  const includedProductIds = Array.isArray(bundle.includedProducts)
+    ? bundle.includedProducts
+        .map((entry) => entry?.product?._id?.toString?.() || entry?.product?.toString?.())
+        .filter((id): id is string => Boolean(id))
+    : [];
+
+  if (options.length > 0) {
+    if (!requestedDuration || !(DURATION_TYPES as readonly string[]).includes(requestedDuration)) {
+      throw new Error('A valid bundle purchase duration (1_week, 1_month, or lifetime) is required.');
+    }
+
+    const matched = options.find((o) => o.durationType === requestedDuration);
+    if (!matched) {
+      throw new Error(`Purchase option '${requestedDuration}' is not configured for this bundle.`);
+    }
+    if (!matched.enabled) {
+      throw new Error(`Purchase option '${requestedDuration}' is currently disabled for this bundle.`);
+    }
+
+    return {
+      durationType: matched.durationType,
+      price: matched.price,
+      originalPrice: matched.originalPrice,
+      isD2CBundle: includedProductIds.length > 0,
+      includedProductIds,
+    };
+  }
+
+  if (typeof bundle.bundlePrice !== 'number' || !Number.isFinite(bundle.bundlePrice) || bundle.bundlePrice < 0) {
+    throw new Error('Bundle does not have valid pricing configured.');
+  }
+
+  const fallbackDuration: DurationType =
+    requestedDuration && (DURATION_TYPES as readonly string[]).includes(requestedDuration)
+      ? (requestedDuration as DurationType)
+      : '1_month';
+
+  return {
+    durationType: fallbackDuration,
+    price: bundle.bundlePrice,
+    originalPrice: bundle.originalPrice,
+    isD2CBundle: includedProductIds.length > 0,
+    includedProductIds,
+  };
+};

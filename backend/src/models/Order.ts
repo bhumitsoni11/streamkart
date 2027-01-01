@@ -62,6 +62,10 @@ export interface IOrder extends Document {
     | 'not_required';
   orderStatus: 'placed' | 'preparing' | 'delivered' | 'completed' | 'cancelled';
   paymentId: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  refundStatus?: 'none' | 'pending' | 'partial' | 'refunded' | 'failed';
+  refundedAmount?: number;
   originalAmount?: number;
   couponCode?: string;
   couponId?: mongoose.Types.ObjectId;
@@ -208,6 +212,24 @@ const orderSchema = new Schema<IOrder>(
       type: String,
       default: '',
     },
+    razorpayOrderId: {
+      type: String,
+      trim: true,
+    },
+    razorpayPaymentId: {
+      type: String,
+      trim: true,
+    },
+    refundStatus: {
+      type: String,
+      enum: ['none', 'pending', 'partial', 'refunded', 'failed'],
+      default: 'none',
+    },
+    refundedAmount: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
     sessionId: {
       type: String,
     },
@@ -233,5 +255,13 @@ orderSchema.index({ seller: 1, paymentStatus: 1, createdAt: -1 });
 orderSchema.index({ orderType: 1, createdAt: -1 });
 orderSchema.index({ paymentStatus: 1 });
 orderSchema.index({ orderStatus: 1 });
+orderSchema.index(
+  { razorpayOrderId: 1 },
+  { sparse: true }
+);
+orderSchema.index(
+  { razorpayPaymentId: 1 },
+  { sparse: true }
+);
 
 export const Order = mongoose.model<IOrder>('Order', orderSchema);

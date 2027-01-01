@@ -7,7 +7,7 @@ import { User } from '../models/User';
 
 export const PAID_PAYMENT_STATUSES = ['payment_verified', 'paid', 'not_required'] as const;
 export const REVENUE_ELIGIBLE_PAYMENT_STATUSES = ['payment_verified', 'paid'] as const;
-export const ALLOWED_CHECKOUT_PAYMENT_METHODS = ['wallet', 'upi', 'coupon'] as const;
+export const ALLOWED_CHECKOUT_PAYMENT_METHODS = ['razorpay', 'wallet', 'upi', 'coupon'] as const;
 
 export type CheckoutPaymentMethod = (typeof ALLOWED_CHECKOUT_PAYMENT_METHODS)[number];
 
@@ -102,7 +102,7 @@ export const resolvePaymentMethodAndStatus = (
   finalAmount: number,
   hasValidCoupon: boolean
 ): { paymentMethod: CheckoutPaymentMethod; initialPaymentStatus: 'pending' | 'not_required' | 'wallet_pending' } => {
-  const method = (requestedMethod ?? 'wallet') as string;
+  const method = (requestedMethod ?? 'razorpay') as string;
   if (!(ALLOWED_CHECKOUT_PAYMENT_METHODS as readonly string[]).includes(method)) {
     throw new PricingError('Invalid or unsupported payment method.', 400);
   }
@@ -123,6 +123,10 @@ export const resolvePaymentMethodAndStatus = (
 
   if (method === 'wallet') {
     return { paymentMethod: 'wallet', initialPaymentStatus: 'wallet_pending' };
+  }
+
+  if (method === 'razorpay') {
+    return { paymentMethod: 'razorpay', initialPaymentStatus: 'pending' };
   }
 
   return { paymentMethod: 'upi', initialPaymentStatus: 'pending' };

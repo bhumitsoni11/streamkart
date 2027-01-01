@@ -49,6 +49,7 @@ const BundleDetail = safeLazy(() => import('../pages/marketplace/BundleDetail'))
 const Search = safeLazy(() => import('../pages/marketplace/Search'));
 const Checkout = safeLazy(() => import('../pages/marketplace/Checkout'));
 const PaymentCancel = safeLazy(() => import('../pages/marketplace/PaymentCancel'));
+const PaymentSuccess = safeLazy(() => import('../pages/marketplace/PaymentSuccess'));
 const PaymentVerificationPending = safeLazy(() => import('../pages/marketplace/PaymentVerificationPending'));
 const Cart = safeLazy(() => import('../pages/marketplace/Cart'));
 const Wishlist = safeLazy(() => import('../pages/marketplace/Wishlist'));
@@ -126,6 +127,7 @@ const standardRouter = createBrowserRouter([
       { path: 'payment-pending', element: <ProtectedRoute>{withSuspense(PaymentVerificationPending)}</ProtectedRoute> },
       { path: 'search', element: withSuspense(Search) },
       { path: 'checkout', element: withSuspense(Checkout) },
+      { path: 'payment/success', element: <ProtectedRoute>{withSuspense(PaymentSuccess)}</ProtectedRoute> },
       { path: 'payment/cancel', element: withSuspense(PaymentCancel) },
       { path: 'about', element: withSuspense(About) },
       { path: 'contact', element: withSuspense(Contact) },

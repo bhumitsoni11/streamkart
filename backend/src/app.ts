@@ -49,8 +49,17 @@ app.use(
 );
 app.use(apiLimiter);
 
-// Body Parser
-app.use(express.json({ limit: '10mb' }));
+// Body Parser (capture exact raw buffer for payment webhook signature verification)
+app.use(
+  express.json({
+    limit: '10mb',
+    verify: (req: any, _res, buf) => {
+      if (req.originalUrl && req.originalUrl.startsWith('/api/payments/razorpay/webhook')) {
+        req.rawBody = buf;
+      }
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true }));
 
 // Health Check

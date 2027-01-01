@@ -21,3 +21,14 @@ export const authLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+
+export const paymentLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  message: {
+    success: false,
+    message: 'Too many payment requests. Please wait a moment and try again.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});

@@ -1,8 +1,10 @@
 import mongoose from 'mongoose';
+import { Bundle } from '../models/Bundle';
 import { DigitalAsset } from '../models/DigitalAsset';
 import { LicenseKey } from '../models/LicenseKey';
 import { OrderEntitlement, IOrderEntitlement } from '../models/OrderEntitlement';
-import { calculateEntitlementExpiry, DeliveryType, DurationType } from '../utils/d2c';
+import { Product } from '../models/Product';
+import { calculateEntitlementExpiry, DeliveryType, DurationType, resolveProductOptionForCheckout } from '../utils/d2c';
 import { isPaidPaymentStatus, PricingError } from '../utils/pricing';
 
 export interface ActivateEntitlementParams {
@@ -195,4 +197,138 @@ export const activateOrderEntitlement = async (
     }
     throw err;
   }
+};
+
+/**
+ * Activates entitlements for every eligible D2C product (including included products of D2C bundles)
+ * covered by a verified paid Order. Safe for idempotent retries and recovery after partial failure.
+ */
+export const activateEntitlementsForOrder = async (
+  order: {
+    _id: mongoose.Types.ObjectId;
+    user: mongoose.Types.ObjectId;
+    product?: mongoose.Types.ObjectId;
+    bundle?: mongoose.Types.ObjectId;
+    orderType?: string;
+    selectedDuration?: DurationType;
+    paymentStatus: string;
+    orderStatus: string;
+    items?: Array<{
+      product?: mongoose.Types.ObjectId;
+      bundle?: mongoose.Types.ObjectId;
+      durationType?: DurationType;
+      deliveryType?: DeliveryType;
+    }>;
+  },
+  activatedBy: 'payment_verification' | 'admin_grant' = 'payment_verification',
+  grantedByAdmin?: mongoose.Types.ObjectId
+): Promise<IOrderEntitlement[]> => {
+  const targets: Array<{
+    productId: mongoose.Types.ObjectId;
+    bundleId?: mongoose.Types.ObjectId;
+    durationType: DurationType;
+  }> = [];
+
+  const seenProductIds = new Set<string>();
+  const addTarget = (productId: any, durationType: DurationType, bundleId?: any) => {
+    const pidStr = productId?.toString?.();
+    if (!pidStr || seenProductIds.has(pidStr)) return;
+    seenProductIds.add(pidStr);
+    targets.push({
+      productId: new mongoose.Types.ObjectId(pidStr),
+      durationType,
+      ...(bundleId ? { bundleId: new mongoose.Types.ObjectId(bundleId.toString()) } : {}),
+    });
+  };
+
+  if (Array.isArray(order.items) && order.items.length > 0) {
+    for (const item of order.items) {
+      const duration = item.durationType || order.selectedDuration || '1_month';
+      if (item.product) {
+        addTarget(item.product, duration, item.bundle);
+      } else if (item.bundle) {
+        const bundle = await Bundle.findById(item.bundle).select('includedProducts').lean();
+        if (bundle && Array.isArray(bundle.includedProducts)) {
+          for (const inc of bundle.includedProducts) {
+            addTarget(inc.product, duration, item.bundle);
+          }
+        }
+      }
+    }
+  } else if (order.bundle) {
+    const duration = order.selectedDuration || '1_month';
+    const bundle = await Bundle.findById(order.bundle).select('includedProducts').lean();
+    if (bundle && Array.isArray(bundle.includedProducts)) {
+      for (const inc of bundle.includedProducts) {
+        addTarget(inc.product, duration, order.bundle);
+      }
+    }
+  } else if (order.product) {
+    addTarget(order.product, order.selectedDuration || '1_month');
+  }
+
+  const entitlements: IOrderEntitlement[] = [];
+  for (const target of targets) {
+    const product = await Product.findById(target.productId).lean();
+    if (!product) continue;
+
+    let deliveryType: DeliveryType = 'external_access';
+    let maxDownloads: number | null = null;
+    try {
+      const resolved = resolveProductOptionForCheckout(product as any, target.durationType);
+      deliveryType = resolved.deliveryType;
+      maxDownloads = resolved.accessRules?.maxDownloads ?? null;
+    } catch {
+      const matchedOpt = (product.purchaseOptions || []).find(
+        (opt: any) => opt.durationType === target.durationType
+      );
+      if (matchedOpt) {
+        deliveryType = matchedOpt.deliveryType;
+        maxDownloads = matchedOpt.accessRules?.maxDownloads ?? null;
+      }
+    }
+
+    const { entitlement } = await activateOrderEntitlement({
+      order,
+      product: product as any,
+      purchaseOption: target.durationType,
+      deliveryType,
+      maxDownloads,
+      bundleId: target.bundleId,
+      activatedBy,
+      grantedByAdmin,
+    });
+    entitlements.push(entitlement);
+  }
+
+  return entitlements;
+};
+
+/**
+ * Revokes all active entitlements and assigned license keys when an order is refunded.
+ */
+export const revokeEntitlementsForOrderRefund = async (
+  orderId: mongoose.Types.ObjectId | string,
+  revokedByAdmin?: mongoose.Types.ObjectId,
+  reason = 'Payment refunded'
+): Promise<number> => {
+  const now = new Date();
+  const result = await OrderEntitlement.updateMany(
+    { order: orderId, status: 'active' },
+    {
+      $set: {
+        status: 'refunded',
+        revokedAt: now,
+        ...(revokedByAdmin ? { revokedBy: revokedByAdmin } : {}),
+        revocationReason: reason,
+      },
+    }
+  );
+
+  await LicenseKey.updateMany(
+    { assignedOrder: orderId, status: 'assigned' },
+    { $set: { status: 'revoked' } }
+  );
+
+  return result.modifiedCount ?? 0;
 };
