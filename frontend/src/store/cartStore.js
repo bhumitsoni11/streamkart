@@ -44,7 +44,7 @@ const useCartStore = create(
 
       getTotal: () => {
         return get().items.reduce(
-          (total, item) => total + Number(item.price ?? item.bundlePrice ?? 0) * (item.quantity || 1),
+          (total, item) => total + Number(item.price ?? 0) * (item.quantity || 1),
           0
         );
       },

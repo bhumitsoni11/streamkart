@@ -279,9 +279,6 @@ const Library = () => {
                           <Badge variant="neutral" size="sm">
                             {DURATION_LABELS[item.purchaseOption] || item.purchaseOption}
                           </Badge>
-                          {item.bundle?.title && (
-                            <Badge variant="purple" size="sm">Bundle: {item.bundle.title}</Badge>
-                          )}
                         </div>
                       </div>
                     </div>

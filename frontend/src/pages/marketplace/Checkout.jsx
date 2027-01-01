@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '../../components/ui/Button';
 import {
@@ -20,7 +20,7 @@ import {
   reportRazorpayFailure,
   verifyRazorpayPayment,
 } from '../../services/payment.service';
-import api, { apiPost } from '../../services/api';
+import { apiPost } from '../../services/api';
 import toast from 'react-hot-toast';
 import { DURATION_OPTIONS_META } from '../../utils/catalog';
 import { MaskedReveal, ScrollReveal } from '../../components/motion/KineticMotion';
@@ -33,7 +33,7 @@ const getCartItemUnitPrice = (item) => {
       item.purchaseOptions.find((o) => o.enabled);
     if (matched) return Number(matched.price || 0);
   }
-  return Number(item.price ?? item.bundlePrice ?? 0);
+  return Number(item.price ?? 0);
 };
 
 const Checkout = () => {
@@ -48,9 +48,6 @@ const Checkout = () => {
   const { items: cartItems, total: subtotal, clearCart } = useCart();
   const { user, isAuthenticated } = useAuthStore();
   const navigate = useNavigate();
-  const location = useLocation();
-  const bundleId = location.state?.bundleId;
-  const selectedBundleDuration = location.state?.selectedDuration;
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -71,22 +68,12 @@ const Checkout = () => {
 
   const walletBalance = Number(walletData?.walletBalance || 0);
 
-  const { data: bundle } = useQuery({
-    queryKey: ['bundle', bundleId],
-    queryFn: async () => {
-      const res = await api.get(`/bundles/${bundleId}`);
-      return res.data;
-    },
-    enabled: !!bundleId,
-  });
-
-  const bundleUnitPrice = bundle ? getCartItemUnitPrice({ ...bundle, selectedDuration: selectedBundleDuration }) : 0;
   const computedCartSubtotal =
     cartItems.length > 0
       ? cartItems.reduce((sum, item) => sum + getCartItemUnitPrice(item) * (item.quantity || 1), 0)
       : subtotal;
 
-  const cartSubtotal = bundleId && bundle ? bundleUnitPrice : computedCartSubtotal;
+  const cartSubtotal = computedCartSubtotal;
   const currentSubtotal = appliedCoupon ? Number(appliedCoupon.finalAmount) : Number(cartSubtotal);
   const displayTotal = Math.max(0, Number(currentSubtotal.toFixed(2)));
   const isFreeOrder = displayTotal <= 0;
@@ -117,23 +104,15 @@ const Checkout = () => {
 
   const buildOrderPayload = () => {
     const couponCode = appliedCoupon?.code || undefined;
-    if (bundleId) {
-      return {
-        bundleId,
-        ...(selectedBundleDuration ? { selectedDuration: selectedBundleDuration } : {}),
-        ...(couponCode ? { couponCode } : {}),
-      };
-    }
 
     return {
       items: cartItems.map((item) => {
-        const isBundle = item.type === 'bundle' || item.bundlePrice !== undefined;
         const defaultDuration =
           item.selectedDuration ||
           item.purchaseOptions?.find((o) => o.enabled)?.durationType;
 
         return {
-          type: isBundle ? 'bundle' : 'product',
+          type: 'product',
           id: item._id,
           quantity: item.quantity || 1,
           ...(defaultDuration ? { selectedDuration: defaultDuration } : {}),
@@ -144,7 +123,7 @@ const Checkout = () => {
   };
 
   const handleRazorpayCheckout = async () => {
-    if (!bundleId && cartItems.length === 0) {
+    if (cartItems.length === 0) {
       toast.error('Your cart is empty');
       return;
     }
@@ -179,11 +158,10 @@ const Checkout = () => {
         amount: orderData.amount,
         currency: orderData.currency || 'INR',
         name: 'StreamKart',
-        description: bundle
-          ? bundle.title
-          : cartItems.length === 1
-          ? cartItems[0].title
-          : `StreamKart Order (${cartItems.length} items)`,
+        description:
+          cartItems.length === 1
+            ? cartItems[0].title
+            : `StreamKart Order (${cartItems.length} items)`,
         order_id: orderData.razorpayOrderId,
         prefill: {
           name: orderData.prefill?.name || user?.name || '',
@@ -380,64 +358,39 @@ const Checkout = () => {
             Order Summary
           </h2>
 
-          {cartItems.length === 0 && !bundleId ? (
+          {cartItems.length === 0 ? (
             <p className="text-[#71717A] text-sm py-6 border-b border-white/[0.08]">Your cart is empty.</p>
           ) : (
             <div className="space-y-4 py-5 border-b border-white/[0.08]">
-              {bundle ? (
-                <div className="flex items-center justify-between gap-4">
+              {cartItems.map((item) => (
+                <div key={`${item._id}-${item.selectedDuration || 'default'}`} className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="h-11 w-11 rounded-lg bg-[#0F0F12] border border-white/[0.08] flex items-center justify-center overflow-hidden flex-shrink-0">
-                      {bundle.thumbnail || bundle.images?.[0] ? (
-                        <img src={bundle.thumbnail || bundle.images?.[0]} alt={bundle.title} className="w-full h-full object-cover" />
+                      {item.logo || item.thumbnail || item.images?.[0] ? (
+                        <img
+                          src={item.logo || item.thumbnail || item.images?.[0]}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
-                        <span className="text-[#00C853] font-bold text-sm font-mono">{bundle.title?.[0]}</span>
+                        <span className="text-[#00C853] font-bold text-sm font-mono">{item.title?.[0]}</span>
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[#F4F4F5] font-medium text-sm truncate">{bundle.title}</p>
-                      {selectedBundleDuration && (
-                        <p className="text-xs text-[#71717A] font-mono">
-                          {DURATION_OPTIONS_META[selectedBundleDuration]?.label || selectedBundleDuration.replace('_', ' ')}
-                        </p>
-                      )}
+                      <p className="text-[#F4F4F5] font-medium text-sm truncate">{item.title}</p>
+                      <p className="text-xs text-[#71717A] font-mono">
+                        Qty {item.quantity || 1}
+                        {item.selectedDuration
+                          ? ` • ${DURATION_OPTIONS_META[item.selectedDuration]?.label || item.selectedDuration.replace('_', ' ')}`
+                          : ''}
+                      </p>
                     </div>
                   </div>
                   <span className="text-sm font-mono font-semibold text-[#F4F4F5] tabular-nums">
-                    ₹{bundleUnitPrice.toLocaleString()}
+                    ₹{(getCartItemUnitPrice(item) * (item.quantity || 1)).toLocaleString()}
                   </span>
                 </div>
-              ) : (
-                cartItems.map((item) => (
-                  <div key={`${item._id}-${item.selectedDuration || 'default'}`} className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-11 w-11 rounded-lg bg-[#0F0F12] border border-white/[0.08] flex items-center justify-center overflow-hidden flex-shrink-0">
-                        {item.logo || item.thumbnail || item.images?.[0] ? (
-                          <img
-                            src={item.logo || item.thumbnail || item.images?.[0]}
-                            alt={item.title}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-[#00C853] font-bold text-sm font-mono">{item.title?.[0]}</span>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[#F4F4F5] font-medium text-sm truncate">{item.title}</p>
-                        <p className="text-xs text-[#71717A] font-mono">
-                          Qty {item.quantity || 1}
-                          {item.selectedDuration
-                            ? ` • ${DURATION_OPTIONS_META[item.selectedDuration]?.label || item.selectedDuration.replace('_', ' ')}`
-                            : ''}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-sm font-mono font-semibold text-[#F4F4F5] tabular-nums">
-                      ₹{(getCartItemUnitPrice(item) * (item.quantity || 1)).toLocaleString()}
-                    </span>
-                  </div>
-                ))
-              )}
+              ))}
             </div>
           )}
 
@@ -513,7 +466,7 @@ const Checkout = () => {
             size="lg"
             className="w-full"
             onClick={handleRazorpayCheckout}
-            disabled={isProcessing || (!bundleId && cartItems.length === 0)}
+            disabled={isProcessing || cartItems.length === 0}
             loading={isProcessing}
           >
             {isFreeOrder

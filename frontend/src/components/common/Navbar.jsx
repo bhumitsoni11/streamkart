@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   HiMenu,
   HiX,
@@ -26,15 +26,13 @@ import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
 import BrandLogo from './BrandLogo';
 import ThemeToggle from './ThemeToggle';
-import { MagneticButton, RollingTextHover } from '../motion/KineticMotion';
-import { EASE_EDITORIAL } from '../motion/motionTokens';
+import { RollingTextHover } from '../motion/KineticMotion';
 import toast from 'react-hot-toast';
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
   const dropdownRef = useRef(null);
   const queryClient = useQueryClient();
   const { user, isAuthenticated, logout } = useAuthStore();
@@ -66,15 +64,6 @@ const Navbar = () => {
     }, 0);
     return () => clearTimeout(id);
   }, [pathname]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 110);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -120,9 +109,7 @@ const Navbar = () => {
   };
 
   const navLinks = [
-    { to: '/products', label: 'Products' },
     { to: '/categories', label: 'Categories' },
-    { to: '/bundles', label: 'Bundles' },
     { to: '/services', label: 'Services' },
   ];
 
@@ -250,36 +237,10 @@ const Navbar = () => {
         <div className="hidden md:flex items-center gap-2 pl-1">
           <Link
             to="/login"
-            className="px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
+            className="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1F1F26]/70 transition-colors"
           >
             <RollingTextHover label="Sign In" />
           </Link>
-          <AnimatePresence initial={false}>
-            {(!isDashboardRoute && scrolled) || isDashboardRoute ? (
-              <motion.div
-                key="nav-cta-scrolled"
-                initial={{ opacity: 0, scale: 0.92, width: 0 }}
-                animate={{ opacity: 1, scale: 1, width: 'auto' }}
-                exit={{ opacity: 0, scale: 0.92, width: 0 }}
-                transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
-                className="overflow-hidden"
-              >
-                <MagneticButton strength={4}>
-                  <Link to="/register">
-                    <Button size="sm" variant="inverse" className="rounded-full px-4 h-8 text-xs font-semibold whitespace-nowrap">
-                      Join for free
-                    </Button>
-                  </Link>
-                </MagneticButton>
-              </motion.div>
-            ) : (
-              <Link key="nav-cta-default" to="/products">
-                <Button size="sm" variant="inverse" className="rounded-full px-4 h-8 text-xs font-semibold whitespace-nowrap">
-                  Explore Store
-                </Button>
-              </Link>
-            )}
-          </AnimatePresence>
         </div>
       )}
 
@@ -366,11 +327,7 @@ const Navbar = () => {
   // Storefront routes use VantaUI-inspired centered floating frosted pill header
   return (
     <header className="fixed top-3 left-0 right-0 z-40 px-3 sm:px-6 pointer-events-none">
-      <div
-        className={`sk-floating-pill pointer-events-auto mx-auto h-14 px-3.5 sm:px-5 rounded-full backdrop-blur-xl flex items-center justify-between gap-3 transition-[max-width,box-shadow] duration-300 ease-[cubic-bezier(0.65,0.05,0,1)] ${
-          scrolled ? 'max-w-5xl' : 'max-w-[960px]'
-        }`}
-      >
+      <div className="sk-floating-pill pointer-events-auto max-w-[960px] mx-auto h-14 px-3.5 sm:px-5 rounded-full backdrop-blur-xl flex items-center justify-between gap-3">
         <Link to="/" className="flex items-center pl-1 shrink-0">
           <BrandLogo compact />
         </Link>

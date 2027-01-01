@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 const SearchBar = ({
   onSearch,
-  placeholder = 'Search products, tools, bundles',
+  placeholder = 'Search software, tools, utilities',
   initialValue = '',
   className = '',
   compact = false,

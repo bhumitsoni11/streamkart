@@ -57,7 +57,7 @@ const Contact = () => {
     {
       icon: HiOutlineCloudDownload,
       title: 'Digital Delivery & Keys',
-      desc: 'File download links, license key reveals, entitlement expiry, or bundle access.',
+      desc: 'File download links, license key reveals, or entitlement expiry.',
       value: 'Digital Delivery',
     },
     {

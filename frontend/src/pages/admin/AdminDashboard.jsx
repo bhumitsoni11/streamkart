@@ -71,7 +71,7 @@ const AdminDashboard = () => {
             #{String(row._id).slice(-8).toUpperCase()}
           </span>
           <p className="text-xs text-[#71717A] truncate max-w-[180px]">
-            {row.product?.title || row.items?.[0]?.title || 'Multi-item / Bundle'}
+            {row.product?.title || row.items?.[0]?.titleSnapshot || row.items?.[0]?.title || 'Multi-item order'}
           </p>
         </div>
       ),

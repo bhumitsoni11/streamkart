@@ -8,57 +8,23 @@ import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 // POST /api/reviews
 export const createReview = async (req: AuthRequest, res: Response) => {
   try {
-    const { productId, bundleId, rating, comment, productRatings } = req.body;
+    const { productId, rating, comment } = req.body;
 
-    if (!productId && !bundleId) {
-      return sendError(res, 'Either productId or bundleId is required.', 400);
+    if (!productId) {
+      return sendError(res, 'productId is required.', 400);
     }
 
-    // Check if already reviewed
-    const query = bundleId 
-      ? { user: req.user._id, bundle: bundleId }
-      : { user: req.user._id, product: productId };
-      
-    const existing = await Review.findOne(query);
+    const existing = await Review.findOne({ user: req.user._id, product: productId });
     if (existing) return sendError(res, 'You already reviewed this item.', 400);
 
     const review = await Review.create({
       user: req.user._id,
-      ...(bundleId ? { bundle: bundleId } : { product: productId }),
+      product: productId,
       rating,
       comment,
     });
 
-    if (bundleId) {
-      const { Bundle } = await import('../models/Bundle');
-      const reviews = await Review.find({ bundle: bundleId });
-      const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-      
-      await Bundle.findByIdAndUpdate(bundleId, {
-        ratings: Math.round(avgRating * 10) / 10,
-        totalReviews: reviews.length,
-      });
-
-      // Handle individual product ratings from bundle
-      if (productRatings && typeof productRatings === 'object') {
-        for (const [pId, pRating] of Object.entries(productRatings)) {
-          if (typeof pRating === 'number' && pRating > 0) {
-            const existingPReview = await Review.findOne({ user: req.user._id, product: pId });
-            if (!existingPReview) {
-              await Review.create({ user: req.user._id, product: pId, rating: pRating, comment: `Reviewed via Bundle: ${bundleId}` });
-              
-              // Update individual product rating
-              const pReviews = await Review.find({ product: pId });
-              const pAvgRating = pReviews.reduce((sum, r) => sum + r.rating, 0) / pReviews.length;
-              await Product.findByIdAndUpdate(pId, {
-                ratings: Math.round(pAvgRating * 10) / 10,
-                totalReviews: pReviews.length,
-              });
-            }
-          }
-        }
-      }
-    } else {
+    if (productId) {
       // Update product ratings
       const reviews = await Review.find({ product: productId });
       const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
@@ -121,28 +87,6 @@ export const getProductReviews = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// GET /api/reviews/bundle/:bundleId
-export const getBundleReviews = async (req: AuthRequest, res: Response) => {
-  try {
-    const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 10;
-    const skip = (page - 1) * limit;
-
-    const [reviews, total] = await Promise.all([
-      Review.find({ bundle: req.params.bundleId })
-        .populate('user', 'name avatar')
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit),
-      Review.countDocuments({ bundle: req.params.bundleId }),
-    ]);
-
-    return sendPaginated(res, reviews, page, limit, total);
-  } catch (error: any) {
-    return sendError(res, error.message);
-  }
-};
-
 // GET /api/reviews/eligibility/:productId
 export const checkEligibility = async (req: AuthRequest, res: Response) => {
   try {
@@ -155,20 +99,12 @@ export const checkEligibility = async (req: AuthRequest, res: Response) => {
     });
 
     if (!order) {
-      const { BundleOrder } = await import('../models/BundleOrder');
-      const bundleOrder = await BundleOrder.findOne({
-        user: req.user._id,
-        'credentials.masterProductId': productId,
-        paymentStatus: { $in: ['paid', 'payment_verified'] }
-      });
-      if (!bundleOrder) {
-        return sendSuccess(res, { canReview: false, reason: 'purchase_required' });
-      }
+      return sendSuccess(res, { canReview: false, reason: 'purchase_required' });
     }
 
     const existingReview = await Review.exists({
       user: req.user._id,
-      $or: [{ product: productId }, { bundle: productId }]
+      product: productId,
     });
 
     if (existingReview) {
@@ -197,14 +133,7 @@ export const updateReview = async (req: AuthRequest, res: Response) => {
     await review.save();
 
     // Recalculate rating
-    if (review.bundle) {
-      const { Bundle } = await import('../models/Bundle');
-      const reviews = await Review.find({ bundle: review.bundle });
-      const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-      await Bundle.findByIdAndUpdate(review.bundle, {
-        ratings: Math.round(avgRating * 10) / 10,
-      });
-    } else if (review.product) {
+    if (review.product) {
       const reviews = await Review.find({ product: review.product });
       const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
       await Product.findByIdAndUpdate(review.product, {
@@ -229,21 +158,10 @@ export const deleteReview = async (req: AuthRequest, res: Response) => {
     }
 
     const productId = review.product;
-    const bundleId = review.bundle;
     await Review.findByIdAndDelete(req.params.id);
 
     // Recalculate rating
-    if (bundleId) {
-      const { Bundle } = await import('../models/Bundle');
-      const reviews = await Review.find({ bundle: bundleId });
-      const avgRating = reviews.length > 0
-        ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
-        : 0;
-      await Bundle.findByIdAndUpdate(bundleId, {
-        ratings: Math.round(avgRating * 10) / 10,
-        totalReviews: reviews.length,
-      });
-    } else if (productId) {
+    if (productId) {
       const reviews = await Review.find({ product: productId });
       const avgRating = reviews.length > 0
         ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length

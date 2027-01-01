@@ -135,7 +135,6 @@ export const resolvePaymentMethodAndStatus = (
 export interface CouponValidationContext {
   subtotal?: number;
   productId?: mongoose.Types.ObjectId | string;
-  bundleId?: mongoose.Types.ObjectId | string;
 }
 
 export const validateCouponForUser = async (
@@ -178,15 +177,6 @@ export const validateCouponForUser = async (
     );
     if (!allowed) {
       throw new PricingError('This coupon is not valid for the selected product.', 400);
-    }
-  }
-
-  if (Array.isArray(coupon.applicableBundles) && coupon.applicableBundles.length > 0 && context.bundleId) {
-    const allowed = coupon.applicableBundles.some(
-      (id) => id.toString() === context.bundleId!.toString()
-    );
-    if (!allowed) {
-      throw new PricingError('This coupon is not valid for the selected bundle.', 400);
     }
   }
 

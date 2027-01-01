@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 const termsList = [
   {
     title: '1. Direct-to-Consumer Platform',
-    body: 'Digital products and curated bundles sold on StreamKart are owned, priced, and fulfilled directly by StreamKart. All product prices are calculated authoritatively on our servers in INR.',
+    body: 'Digital products sold on StreamKart are owned, priced, and fulfilled directly by StreamKart. All product prices are calculated authoritatively on our servers in INR.',
   },
   {
     title: '2. Purchase Durations & Entitlements',

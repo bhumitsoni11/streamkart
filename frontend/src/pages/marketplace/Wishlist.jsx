@@ -13,14 +13,13 @@ const Wishlist = () => {
   const { addItem } = useCartStore();
 
   const handleAddToCart = (product) => {
-    const isBundle = Boolean(product.bundlePrice || product.includedProducts);
     const pricing = resolveProductDisplayPricing(product);
     addItem({
       ...product,
-      type: isBundle ? 'bundle' : 'product',
-      price: pricing.price,
-      selectedDuration: pricing.defaultOption?.durationType,
-      deliveryType: pricing.defaultOption?.deliveryType || product.deliveryType,
+      type: 'product',
+      price: pricing.displayPrice ?? pricing.price ?? 0,
+      selectedDuration: pricing.selectedOption?.durationType || pricing.defaultOption?.durationType,
+      deliveryType: pricing.selectedOption?.deliveryType || pricing.defaultOption?.deliveryType || product.deliveryType,
     });
     removeItem(product._id);
     toast.success('Moved to cart');
@@ -32,7 +31,7 @@ const Wishlist = () => {
         <EmptyState
           icon={HiOutlineHeart}
           title="Your wishlist is empty"
-          description="Bookmark digital products and curated bundles you want to purchase later."
+          description="Bookmark digital products you want to purchase later."
           action={
             <Link to="/products">
               <Button size="lg">Browse Catalog</Button>
@@ -56,7 +55,6 @@ const Wishlist = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         {items.map((product) => {
-          const isBundle = Boolean(product.bundlePrice || product.includedProducts);
           const pricing = resolveProductDisplayPricing(product);
           const imgSrc = product.logo || product.thumbnail || product.images?.[0];
 
@@ -87,7 +85,7 @@ const Wishlist = () => {
               <div className="p-5 flex flex-col flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[#71717A]">
-                    {isBundle ? 'Bundle' : getCategoryLabel(product.category)}
+                    {getCategoryLabel(product.category)}
                   </span>
                   {pricing.defaultOption?.durationType && (
                     <Badge variant="neutral" size="sm">
@@ -97,7 +95,7 @@ const Wishlist = () => {
                 </div>
 
                 <Link
-                  to={isBundle ? `/bundles/${product._id}` : `/products/${product._id}`}
+                  to={`/products/${product._id}`}
                   className="font-semibold text-[#F4F4F5] text-base hover:text-[#4ADE80] transition-colors line-clamp-1 mb-1.5"
                 >
                   {product.title}

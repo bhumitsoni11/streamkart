@@ -3,16 +3,14 @@ import mongoose from 'mongoose';
 import { AuthRequest } from '../middleware/auth';
 import { Cart } from '../models/Cart';
 import { Product } from '../models/Product';
-import { Bundle } from '../models/Bundle';
-import { DURATION_TYPES, resolveProductOptionForCheckout } from '../utils/d2c';
+import { resolveProductOptionForCheckout } from '../utils/d2c';
 import { sendSuccess, sendError } from '../utils/response';
 
 // GET /api/cart
 export const getCart = async (req: AuthRequest, res: Response) => {
   try {
     let cart = await Cart.findOne({ user: req.user._id })
-      .populate('items.product', 'title slug logo images price originalPrice purchaseOptions category status')
-      .populate('items.bundle', 'title slug thumbnail images bundlePrice originalPrice purchaseOptions status enabled');
+      .populate('items.product', 'title slug logo images price originalPrice purchaseOptions category status');
 
     if (!cart) {
       cart = await Cart.create({ user: req.user._id, items: [] });
@@ -27,10 +25,10 @@ export const getCart = async (req: AuthRequest, res: Response) => {
 // POST /api/cart/add
 export const addToCart = async (req: AuthRequest, res: Response) => {
   try {
-    const { productId, bundleId, selectedDuration, quantity = 1 } = req.body;
+    const { productId, selectedDuration, quantity = 1 } = req.body;
 
-    if (!productId && !bundleId) {
-      return sendError(res, 'productId or bundleId is required.', 400);
+    if (!productId) {
+      return sendError(res, 'productId is required.', 400);
     }
 
     const qty = Number(quantity);
@@ -38,45 +36,25 @@ export const addToCart = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Quantity must be an integer between 1 and 50.', 400);
     }
 
-    let resolvedDuration = selectedDuration;
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      return sendError(res, 'Invalid productId.', 400);
+    }
+    const product = await Product.findById(productId).lean();
+    if (!product || product.status !== 'active') {
+      return sendError(res, 'Product is not available.', 404);
+    }
 
-    if (productId) {
-      if (!mongoose.Types.ObjectId.isValid(productId)) {
-        return sendError(res, 'Invalid productId.', 400);
-      }
-      const product = await Product.findById(productId).lean();
-      if (!product || product.status !== 'active') {
-        return sendError(res, 'Product is not available.', 404);
-      }
-      try {
-        const option = resolveProductOptionForCheckout(product as any, selectedDuration);
-        resolvedDuration = option.durationType;
-      } catch (err: any) {
-        return sendError(res, err.message, 400);
-      }
-    } else if (bundleId) {
-      if (!mongoose.Types.ObjectId.isValid(bundleId)) {
-        return sendError(res, 'Invalid bundleId.', 400);
-      }
-      const bundle = await Bundle.findById(bundleId).lean();
-      if (!bundle || bundle.status !== 'active' || bundle.enabled === false) {
-        return sendError(res, 'Bundle is not available.', 404);
-      }
-      if (Array.isArray(bundle.purchaseOptions) && bundle.purchaseOptions.length > 0) {
-        if (!selectedDuration || !(DURATION_TYPES as readonly string[]).includes(selectedDuration)) {
-          return sendError(res, 'Valid selectedDuration is required for this bundle.', 400);
-        }
-        const matched = bundle.purchaseOptions.find((o) => o.durationType === selectedDuration);
-        if (!matched || !matched.enabled) {
-          return sendError(res, `Bundle option '${selectedDuration}' is unavailable or disabled.`, 400);
-        }
-        resolvedDuration = matched.durationType;
-      }
+    let resolvedDuration = selectedDuration;
+    try {
+      const option = resolveProductOptionForCheckout(product as any, selectedDuration);
+      resolvedDuration = option.durationType;
+    } catch (err: any) {
+      return sendError(res, err.message, 400);
     }
 
     let cart = await Cart.findOne({ user: req.user._id });
     const newItem: any = {
-      ...(productId ? { product: productId } : { bundle: bundleId }),
+      product: productId,
       ...(resolvedDuration ? { selectedDuration: resolvedDuration } : {}),
       quantity: qty,
       addedAt: new Date(),
@@ -86,9 +64,7 @@ export const addToCart = async (req: AuthRequest, res: Response) => {
       cart = await Cart.create({ user: req.user._id, items: [newItem] });
     } else {
       const existingItem = cart.items.find((item) => {
-        const sameTarget = productId
-          ? item.product?.toString() === productId
-          : item.bundle?.toString() === bundleId;
+        const sameTarget = item.product?.toString() === productId;
         const sameDuration = (item.selectedDuration || null) === (resolvedDuration || null);
         return sameTarget && sameDuration;
       });
@@ -102,7 +78,6 @@ export const addToCart = async (req: AuthRequest, res: Response) => {
     }
 
     await cart.populate('items.product', 'title slug logo images price originalPrice purchaseOptions category status');
-    await cart.populate('items.bundle', 'title slug thumbnail images bundlePrice originalPrice purchaseOptions status enabled');
     return sendSuccess(res, cart, 'Added to cart.');
   } catch (error: any) {
     return sendError(res, error.message);
@@ -119,13 +94,11 @@ export const removeFromCart = async (req: AuthRequest, res: Response) => {
     cart.items = cart.items.filter(
       (item: any) =>
         item._id?.toString() !== targetId &&
-        item.product?.toString() !== targetId &&
-        item.bundle?.toString() !== targetId
+        item.product?.toString() !== targetId
     );
     await cart.save();
 
     await cart.populate('items.product', 'title slug logo images price originalPrice purchaseOptions category status');
-    await cart.populate('items.bundle', 'title slug thumbnail images bundlePrice originalPrice purchaseOptions status enabled');
     return sendSuccess(res, cart, 'Removed from cart.');
   } catch (error: any) {
     return sendError(res, error.message);

@@ -19,7 +19,7 @@ export const deleteProductAdmin = (id) => apiDelete(`/admin/products/${id}`);
 // Categories Overview via Public Stats
 export const getPublicCategoryStats = () => apiGet('/public/stats');
 
-// Cloudflare R2 Media Upload (product_image | bundle_image | profile_avatar)
+// Cloudflare R2 Media Upload (product_image | service_image | profile_avatar)
 export const uploadAdminMedia = (file, category = 'product_image', entityId = '') => {
   const formData = new FormData();
   formData.append('file', file);
@@ -32,11 +32,10 @@ export const uploadAdminMedia = (file, category = 'product_image', entityId = ''
 
 // Digital Assets & Hosted Links
 export const getProductAssets = (productId) => apiGet(`/assets/product/${productId}`);
-export const uploadDigitalAssetFile = (file, { productId, bundleId, purchaseOptionDuration, version } = {}) => {
+export const uploadDigitalAssetFile = (file, { productId, purchaseOptionDuration, version } = {}) => {
   const formData = new FormData();
   formData.append('file', file);
   if (productId) formData.append('productId', productId);
-  if (bundleId) formData.append('bundleId', bundleId);
   if (purchaseOptionDuration) formData.append('purchaseOptionDuration', purchaseOptionDuration);
   if (version) formData.append('version', version);
   return apiPost('/assets/upload', formData, {
@@ -50,12 +49,6 @@ export const deleteDigitalAsset = (id) => apiDelete(`/assets/${id}`);
 // License Key Inventory
 export const getLicenseKeyInventory = (productId) => apiGet(`/license-keys/product/${productId}`);
 export const importLicenseKeys = (payload) => apiPost('/license-keys', payload);
-
-// D2C Bundles
-export const getAdminBundles = () => apiGet('/bundles/admin');
-export const createAdminBundle = (payload) => apiPost('/bundles', payload);
-export const updateAdminBundle = (id, payload) => apiPut(`/bundles/${id}`, payload);
-export const deleteAdminBundle = (id) => apiDelete(`/bundles/${id}`);
 
 // Orders, Entitlements & Razorpay Refunds
 export const getAllOrders = (page = 1, limit = 100) =>

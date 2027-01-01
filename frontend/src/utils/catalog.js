@@ -67,7 +67,6 @@ export const LEGACY_CATEGORY_LABELS = {
   'cloud-storage': 'Cloud Storage (Legacy)',
   music: 'Audio (Legacy)',
   gaming: 'Gaming (Legacy)',
-  bundles: 'Curated Bundles',
 };
 
 export const DURATION_OPTIONS_META = {

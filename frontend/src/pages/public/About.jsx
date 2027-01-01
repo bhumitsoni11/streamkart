@@ -76,7 +76,7 @@ const About = () => {
             </h1>
           </MaskedReveal>
           <p className="text-base text-[#A1A1AA] leading-relaxed max-w-2xl mb-8">
-            StreamKart operates a direct-to-customer digital storefront. We curate, package, and deliver software applications, AI utilities, developer tools, creative packs, and multi-product bundles without third-party intermediary friction.
+            StreamKart operates a direct-to-customer digital storefront. We curate, package, and deliver software applications, AI utilities, developer tools, and creative packs without third-party intermediary friction.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link to="/products">
@@ -84,9 +84,9 @@ const About = () => {
                 Browse Catalog <HiArrowRight className="w-4 h-4" />
               </Button>
             </Link>
-            <Link to="/bundles">
+            <Link to="/services">
               <Button variant="secondary" size="lg">
-                Explore Bundles
+                Explore Services
               </Button>
             </Link>
           </div>

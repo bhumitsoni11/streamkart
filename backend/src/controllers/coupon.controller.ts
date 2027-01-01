@@ -2,7 +2,6 @@ import { Response } from 'express';
 import { Coupon } from '../models/Coupon';
 import { CouponRedemption } from '../models/CouponRedemption';
 import { Product } from '../models/Product';
-import { Bundle } from '../models/Bundle';
 import { sendSuccess, sendError } from '../utils/response';
 import { AuthRequest } from '../middleware/auth';
 import { calculateServerDiscount, validateCouponForUser, PricingError } from '../utils/pricing';
@@ -20,7 +19,6 @@ export const createCoupon = async (req: AuthRequest, res: Response) => {
       minPurchaseAmount,
       maxDiscountAmount,
       applicableProducts,
-      applicableBundles,
       perUserLimit,
     } = req.body;
 
@@ -50,7 +48,6 @@ export const createCoupon = async (req: AuthRequest, res: Response) => {
       minPurchaseAmount: minPurchaseAmount !== undefined ? Number(minPurchaseAmount) : 0,
       maxDiscountAmount: maxDiscountAmount !== undefined ? Number(maxDiscountAmount) : null,
       applicableProducts: Array.isArray(applicableProducts) ? applicableProducts : [],
-      applicableBundles: Array.isArray(applicableBundles) ? applicableBundles : [],
       perUserLimit: perUserLimit !== undefined ? Number(perUserLimit) : 1,
     });
 
@@ -115,7 +112,7 @@ export const deleteCoupon = async (req: AuthRequest, res: Response) => {
 // Public: Validate coupon during checkout
 export const validateCoupon = async (req: AuthRequest, res: Response) => {
   try {
-    const { couponCode, cartTotal, productId, bundleId } = req.body;
+    const { couponCode, cartTotal, productId } = req.body;
 
     if (!couponCode) return sendError(res, 'Coupon code is required.', 400);
 
@@ -126,12 +123,6 @@ export const validateCoupon = async (req: AuthRequest, res: Response) => {
         return sendError(res, 'Product not found or inactive.', 404);
       }
       serverBaseTotal = product.price;
-    } else if (bundleId) {
-      const bundle = await Bundle.findById(bundleId).select('bundlePrice status').lean();
-      if (!bundle || bundle.status !== 'active') {
-        return sendError(res, 'Bundle not found or inactive.', 404);
-      }
-      serverBaseTotal = bundle.bundlePrice;
     }
 
     if (!Number.isFinite(serverBaseTotal) || serverBaseTotal <= 0) {
@@ -141,7 +132,6 @@ export const validateCoupon = async (req: AuthRequest, res: Response) => {
     const coupon = await validateCouponForUser(couponCode, req.user._id, {
       subtotal: serverBaseTotal,
       productId,
-      bundleId,
     });
     const { originalAmount, discountAmount, finalAmount } = calculateServerDiscount(
       serverBaseTotal,

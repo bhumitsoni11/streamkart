@@ -3,9 +3,7 @@ import { AuthRequest } from '../middleware/auth';
 import PaymentVerification from '../models/PaymentVerification';
 import PaymentSettings from '../models/PaymentSettings';
 import { Order } from '../models/Order';
-import { BundleOrder } from '../models/BundleOrder';
 import { Product } from '../models/Product';
-import { Bundle } from '../models/Bundle';
 import { Message } from '../models/Message';
 import { sendError, sendSuccess } from '../utils/response';
 import { sendPushNotification } from '../services/notification.service';
@@ -42,25 +40,15 @@ export const getVerificationRequests = async (req: Request, res: Response) => {
 
     // Batch query order products
     const orderIds = verifications.filter((v) => v.orderType === 'Order').map((v) => v.orderId);
-    const bundleOrderIds = verifications.filter((v) => v.orderType !== 'Order').map((v) => v.orderId);
 
-    const [orders, bundleOrders] = await Promise.all([
-      orderIds.length > 0 ? Order.find({ _id: { $in: orderIds } }).populate('product', 'title logo').lean() : [],
-      bundleOrderIds.length > 0
-        ? BundleOrder.find({ _id: { $in: bundleOrderIds } }).populate('bundle', 'title logo').lean()
-        : [],
-    ]);
+    const orders = orderIds.length > 0
+      ? await Order.find({ _id: { $in: orderIds } }).populate('product', 'title logo').lean()
+      : [];
 
     const orderMap = new Map(orders.map((o: any) => [o._id.toString(), o.product]));
-    const bundleOrderMap = new Map(bundleOrders.map((b: any) => [b._id.toString(), b.bundle]));
 
     const enrichedVerifications = verifications.map((v: any) => {
-      let productDetails = null;
-      if (v.orderType === 'Order') {
-        productDetails = orderMap.get(v.orderId?.toString()) || null;
-      } else {
-        productDetails = bundleOrderMap.get(v.orderId?.toString()) || null;
-      }
+      const productDetails = v.orderType === 'Order' ? orderMap.get(v.orderId?.toString()) || null : null;
       return { ...v, product: productDetails };
     });
 
@@ -115,16 +103,12 @@ export const approvePayment = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Already processed', 400);
     }
 
-    let orderDoc: any = null;
-    let bundleOrderDoc: any = null;
-
-    if (verification.orderType === 'Order') {
-      orderDoc = await Order.findById(verification.orderId).populate('product');
-      if (!orderDoc) return sendError(res, 'Order not found', 404);
-    } else {
-      bundleOrderDoc = await BundleOrder.findById(verification.orderId).populate('bundle');
-      if (!bundleOrderDoc) return sendError(res, 'Bundle Order not found', 404);
+    if (verification.orderType !== 'Order') {
+      return sendError(res, 'Unsupported order type for payment verification.', 400);
     }
+
+    const orderDoc: any = await Order.findById(verification.orderId).populate('product');
+    if (!orderDoc) return sendError(res, 'Order not found', 404);
 
     // Update actual Order
     if (verification.orderType === 'Order' && orderDoc) {
@@ -222,100 +206,6 @@ export const approvePayment = async (req: AuthRequest, res: Response) => {
           eventKey: `PAYMENT_APPROVED_${orderDoc._id}`,
         }
       ).catch((e) => logger.error('Push error:', e));
-    } else if (bundleOrderDoc) {
-      bundleOrderDoc.paymentStatus = 'payment_verified';
-      bundleOrderDoc.timeline.push({ status: 'payment_verified', date: new Date() });
-      await bundleOrderDoc.save();
-
-      // --- AUTOMATED BUYER MESSAGE (BUNDLE) ---
-      const existingBundleAutoMsg = await Message.findOne({
-        orderId: bundleOrderDoc._id,
-        'metadata.isAutomatedPurchaseMessage': true,
-      });
-
-      if (!existingBundleAutoMsg) {
-        try {
-          const bundleName = bundleOrderDoc.bundle ? (bundleOrderDoc.bundle as any).title : 'Bundle';
-          const price = bundleOrderDoc.amount || 'N/A';
-
-          const autoMessageBundle = await Message.create({
-            orderId: bundleOrderDoc._id,
-            onModel: 'BundleOrder',
-            senderId: bundleOrderDoc.user,
-            content: `Hey, I've purchased ${bundleName} | Price: ₹${price}. Please provide the required credentials.`,
-            type: 'text',
-            status: 'sent',
-            metadata: { isAutomatedPurchaseMessage: true },
-          });
-          const populatedAutoMsgBundle = await autoMessageBundle.populate('senderId', 'name avatar');
-
-          try {
-            const io = getIO();
-            const orderIdStr = bundleOrderDoc._id?.toString();
-            const sellerIdStr = bundleOrderDoc.seller?.toString();
-            const buyerIdStr = bundleOrderDoc.user?.toString();
-            io.to(`order_${orderIdStr}`).emit('new_message', populatedAutoMsgBundle);
-            io.to(`user_${sellerIdStr}`).emit('new_message', populatedAutoMsgBundle);
-            io.to(`user_${buyerIdStr}`).emit('new_message', populatedAutoMsgBundle);
-          } catch (e) {
-            console.error('Socket emit error for bundle auto message:', e);
-          }
-        } catch (err: any) {
-          console.error('Failed to create bundle auto message', err);
-        }
-      }
-
-      const message = await Message.create({
-        orderId: bundleOrderDoc._id,
-        onModel: 'BundleOrder',
-        senderId: bundleOrderDoc.seller,
-        content: 'Payment manually verified. Waiting for seller to share credentials.',
-        type: 'system',
-        status: 'sent',
-      });
-      const populatedMessage = await message.populate('senderId', 'name avatar');
-
-      try {
-        const io = getIO();
-        const buyerIdStr = bundleOrderDoc.user?.toString();
-        const sellerIdStr = bundleOrderDoc.seller?.toString();
-        const orderIdStr = bundleOrderDoc._id?.toString();
-
-        io.to(`order_${orderIdStr}`).emit('new_message', populatedMessage);
-        io.to(`user_${sellerIdStr}`).emit('new_message', populatedMessage);
-        io.to(`user_${buyerIdStr}`).emit('new_message', populatedMessage);
-        if (buyerIdStr) {
-          io.to(`user_${buyerIdStr}`).emit('payment_verified_redirect', { orderId: orderIdStr, userId: buyerIdStr });
-        }
-      } catch (e) {
-        console.error('Socket emit error:', e);
-      }
-
-      sendPushNotification(
-        bundleOrderDoc.seller.toString(),
-        'Bundle Payment Received!',
-        `Payment of ₹${bundleOrderDoc.amount} verified for ${bundleOrderDoc.bundle ? (bundleOrderDoc.bundle as any).title : 'Bundle'}.`,
-        'payment',
-        `/dashboard/chats/${bundleOrderDoc._id}`,
-        {
-          type: 'PAYMENT_RECEIVED',
-          orderId: bundleOrderDoc._id.toString(),
-          eventKey: `BUNDLE_PAYMENT_RECEIVED_${bundleOrderDoc._id}`,
-        }
-      ).catch((e) => logger.error('Push error:', e));
-
-      sendPushNotification(
-        bundleOrderDoc.user.toString(),
-        'Payment Approved',
-        'Your payment has been verified. You can now continue to your order.',
-        'order',
-        `/dashboard/chats/${bundleOrderDoc._id}`,
-        {
-          type: 'PAYMENT_APPROVED',
-          orderId: bundleOrderDoc._id.toString(),
-          eventKey: `BUNDLE_PAYMENT_APPROVED_${bundleOrderDoc._id}`,
-        }
-      ).catch((e) => logger.error('Push error:', e));
     }
 
     Cache.invalidatePrefix('admin_verifications_');
@@ -367,20 +257,6 @@ export const rejectPayment = async (req: AuthRequest, res: Response) => {
         }
 
         productName = order.product ? (order.product as any).title : 'Product';
-      }
-    } else {
-      const bundleOrder = await BundleOrder.findById(verification.orderId).populate('bundle');
-      if (bundleOrder) {
-        bundleOrder.paymentStatus = 'payment_rejected';
-        bundleOrder.timeline.push({ status: 'payment_rejected', date: new Date() });
-        await bundleOrder.save();
-
-        // Restore listing to active since payment was rejected
-        if (bundleOrder.bundle) {
-          await Bundle.findByIdAndUpdate((bundleOrder.bundle as any)._id, { status: 'active' });
-        }
-
-        productName = bundleOrder.bundle ? (bundleOrder.bundle as any).title : 'Bundle';
       }
     }
 

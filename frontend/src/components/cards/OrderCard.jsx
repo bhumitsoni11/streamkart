@@ -16,7 +16,6 @@ const OrderCard = ({ order, action }) => {
 
   const primaryTitle =
     order.product?.title ||
-    order.bundle?.title ||
     order.items?.[0]?.titleSnapshot ||
     `Order #${order._id?.slice(-8).toUpperCase()}`;
 

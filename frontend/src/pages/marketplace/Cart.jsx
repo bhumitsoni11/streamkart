@@ -20,14 +20,11 @@ const Cart = () => {
         <EmptyState
           icon={HiOutlineShoppingBag}
           title="Your cart is empty"
-          description="Browse StreamKart digital tools, software licenses, and curated D2C bundles to add items here."
+          description="Browse StreamKart digital tools and software licenses to add items here."
           action={
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link to="/products">
                 <Button size="lg">Browse Products</Button>
-              </Link>
-              <Link to="/bundles">
-                <Button variant="secondary" size="lg">View Bundles</Button>
               </Link>
             </div>
           }
@@ -64,8 +61,7 @@ const Cart = () => {
         {/* Cart Items */}
         <div className="lg:col-span-8 divide-y divide-white/[0.08] bg-[#16161A] border border-white/[0.08] rounded-xl overflow-hidden">
           {items.map((item) => {
-            const isBundle = item.type === 'bundle' || item.bundlePrice !== undefined;
-            const unitPrice = Number(item.price ?? item.bundlePrice ?? 0);
+            const unitPrice = Number(item.price ?? 0);
             const qty = item.quantity || 1;
             const durationMeta = item.selectedDuration ? DURATION_OPTIONS_META[item.selectedDuration] : null;
             const deliveryMeta = item.deliveryType ? DELIVERY_TYPE_META[item.deliveryType] : null;
@@ -74,7 +70,7 @@ const Cart = () => {
             return (
               <div key={lineKey} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
                 <Link
-                  to={isBundle ? `/bundles/${item._id}` : `/products/${item._id}`}
+                  to={`/products/${item._id}`}
                   className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg bg-[#0F0F12] border border-white/[0.08] flex items-center justify-center flex-shrink-0 overflow-hidden"
                 >
                   {item.logo || item.thumbnail || item.images?.[0] ? (
@@ -92,13 +88,9 @@ const Cart = () => {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                    {isBundle ? (
-                      <Badge variant="purple" size="sm">Bundle</Badge>
-                    ) : (
-                      <span className="text-xs font-medium text-[#71717A]">
-                        {getCategoryLabel(item.category)}
-                      </span>
-                    )}
+                    <span className="text-xs font-medium text-[#71717A]">
+                      {getCategoryLabel(item.category)}
+                    </span>
                     {durationMeta && (
                       <Badge variant="info" size="sm">{durationMeta.label}</Badge>
                     )}
@@ -108,7 +100,7 @@ const Cart = () => {
                   </div>
 
                   <Link
-                    to={isBundle ? `/bundles/${item._id}` : `/products/${item._id}`}
+                    to={`/products/${item._id}`}
                     className="text-base sm:text-lg font-semibold text-[#F4F4F5] hover:text-[#4ADE80] transition-colors line-clamp-1 block"
                   >
                     {item.title}

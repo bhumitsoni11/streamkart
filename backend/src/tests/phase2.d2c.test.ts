@@ -18,9 +18,7 @@ import app from '../app';
 import { firebaseAuth } from '../config/firebase';
 import { User } from '../models/User';
 import { Product } from '../models/Product';
-import { Bundle } from '../models/Bundle';
 import { Order } from '../models/Order';
-import { BundleOrder } from '../models/BundleOrder';
 import { Coupon } from '../models/Coupon';
 import { CouponRedemption } from '../models/CouponRedemption';
 import { DigitalAsset } from '../models/DigitalAsset';
@@ -356,88 +354,6 @@ describe('Phase 2 D2C Database Architecture & Validation Suite', () => {
     }
   });
 
-  test('Bundle product validation enforces active D2C products and server-side originalPrice', async () => {
-    const adminId = makeObjectId();
-    const prodA = makeObjectId();
-    const prodB = makeObjectId();
-
-    const restoreVerify = stubMethod(firebaseAuth, 'verifyIdToken', async () => ({
-      uid: 'admin-uid',
-      email: 'admin@streamkart.in',
-      email_verified: true,
-    }));
-    const restoreUser = stubMethod(User, 'findOne', async () => ({
-      _id: adminId,
-      firebaseUid: 'admin-uid',
-      email: 'admin@streamkart.in',
-      role: 'admin',
-      isVerified: true,
-    }));
-    const restoreProdFind = stubMethod(Product, 'find', () => ({
-      lean: async () => [
-        {
-          _id: prodA,
-          title: 'Product A',
-          status: 'active',
-          isLegacy: false,
-          purchaseOptions: [{ durationType: '1_month', price: 300, enabled: true }],
-        },
-        {
-          _id: prodB,
-          title: 'Product B',
-          status: 'active',
-          isLegacy: false,
-          purchaseOptions: [{ durationType: '1_month', price: 500, enabled: true }],
-        },
-      ],
-    }));
-    const restoreBundleExists = stubMethod(Bundle, 'exists', async () => null);
-    let savedBundle: any = null;
-    const restoreBundleCreate = stubMethod(Bundle, 'create', async (doc: any) => {
-      savedBundle = doc;
-      return { _id: makeObjectId(), ...doc };
-    });
-
-    try {
-      // Reject bundlePrice (900) exceeding combined product value (300 + 500 = 800)
-      const invalidRes = await requestJson('/api/bundles', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer admin-token' },
-        body: {
-          title: 'Creator Bundle',
-          category: 'bundles',
-          includedProducts: [{ product: prodA.toString() }, { product: prodB.toString() }],
-          purchaseOptions: [{ durationType: '1_month', price: 900, enabled: true }],
-        },
-      });
-      assert.equal(invalidRes.status, 400);
-      assert.match(invalidRes.body.message, /cannot exceed/i);
-
-      // Accept valid bundle and verify server overwrote originalPrice = 800
-      const validRes = await requestJson('/api/bundles', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer admin-token' },
-        body: {
-          title: 'Creator Bundle',
-          category: 'bundles',
-          includedProducts: [{ product: prodA.toString() }, { product: prodB.toString() }],
-          purchaseOptions: [{ durationType: '1_month', price: 650, originalPrice: 9999, enabled: true }],
-        },
-      });
-      assert.equal(validRes.status, 201);
-      assert.equal(savedBundle.originalPrice, 800);
-      assert.equal(savedBundle.bundlePrice, 650);
-      assert.equal(savedBundle.purchaseOptions[0].originalPrice, 800);
-      assert.equal(savedBundle.isLegacy, false);
-    } finally {
-      restoreVerify();
-      restoreUser();
-      restoreProdFind();
-      restoreBundleExists();
-      restoreBundleCreate();
-    }
-  });
-
   test('Server-side pricing validation, coupon maxDiscountAmount, and immutable Order snapshots', async () => {
     const capped = calculateServerDiscount(1000, {
       discountType: 'percentage',
@@ -492,7 +408,6 @@ describe('Phase 2 D2C Database Architecture & Validation Suite', () => {
       discountValue: 200,
       minPurchaseAmount: 500,
       applicableProducts: [prodId],
-      applicableBundles: [],
       isActive: true,
       usageCount: 0,
       maxUsage: 5,
@@ -577,9 +492,7 @@ describe('Phase 2 D2C Database Architecture & Validation Suite', () => {
     let updateCalls = 0;
     const restoreUserCount = stubMethod(User, 'countDocuments', async () => 5);
     const restoreProdCount = stubMethod(Product, 'countDocuments', async (q?: any) => (q ? 2 : 4));
-    const restoreBundleCount = stubMethod(Bundle, 'countDocuments', async (q?: any) => (q ? 1 : 2));
     const restoreOrderCount = stubMethod(Order, 'countDocuments', async (q?: any) => (q ? 3 : 7));
-    const restoreBundleOrderCount = stubMethod(BundleOrder, 'countDocuments', async () => 1);
     const restoreCouponCount = stubMethod(Coupon, 'countDocuments', async () => 2);
     const restoreRedeemCount = stubMethod(CouponRedemption, 'countDocuments', async () => 1);
     const restoreAssetCount = stubMethod(DigitalAsset, 'countDocuments', async () => 0);
@@ -594,14 +507,9 @@ describe('Phase 2 D2C Database Architecture & Validation Suite', () => {
       lean: async () => [{ _id: makeObjectId() }],
     };
     const restoreOrderFind = stubMethod(Order, 'find', () => chain);
-    const restoreBundleOrderFind = stubMethod(BundleOrder, 'find', () => chain);
     const restoreProdUpdate = stubMethod(Product, 'updateMany', async () => {
       updateCalls++;
       return { modifiedCount: 2 };
-    });
-    const restoreBundleUpdate = stubMethod(Bundle, 'updateMany', async () => {
-      updateCalls++;
-      return { modifiedCount: 1 };
     });
     const restoreOrderUpdate = stubMethod(Order, 'updateMany', async () => {
       updateCalls++;
@@ -619,16 +527,13 @@ describe('Phase 2 D2C Database Architecture & Validation Suite', () => {
 
       const applied = await runPhase2Migration('apply');
       assert.equal(applied.mode, 'apply');
-      assert.equal(updateCalls, 3);
+      assert.equal(updateCalls, 2);
       assert.equal(applied.appliedUpdates.productsTaggedLegacy, 2);
-      assert.equal(applied.appliedUpdates.bundlesTaggedLegacy, 1);
       assert.equal(applied.appliedUpdates.ordersTaggedLegacy, 3);
     } finally {
       restoreUserCount();
       restoreProdCount();
-      restoreBundleCount();
       restoreOrderCount();
-      restoreBundleOrderCount();
       restoreCouponCount();
       restoreRedeemCount();
       restoreAssetCount();
@@ -636,9 +541,7 @@ describe('Phase 2 D2C Database Architecture & Validation Suite', () => {
       restoreEntCount();
       restorePTCount();
       restoreOrderFind();
-      restoreBundleOrderFind();
       restoreProdUpdate();
-      restoreBundleUpdate();
       restoreOrderUpdate();
     }
   });

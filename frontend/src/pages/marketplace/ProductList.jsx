@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { HiAdjustments, HiCube, HiRefresh, HiX } from 'react-icons/hi';
 import ProductCard from '../../components/cards/ProductCard';
@@ -263,9 +263,6 @@ const ProductList = () => {
             <span className="font-mono sk-tabular">
               {totalCount} {totalCount === 1 ? 'product' : 'products'} available
             </span>
-            <Link to="/bundles" className="text-[#4ADE80] hover:underline">
-              Looking for bundles? →
-            </Link>
           </div>
 
           {isLoading ? (

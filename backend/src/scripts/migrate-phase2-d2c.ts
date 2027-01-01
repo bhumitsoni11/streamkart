@@ -2,9 +2,7 @@ import mongoose from 'mongoose';
 import { connectDB } from '../config/db';
 import { User } from '../models/User';
 import { Product } from '../models/Product';
-import { Bundle } from '../models/Bundle';
 import { Order } from '../models/Order';
-import { BundleOrder } from '../models/BundleOrder';
 import { Coupon } from '../models/Coupon';
 import { CouponRedemption } from '../models/CouponRedemption';
 import { DigitalAsset } from '../models/DigitalAsset';
@@ -17,17 +15,14 @@ export interface MigrationDryRunSummary {
   counts: Record<string, number>;
   pendingUpdates: {
     productsToTagLegacy: number;
-    bundlesToTagLegacy: number;
     ordersToTagLegacy: number;
   };
   appliedUpdates: {
     productsTaggedLegacy: number;
-    bundlesTaggedLegacy: number;
     ordersTaggedLegacy: number;
   };
   historicalCompatibility: {
     sampleOrdersReadable: number;
-    sampleBundleOrdersReadable: number;
   };
 }
 
@@ -40,9 +35,7 @@ export const runPhase2Migration = async (mode: 'dry-run' | 'apply' = 'dry-run'):
   const [
     users,
     products,
-    bundles,
     orders,
-    bundleOrders,
     coupons,
     couponRedemptions,
     digitalAssets,
@@ -50,16 +43,12 @@ export const runPhase2Migration = async (mode: 'dry-run' | 'apply' = 'dry-run'):
     orderEntitlements,
     paymentTransactions,
     productsToTagLegacy,
-    bundlesToTagLegacy,
     ordersToTagLegacy,
     sampleOrders,
-    sampleBundleOrders,
   ] = await Promise.all([
     User.countDocuments(),
     Product.countDocuments(),
-    Bundle.countDocuments(),
     Order.countDocuments(),
-    BundleOrder.countDocuments(),
     Coupon.countDocuments(),
     CouponRedemption.countDocuments(),
     DigitalAsset.countDocuments(),
@@ -67,25 +56,18 @@ export const runPhase2Migration = async (mode: 'dry-run' | 'apply' = 'dry-run'):
     OrderEntitlement.countDocuments(),
     PaymentTransaction.countDocuments(),
     Product.countDocuments({ seller: { $exists: true }, isLegacy: { $exists: false } }),
-    Bundle.countDocuments({ seller: { $exists: true }, isLegacy: { $exists: false } }),
     Order.countDocuments({ seller: { $exists: true }, isLegacy: { $exists: false } }),
     Order.find().sort({ createdAt: -1 }).limit(10).populate('product', 'title price').lean(),
-    BundleOrder.find().sort({ createdAt: -1 }).limit(10).populate('bundle', 'title bundlePrice').lean(),
   ]);
 
   const appliedUpdates = {
     productsTaggedLegacy: 0,
-    bundlesTaggedLegacy: 0,
     ordersTaggedLegacy: 0,
   };
 
   if (mode === 'apply') {
-    const [pRes, bRes, oRes] = await Promise.all([
+    const [pRes, oRes] = await Promise.all([
       Product.updateMany(
-        { seller: { $exists: true }, isLegacy: { $exists: false } },
-        { $set: { isLegacy: true } }
-      ),
-      Bundle.updateMany(
         { seller: { $exists: true }, isLegacy: { $exists: false } },
         { $set: { isLegacy: true } }
       ),
@@ -95,7 +77,6 @@ export const runPhase2Migration = async (mode: 'dry-run' | 'apply' = 'dry-run'):
       ),
     ]);
     appliedUpdates.productsTaggedLegacy = pRes.modifiedCount || 0;
-    appliedUpdates.bundlesTaggedLegacy = bRes.modifiedCount || 0;
     appliedUpdates.ordersTaggedLegacy = oRes.modifiedCount || 0;
   }
 
@@ -104,9 +85,7 @@ export const runPhase2Migration = async (mode: 'dry-run' | 'apply' = 'dry-run'):
     counts: {
       users,
       products,
-      bundles,
       orders,
-      bundleOrders,
       coupons,
       couponRedemptions,
       digitalAssets,
@@ -116,13 +95,11 @@ export const runPhase2Migration = async (mode: 'dry-run' | 'apply' = 'dry-run'):
     },
     pendingUpdates: {
       productsToTagLegacy,
-      bundlesToTagLegacy,
       ordersToTagLegacy,
     },
     appliedUpdates,
     historicalCompatibility: {
       sampleOrdersReadable: sampleOrders.length,
-      sampleBundleOrdersReadable: sampleBundleOrders.length,
     },
   };
 };

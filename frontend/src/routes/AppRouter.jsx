@@ -45,8 +45,6 @@ const Home = safeLazy(() => import('../pages/marketplace/Home'));
 const ProductList = safeLazy(() => import('../pages/marketplace/ProductList'));
 const ProductDetail = safeLazy(() => import('../pages/marketplace/ProductDetail'));
 const Categories = safeLazy(() => import('../pages/marketplace/Categories'));
-const Bundles = safeLazy(() => import('../pages/marketplace/Bundles'));
-const BundleDetail = safeLazy(() => import('../pages/marketplace/BundleDetail'));
 const Services = safeLazy(() => import('../pages/marketplace/Services'));
 const ServiceDetail = safeLazy(() => import('../pages/marketplace/ServiceDetail'));
 const Search = safeLazy(() => import('../pages/marketplace/Search'));
@@ -79,7 +77,6 @@ const Notifications = safeLazy(() => import('../pages/marketplace/Notifications'
 const AdminDashboard = safeLazy(() => import('../pages/admin/AdminDashboard'));
 const ManageProducts = safeLazy(() => import('../pages/admin/ManageProducts'));
 const AdminCategories = safeLazy(() => import('../pages/admin/AdminCategories'));
-const AdminBundles = safeLazy(() => import('../pages/admin/AdminBundles'));
 const AdminInventory = safeLazy(() => import('../pages/admin/AdminInventory'));
 const ManageOrders = safeLazy(() => import('../pages/admin/ManageOrders'));
 const AdminEntitlements = safeLazy(() => import('../pages/admin/AdminEntitlements'));
@@ -99,7 +96,6 @@ const adminChildren = [
   { index: true, element: withSuspense(AdminDashboard) },
   { path: 'products', element: withSuspense(ManageProducts) },
   { path: 'categories', element: withSuspense(AdminCategories) },
-  { path: 'bundles', element: withSuspense(AdminBundles) },
   { path: 'inventory', element: withSuspense(AdminInventory) },
   { path: 'orders', element: withSuspense(ManageOrders) },
   { path: 'entitlements', element: withSuspense(AdminEntitlements) },
@@ -123,8 +119,6 @@ const standardRouter = createBrowserRouter([
       { path: 'products/:id', element: withSuspense(ProductDetail) },
       { path: 'categories', element: withSuspense(Categories) },
       { path: 'categories/:slug', element: withSuspense(Categories) },
-      { path: 'bundles', element: withSuspense(Bundles) },
-      { path: 'bundles/:id', element: withSuspense(BundleDetail) },
       { path: 'services', element: withSuspense(Services) },
       { path: 'services/:slug', element: withSuspense(ServiceDetail) },
       { path: 'cart', element: withSuspense(Cart) },

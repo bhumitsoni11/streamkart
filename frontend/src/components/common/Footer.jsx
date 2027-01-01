@@ -195,7 +195,6 @@ const Footer = () => {
       links: [
         { label: 'Explore Products', to: '/products' },
         { label: 'Categories', to: '/categories' },
-        { label: 'Curated Bundles', to: '/bundles' },
         { label: 'Search Store', to: '/search' },
       ],
     },
@@ -309,7 +308,7 @@ const Footer = () => {
                 <BrandLogo />
               </Link>
               <p className="text-sm text-[#A1A1AA] leading-relaxed max-w-xs">
-                Direct-to-consumer software applications, curated digital bundles, encrypted license keys, and custom engineering services.
+                Direct-to-consumer software applications, digital assets, encrypted license keys, and custom engineering services.
               </p>
 
               <div className="flex flex-wrap items-center gap-3">

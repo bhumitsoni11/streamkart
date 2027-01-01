@@ -3,26 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { HiStar, HiOutlineStar } from 'react-icons/hi';
 import Button from './Button';
 
-const ReviewModal = ({ isOpen, onClose, onSubmit, otherUserName, bundleProducts }) => {
-  // If bundleProducts is provided, it's a bundle review
+const ReviewModal = ({ isOpen, onClose, onSubmit, otherUserName }) => {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [reviewComment, setReviewComment] = useState('');
-  
-  // For bundles
-  const [productRatings, setProductRatings] = useState({});
-
-  const handleProductRating = (productId, val) => {
-    setProductRatings(prev => ({ ...prev, [productId]: val }));
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (bundleProducts && bundleProducts.length > 0) {
-      onSubmit({ rating, comment: reviewComment, productRatings });
-    } else {
-      onSubmit({ rating, comment: reviewComment });
-    }
+    onSubmit({ rating, comment: reviewComment });
   };
 
   return (
@@ -69,41 +57,6 @@ const ReviewModal = ({ isOpen, onClose, onSubmit, otherUserName, bundleProducts 
                   ))}
                 </div>
               </div>
-
-              {bundleProducts && bundleProducts.length > 0 && (
-                <div className="flex flex-col min-h-0">
-                  <label className="block text-xs font-medium text-[#A1A1AA] mb-2">Product ratings</label>
-                  <div className="space-y-2.5 overflow-y-auto pr-1 shrink">
-                    {bundleProducts.map(bp => {
-                      const pId = bp.product?._id;
-                      const pTitle = bp.product?.title;
-                      const currentRating = productRatings[pId] || 0;
-                      return (
-                        <div key={pId} className="flex items-center justify-between bg-[#0F0F12] p-2.5 rounded-[10px] border border-white/[0.08]">
-                          <span className="text-xs font-medium text-[#F4F4F5] truncate pr-3">{pTitle}</span>
-                          <div className="flex gap-0.5 shrink-0">
-                            {[1, 2, 3, 4, 5].map(star => (
-                              <button
-                                key={star}
-                                type="button"
-                                aria-label={`Rate ${pTitle} ${star} stars`}
-                                className="rounded-[4px] p-0.5 transition-colors cursor-pointer"
-                                onClick={() => handleProductRating(pId, star)}
-                              >
-                                {star <= currentRating ? (
-                                  <HiStar className="w-4 h-4 text-amber-400" />
-                                ) : (
-                                  <HiOutlineStar className="w-4 h-4 text-[#71717A]" />
-                                )}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
 
               <div className="shrink-0">
                 <label className="block text-xs font-medium text-[#A1A1AA] mb-2">Write a review (optional)</label>

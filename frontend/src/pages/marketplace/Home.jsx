@@ -13,11 +13,9 @@ import {
 import Button from '../../components/ui/Button';
 import SearchBar from '../../components/ui/SearchBar';
 import ProductCard from '../../components/cards/ProductCard';
-import BundleCard from '../../components/cards/BundleCard';
 import { CardSkeleton } from '../../components/ui/Skeleton';
 import { useProducts } from '../../hooks/useProducts';
 import { getPublicStats } from '../../services/public.service';
-import api from '../../services/api';
 import { getCategoryMeta, PLANNED_SERVICES } from '../../utils/catalog';
 import {
   BlurFadeReveal,
@@ -66,7 +64,7 @@ const DELIVERY_SHOWCASE_MODES = [
     headline: 'Controlled portal links bound to 1 Week, 1 Month, or Lifetime passes.',
     detail:
       'Private hosted workspaces and external tool portals unlock straight inside your entitlement dashboard while automatically respecting calendar-month or week UTC expirations.',
-    specs: ['Server-checked UTC clock', 'No leaked public URLs', 'Instant bundle sync'],
+    specs: ['Server-checked UTC clock', 'No leaked public URLs', 'Instant dashboard sync'],
     icon: HiLink,
   },
   {
@@ -86,7 +84,7 @@ const EDITORIAL_CAPABILITIES = [
     index: '01',
     tag: 'D2C Ownership',
     title: 'Zero third-party middlemen',
-    copy: 'Every license, bundle, and release is curated and supported directly by StreamKart.',
+    copy: 'Every license and release is curated, priced, and supported directly by StreamKart.',
   },
   {
     index: '02',
@@ -102,9 +100,9 @@ const EDITORIAL_CAPABILITIES = [
   },
   {
     index: '04',
-    tag: 'Bundle Sync',
-    title: 'Multi-product toolkits',
-    copy: 'One unified checkout fans out individual entitlements across every included bundle product.',
+    tag: 'Private Storage',
+    title: 'Time-limited signed delivery',
+    copy: 'Files remain private inside Cloudflare R2 and stream via verified short-lived download URLs.',
   },
   {
     index: '05',
@@ -123,18 +121,12 @@ const Home = () => {
     'page=1&limit=8&sort=createdAt_desc'
   );
 
-  const { data: bundlesRes, isLoading: bundlesLoading } = useQuery({
-    queryKey: ['homeBundles'],
-    queryFn: async () => await api.get('/bundles?page=1&limit=3'),
-  });
-
   const { data: statsRes } = useQuery({
     queryKey: ['publicStats'],
     queryFn: async () => await getPublicStats(),
   });
 
   const featuredProducts = (productsData?.data || []).slice(0, 8);
-  const featuredBundles = (bundlesRes?.data || []).slice(0, 3);
   const categoryMap = statsRes?.data?.categories || {};
 
   const activeCategories = Object.entries(categoryMap)
@@ -197,9 +189,9 @@ const Home = () => {
                     </Link>
                   </MagneticButton>
                   <MagneticButton strength={4}>
-                    <Link to="/bundles">
+                    <Link to="/services">
                       <Button size="lg" variant="secondary" className="rounded-full px-6">
-                        <RollingTextHover label="Explore bundles" />
+                        <RollingTextHover label="Explore services" />
                       </Button>
                     </Link>
                   </MagneticButton>
@@ -467,43 +459,6 @@ const Home = () => {
               ))}
             </div>
           </div>
-        </section>
-      )}
-
-      {/* Curated Bundles */}
-      {(bundlesLoading || featuredBundles.length > 0) && (
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <BlurFadeReveal>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">Curated bundles</h2>
-              <p className="text-sm text-[#A1A1AA] mt-1">
-                Multi-product toolkits packaged with unified duration access.
-              </p>
-            </BlurFadeReveal>
-            <Link
-              to="/bundles"
-              className="text-sm font-medium text-[#4ADE80] hover:text-[#86EFAC] inline-flex items-center gap-1.5"
-            >
-              <RollingTextHover label="View all bundles" />
-              <HiArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          {bundlesLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {[1, 2, 3].map((n) => (
-                <CardSkeleton key={n} />
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {featuredBundles.map((bundle, idx) => (
-                <ScrollReveal key={bundle._id} delay={idx * 0.06}>
-                  <BundleCard bundle={bundle} />
-                </ScrollReveal>
-              ))}
-            </div>
-          )}
         </section>
       )}
 

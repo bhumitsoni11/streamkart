@@ -1,7 +1,6 @@
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   HiHome,
-  HiShoppingBag,
   HiClipboardList,
   HiUser,
   HiCube,
@@ -42,7 +41,6 @@ const Sidebar = () => {
     { to: '/admin', icon: HiChartBar, label: 'Dashboard', end: true },
     { to: '/admin/products', icon: HiCube, label: 'Products' },
     { to: '/admin/categories', icon: HiTag, label: 'Categories' },
-    { to: '/admin/bundles', icon: HiShoppingBag, label: 'Bundles' },
     { to: '/admin/inventory', icon: HiKey, label: 'Digital Inventory' },
     { to: '/admin/orders', icon: HiClipboardList, label: 'Orders' },
     { to: '/admin/entitlements', icon: HiShieldCheck, label: 'Entitlements' },
