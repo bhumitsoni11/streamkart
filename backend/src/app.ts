@@ -31,6 +31,9 @@ import walletAdminRoutes from './routes/walletAdmin.routes';
 import { assetRouter, licenseKeyRouter } from './routes/asset.routes';
 import entitlementRoutes from './routes/entitlement.routes';
 import storageRoutes from './routes/storage.routes';
+import serviceRoutes from './routes/service.routes';
+import serviceEnquiryRoutes from './routes/serviceEnquiry.routes';
+import adminServiceRoutes from './routes/adminService.routes';
 
 const app = express();
 
@@ -92,6 +95,9 @@ app.use('/api/assets', assetRouter);
 app.use('/api/license-keys', licenseKeyRouter);
 app.use('/api/entitlements', entitlementRoutes);
 app.use('/api/storage', storageRoutes);
+app.use('/api/services', serviceRoutes);
+app.use('/api/service-enquiries', serviceEnquiryRoutes);
+app.use('/api/admin/services', adminServiceRoutes);
 
 import { User } from './models/User';
 import { sendSuccess, sendError } from './utils/response';

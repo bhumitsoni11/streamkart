@@ -48,6 +48,7 @@ const Categories = safeLazy(() => import('../pages/marketplace/Categories'));
 const Bundles = safeLazy(() => import('../pages/marketplace/Bundles'));
 const BundleDetail = safeLazy(() => import('../pages/marketplace/BundleDetail'));
 const Services = safeLazy(() => import('../pages/marketplace/Services'));
+const ServiceDetail = safeLazy(() => import('../pages/marketplace/ServiceDetail'));
 const Search = safeLazy(() => import('../pages/marketplace/Search'));
 const Checkout = safeLazy(() => import('../pages/marketplace/Checkout'));
 const PaymentCancel = safeLazy(() => import('../pages/marketplace/PaymentCancel'));
@@ -70,6 +71,8 @@ const Orders = safeLazy(() => import('../pages/dashboard/Orders'));
 const Library = safeLazy(() => import('../pages/dashboard/Library'));
 const OrderDetail = safeLazy(() => import('../pages/dashboard/OrderDetail'));
 const Profile = safeLazy(() => import('../pages/dashboard/Profile'));
+const ServiceEnquiries = safeLazy(() => import('../pages/dashboard/ServiceEnquiries'));
+const ServiceEnquiryDetail = safeLazy(() => import('../pages/dashboard/ServiceEnquiryDetail'));
 const Notifications = safeLazy(() => import('../pages/marketplace/Notifications'));
 
 // D2C Admin Pages
@@ -123,6 +126,7 @@ const standardRouter = createBrowserRouter([
       { path: 'bundles', element: withSuspense(Bundles) },
       { path: 'bundles/:id', element: withSuspense(BundleDetail) },
       { path: 'services', element: withSuspense(Services) },
+      { path: 'services/:slug', element: withSuspense(ServiceDetail) },
       { path: 'cart', element: withSuspense(Cart) },
       { path: 'wishlist', element: withSuspense(Wishlist) },
       { path: 'notifications', element: <ProtectedRoute>{withSuspense(Notifications)}</ProtectedRoute> },
@@ -163,6 +167,8 @@ const standardRouter = createBrowserRouter([
       { path: 'library', element: withSuspense(Library) },
       { path: 'orders', element: withSuspense(Orders) },
       { path: 'orders/:id', element: withSuspense(OrderDetail) },
+      { path: 'services/enquiries', element: withSuspense(ServiceEnquiries) },
+      { path: 'services/enquiries/:id', element: withSuspense(ServiceEnquiryDetail) },
       { path: 'profile', element: withSuspense(Profile) },
       { path: 'wallet', element: withSuspense(BuyerWallet) },
     ],
