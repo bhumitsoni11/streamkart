@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { BUNDLE_CATEGORIES, DURATION_TYPES, DurationType } from '../utils/d2c';
 
 export interface IBundleProduct {
   masterProduct: mongoose.Types.ObjectId;
@@ -12,16 +13,37 @@ export interface IBundleProduct {
   notes: string;
 }
 
+export interface IBundleIncludedProduct {
+  product: mongoose.Types.ObjectId;
+  titleSnapshot?: string;
+}
+
+export interface IBundlePurchaseOption {
+  durationType: DurationType;
+  price: number;
+  originalPrice?: number;
+  enabled: boolean;
+}
+
 export interface IBundle extends Document {
   title: string;
+  slug?: string;
   description: string;
   category: string;
+  images: string[];
+  imageKeys?: string[];
   thumbnail: string;
   bannerImage: string;
   tags: string[];
-  status: 'active' | 'inactive' | 'pending' | 'sold';
+  status: 'draft' | 'active' | 'inactive' | 'pending' | 'sold';
   visibility: 'public' | 'hidden';
-  seller: mongoose.Types.ObjectId;
+  enabled: boolean;
+  createdBy?: mongoose.Types.ObjectId;
+  includedProducts: IBundleIncludedProduct[];
+  purchaseOptions: IBundlePurchaseOption[];
+  isLegacy: boolean;
+  // Legacy fields retained for historical Bundle / BundleOrder compatibility
+  seller?: mongoose.Types.ObjectId;
   products: IBundleProduct[];
   bundlePrice: number;
   originalPrice: number;
@@ -49,6 +71,46 @@ const bundleProductSchema = new Schema<IBundleProduct>({
   notes: { type: String, default: '' },
 });
 
+const bundleIncludedProductSchema = new Schema<IBundleIncludedProduct>(
+  {
+    product: {
+      type: Schema.Types.ObjectId,
+      ref: 'Product',
+      required: true,
+    },
+    titleSnapshot: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+  },
+  { _id: false }
+);
+
+const bundlePurchaseOptionSchema = new Schema<IBundlePurchaseOption>(
+  {
+    durationType: {
+      type: String,
+      enum: DURATION_TYPES,
+      required: true,
+    },
+    price: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    originalPrice: {
+      type: Number,
+      min: 0,
+    },
+    enabled: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  { _id: false }
+);
+
 const bundleSchema = new Schema<IBundle>(
   {
     title: {
@@ -57,23 +119,28 @@ const bundleSchema = new Schema<IBundle>(
       trim: true,
       maxlength: 200,
     },
+    slug: {
+      type: String,
+      trim: true,
+      lowercase: true,
+    },
     description: {
       type: String,
-      
       maxlength: 3000,
+      default: '',
     },
     category: {
       type: String,
       required: [true, 'Category is required'],
-      enum: [
-        'bundles',
-        'ott-bundles',
-        'gaming-bundles',
-        'music-bundles',
-        'ai-tools-bundles',
-        'software-bundles',
-        'custom-bundles'
-      ],
+      enum: BUNDLE_CATEGORIES,
+    },
+    images: {
+      type: [String],
+      default: [],
+    },
+    imageKeys: {
+      type: [String],
+      default: [],
     },
     thumbnail: {
       type: String,
@@ -89,7 +156,7 @@ const bundleSchema = new Schema<IBundle>(
     },
     status: {
       type: String,
-      enum: ['active', 'inactive', 'pending', 'sold'],
+      enum: ['draft', 'active', 'inactive', 'pending', 'sold'],
       default: 'pending',
     },
     visibility: {
@@ -97,27 +164,60 @@ const bundleSchema = new Schema<IBundle>(
       enum: ['public', 'hidden'],
       default: 'public',
     },
+    enabled: {
+      type: Boolean,
+      default: true,
+    },
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    includedProducts: {
+      type: [bundleIncludedProductSchema],
+      default: [],
+      validate: {
+        validator: (val: IBundleIncludedProduct[]) => {
+          if (!val || val.length === 0) return true;
+          if (val.length < 2) return false;
+          const ids = val.map((item) => item.product.toString());
+          return new Set(ids).size === ids.length;
+        },
+        message: 'A D2C bundle must contain at least 2 unique products.',
+      },
+    },
+    purchaseOptions: {
+      type: [bundlePurchaseOptionSchema],
+      default: [],
+      validate: {
+        validator: (opts: IBundlePurchaseOption[]) => {
+          const durations = opts.map((o) => o.durationType);
+          return new Set(durations).size === durations.length;
+        },
+        message: 'Duplicate durationType in bundle purchaseOptions is not allowed.',
+      },
+    },
+    isLegacy: {
+      type: Boolean,
+      default: false,
+    },
     seller: {
       type: Schema.Types.ObjectId,
       ref: 'User',
-      required: true,
+      required: false,
     },
     products: {
       type: [bundleProductSchema],
-      validate: [
-        (val: IBundleProduct[]) => val.length > 1,
-        'A bundle must contain at least 2 products',
-      ],
+      default: [],
     },
     bundlePrice: {
       type: Number,
-      required: [true, 'Bundle Price is required'],
       min: 0,
+      default: 0,
     },
     originalPrice: {
       type: Number,
-      required: true,
       min: 0,
+      default: 0,
     },
     duration: {
       type: String,
@@ -144,8 +244,10 @@ const bundleSchema = new Schema<IBundle>(
 );
 
 bundleSchema.index({ title: 'text', description: 'text', tags: 'text' });
+bundleSchema.index({ slug: 1 }, { unique: true, sparse: true });
 bundleSchema.index({ seller: 1 });
-bundleSchema.index({ status: 1 });
+bundleSchema.index({ createdBy: 1, enabled: 1 });
+bundleSchema.index({ status: 1, enabled: 1 });
 bundleSchema.index({ category: 1 });
 
 export const Bundle = mongoose.model<IBundle>('Bundle', bundleSchema);

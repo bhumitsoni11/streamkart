@@ -8,6 +8,11 @@ export interface ICoupon extends Document {
   expiresAt?: Date;
   usageCount: number;
   maxUsage: number;
+  minPurchaseAmount: number;
+  maxDiscountAmount?: number | null;
+  applicableProducts: mongoose.Types.ObjectId[];
+  applicableBundles: mongoose.Types.ObjectId[];
+  perUserLimit: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -44,7 +49,30 @@ const couponSchema = new Schema<ICoupon>(
     },
     maxUsage: {
       type: Number,
-      default: 1, // Global single-use by default as requested
+      default: 1,
+    },
+    minPurchaseAmount: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
+    maxDiscountAmount: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
+    applicableProducts: {
+      type: [{ type: Schema.Types.ObjectId, ref: 'Product' }],
+      default: [],
+    },
+    applicableBundles: {
+      type: [{ type: Schema.Types.ObjectId, ref: 'Bundle' }],
+      default: [],
+    },
+    perUserLimit: {
+      type: Number,
+      min: 1,
+      default: 1,
     },
   },
   { timestamps: true }

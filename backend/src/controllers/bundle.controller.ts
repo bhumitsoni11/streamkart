@@ -1,8 +1,11 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { AuthRequest } from '../middleware/auth';
 import { Bundle } from '../models/Bundle';
+import { Product } from '../models/Product';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 import { Cache } from '../utils/cache';
+import { DURATION_TYPES, DurationType, slugify } from '../utils/d2c';
 
 // GET /api/bundles/seller
 export const getSellerBundles = async (req: AuthRequest, res: Response) => {
@@ -157,11 +160,183 @@ export const getBundle = async (req: Request, res: Response) => {
   }
 };
 
+// Validates D2C bundle composition and computes authoritative originalPrice per duration server-side
+const validateD2CBundleComposition = async (
+  includedProductsInput: unknown,
+  purchaseOptionsInput: unknown
+) => {
+  if (!Array.isArray(includedProductsInput) || includedProductsInput.length < 2) {
+    throw new Error('A D2C bundle must include at least 2 active StreamKart products.');
+  }
+
+  const productIds = includedProductsInput.map((entry: any) =>
+    typeof entry === 'string' ? entry : entry?.product?.toString()
+  );
+
+  if (productIds.some((id) => !id || !mongoose.Types.ObjectId.isValid(id))) {
+    throw new Error('All included products must have valid product IDs.');
+  }
+  if (new Set(productIds).size !== productIds.length) {
+    throw new Error('Duplicate products are not allowed within the same bundle.');
+  }
+
+  const dbProducts = await Product.find({
+    _id: { $in: productIds },
+    status: 'active',
+    isLegacy: { $ne: true },
+  }).lean();
+
+  if (dbProducts.length !== productIds.length) {
+    throw new Error('Bundles can only include active StreamKart-owned D2C products.');
+  }
+
+  const productMap = new Map(dbProducts.map((p) => [p._id.toString(), p]));
+  const normalizedIncluded = productIds.map((id) => ({
+    product: new mongoose.Types.ObjectId(id),
+    titleSnapshot: productMap.get(id)!.title,
+  }));
+
+  if (!Array.isArray(purchaseOptionsInput) || purchaseOptionsInput.length === 0) {
+    throw new Error('At least one bundle-wide purchaseOption (1_week, 1_month, lifetime) is required.');
+  }
+
+  const seenDurations = new Set<string>();
+  const normalizedOptions: Array<{
+    durationType: DurationType;
+    price: number;
+    originalPrice: number;
+    enabled: boolean;
+  }> = [];
+
+  for (const rawOpt of purchaseOptionsInput) {
+    if (!rawOpt || typeof rawOpt !== 'object') {
+      throw new Error('Invalid bundle purchase option.');
+    }
+    const opt = rawOpt as Record<string, unknown>;
+    if (!(DURATION_TYPES as readonly string[]).includes(String(opt.durationType))) {
+      throw new Error(`Invalid bundle durationType: ${String(opt.durationType)}.`);
+    }
+    const durationType = opt.durationType as DurationType;
+    if (seenDurations.has(durationType)) {
+      throw new Error(`Duplicate bundle durationType: ${durationType}.`);
+    }
+    seenDurations.add(durationType);
+
+    const enabled = opt.enabled !== undefined ? Boolean(opt.enabled) : true;
+    const bundlePrice = Number(opt.price);
+    if (!Number.isFinite(bundlePrice) || bundlePrice < 0) {
+      throw new Error(`Invalid price for bundle duration ${durationType}.`);
+    }
+
+    // Sum authoritative originalPrice from included products for this exact duration
+    let computedOriginalSum = 0;
+    for (const p of dbProducts) {
+      const matchedOpt = (p.purchaseOptions || []).find(
+        (po: any) => po.durationType === durationType && po.enabled
+      );
+      if (enabled && (!matchedOpt && (p.purchaseOptions || []).length > 0)) {
+        throw new Error(
+          `Product '${p.title}' does not have an enabled '${durationType}' purchase option for this bundle.`
+        );
+      }
+      computedOriginalSum += matchedOpt ? Number(matchedOpt.price) : Number(p.price || 0);
+    }
+
+    computedOriginalSum = Number(computedOriginalSum.toFixed(2));
+    if (bundlePrice > computedOriginalSum) {
+      throw new Error(
+        `Bundle price (₹${bundlePrice}) for '${durationType}' cannot exceed combined product value (₹${computedOriginalSum}).`
+      );
+    }
+
+    normalizedOptions.push({
+      durationType,
+      price: bundlePrice,
+      originalPrice: computedOriginalSum,
+      enabled,
+    });
+  }
+
+  return { normalizedIncluded, normalizedOptions };
+};
+
 // POST /api/bundles
 export const createBundle = async (req: AuthRequest, res: Response) => {
   try {
-    const { title, description, category, thumbnail, bannerImage, tags, visibility, products, bundlePrice, originalPrice, duration } = req.body;
+    const {
+      title,
+      slug,
+      description,
+      category,
+      images,
+      thumbnail,
+      bannerImage,
+      tags,
+      visibility,
+      enabled,
+      includedProducts,
+      purchaseOptions,
+      products,
+      bundlePrice,
+      originalPrice,
+      duration,
+    } = req.body;
 
+    // D2C StreamKart-owned Bundle path (Admin-only)
+    if (includedProducts !== undefined) {
+      if (req.user.role !== 'admin') {
+        return sendError(res, 'Only StreamKart administrators can create D2C bundles.', 403);
+      }
+
+      let normalizedIncluded;
+      let normalizedOptions;
+      try {
+        ({ normalizedIncluded, normalizedOptions } = await validateD2CBundleComposition(
+          includedProducts,
+          purchaseOptions
+        ));
+      } catch (valErr: any) {
+        return sendError(res, valErr.message, 400);
+      }
+
+      const enabledOpts = normalizedOptions.filter((o) => o.enabled);
+      const pool = enabledOpts.length > 0 ? enabledOpts : normalizedOptions;
+      const lowest = pool.reduce((min, cur) => (cur.price < min.price ? cur : min), pool[0]);
+
+      const rawSlug = slugify(typeof slug === 'string' && slug.trim() ? slug : title);
+      const existingSlug = rawSlug ? await Bundle.exists({ slug: rawSlug }) : null;
+      const finalSlug = rawSlug
+        ? existingSlug
+          ? `${rawSlug}-${Date.now().toString(36)}`
+          : rawSlug
+        : undefined;
+
+      const bundle = await Bundle.create({
+        title,
+        ...(finalSlug ? { slug: finalSlug } : {}),
+        description: typeof description === 'string' ? description : '',
+        category: category || 'bundles',
+        images: Array.isArray(images) ? images : [],
+        thumbnail: typeof thumbnail === 'string' ? thumbnail : Array.isArray(images) && images[0] ? String(images[0]) : '',
+        bannerImage: typeof bannerImage === 'string' ? bannerImage : '',
+        tags: Array.isArray(tags) ? tags : [],
+        visibility: visibility === 'hidden' ? 'hidden' : 'public',
+        enabled: enabled !== undefined ? Boolean(enabled) : true,
+        includedProducts: normalizedIncluded,
+        purchaseOptions: normalizedOptions,
+        bundlePrice: lowest.price,
+        originalPrice: lowest.originalPrice,
+        createdBy: req.user._id,
+        status: 'active',
+        isLegacy: false,
+      });
+
+      Cache.invalidatePrefix('bundles_');
+      Cache.invalidate('public_stats');
+      return sendSuccess(res, bundle, 'D2C Bundle created.', 201);
+    }
+
+    // Legacy bundle creation compatibility
     if (!products || products.length < 2) {
       return sendError(res, 'A bundle must contain at least 2 products', 400);
     }
@@ -179,10 +354,13 @@ export const createBundle = async (req: AuthRequest, res: Response) => {
       originalPrice,
       duration,
       seller: req.user._id,
-      status: 'active', // Automatically approve for now
+      createdBy: req.user._id,
+      status: 'active',
+      isLegacy: true,
     });
 
-    Cache.invalidatePrefix('bundles_'); Cache.invalidate('public_stats');
+    Cache.invalidatePrefix('bundles_');
+    Cache.invalidate('public_stats');
     return sendSuccess(res, bundle, 'Bundle created.', 201);
   } catch (error: any) {
     return sendError(res, error.message);
@@ -195,12 +373,67 @@ export const updateBundle = async (req: AuthRequest, res: Response) => {
     const bundle = await Bundle.findById(req.params.id);
     if (!bundle) return sendError(res, 'Bundle not found.', 404);
 
-    if (bundle.seller.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+    const isOwner = bundle.seller && bundle.seller.toString() === req.user._id.toString();
+    if (!isOwner && req.user.role !== 'admin') {
       return sendError(res, 'Not authorized to update this bundle.', 403);
     }
 
-    const updatedBundle = await Bundle.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-    Cache.invalidatePrefix('bundles_'); Cache.invalidate('public_stats');
+    const updateData: Record<string, any> = {};
+    const allowedFields = [
+      'title',
+      'description',
+      'category',
+      'images',
+      'thumbnail',
+      'bannerImage',
+      'tags',
+      'visibility',
+      'enabled',
+      'duration',
+    ];
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updateData[field] = req.body[field];
+      }
+    }
+
+    if (req.user.role === 'admin' && req.body.status !== undefined) {
+      if (!['draft', 'active', 'inactive', 'pending'].includes(req.body.status)) {
+        return sendError(res, 'Invalid bundle status.', 400);
+      }
+      updateData.status = req.body.status;
+    }
+
+    if (req.body.includedProducts !== undefined || req.body.purchaseOptions !== undefined) {
+      if (req.user.role !== 'admin') {
+        return sendError(res, 'Only StreamKart administrators can modify D2C bundle composition.', 403);
+      }
+      try {
+        const nextIncluded = req.body.includedProducts ?? bundle.includedProducts;
+        const nextOptions = req.body.purchaseOptions ?? bundle.purchaseOptions;
+        const { normalizedIncluded, normalizedOptions } = await validateD2CBundleComposition(
+          nextIncluded,
+          nextOptions
+        );
+        updateData.includedProducts = normalizedIncluded;
+        updateData.purchaseOptions = normalizedOptions;
+        const enabledOpts = normalizedOptions.filter((o) => o.enabled);
+        const pool = enabledOpts.length > 0 ? enabledOpts : normalizedOptions;
+        const lowest = pool.reduce((min, cur) => (cur.price < min.price ? cur : min), pool[0]);
+        updateData.bundlePrice = lowest.price;
+        updateData.originalPrice = lowest.originalPrice;
+      } catch (valErr: any) {
+        return sendError(res, valErr.message, 400);
+      }
+    }
+
+    const updatedBundle = await Bundle.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    );
+    Cache.invalidatePrefix('bundles_');
+    Cache.invalidate('public_stats');
     return sendSuccess(res, updatedBundle);
   } catch (error: any) {
     return sendError(res, error.message);
@@ -213,12 +446,14 @@ export const deleteBundle = async (req: AuthRequest, res: Response) => {
     const bundle = await Bundle.findById(req.params.id);
     if (!bundle) return sendError(res, 'Bundle not found.', 404);
 
-    if (bundle.seller.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+    const isOwner = bundle.seller && bundle.seller.toString() === req.user._id.toString();
+    if (!isOwner && req.user.role !== 'admin') {
       return sendError(res, 'Not authorized to delete this bundle.', 403);
     }
 
     await bundle.deleteOne();
-    Cache.invalidatePrefix('bundles_'); Cache.invalidate('public_stats');
+    Cache.invalidatePrefix('bundles_');
+    Cache.invalidate('public_stats');
     return sendSuccess(res, { message: 'Bundle deleted successfully' });
   } catch (error: any) {
     return sendError(res, error.message);

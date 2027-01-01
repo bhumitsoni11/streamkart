@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/tests/phase1.security.test.ts"
+    "test": "tsx --test src/tests/phase1.security.test.ts src/tests/phase2.d2c.test.ts src/tests/phase3.r2.test.ts"
   },
   "keywords": [
     "marketplace",
@@ -17,6 +17,8 @@
   ],
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1200.0",
+    "@aws-sdk/s3-request-presigner": "^3.1200.0",
     "@types/nodemailer": "^8.0.1",
     "compression": "^1.8.1",
     "cors": "^2.8.6",
@@ -26,6 +28,7 @@
     "firebase-admin": "^10.3.0",
     "helmet": "^8.2.0",
     "mongoose": "^9.7.0",
+    "multer": "^2.5.0",
     "nodemailer": "^9.0.3",
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.3"
@@ -34,6 +37,7 @@
     "@types/compression": "^1.8.1",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
     "@types/node": "^25.9.3",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.13",

@@ -1,13 +1,17 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { DURATION_TYPES, DurationType } from '../utils/d2c';
 
-interface CartItem {
-  product: mongoose.Types.ObjectId;
+export interface ICartItem {
+  product?: mongoose.Types.ObjectId;
+  bundle?: mongoose.Types.ObjectId;
+  selectedDuration?: DurationType;
   quantity: number;
+  addedAt?: Date;
 }
 
 export interface ICart extends Document {
   user: mongoose.Types.ObjectId;
-  items: CartItem[];
+  items: ICartItem[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,12 +29,24 @@ const cartSchema = new Schema<ICart>(
         product: {
           type: Schema.Types.ObjectId,
           ref: 'Product',
-          required: true,
+        },
+        bundle: {
+          type: Schema.Types.ObjectId,
+          ref: 'Bundle',
+        },
+        selectedDuration: {
+          type: String,
+          enum: DURATION_TYPES,
         },
         quantity: {
           type: Number,
           default: 1,
           min: 1,
+          max: 50,
+        },
+        addedAt: {
+          type: Date,
+          default: Date.now,
         },
       },
     ],
