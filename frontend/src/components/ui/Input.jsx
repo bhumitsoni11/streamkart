@@ -1,48 +1,58 @@
 import { forwardRef, useState } from 'react';
 import { HiEye, HiEyeOff } from 'react-icons/hi';
 
-const Input = forwardRef(({ label, error, icon: Icon, className = '', type = 'text', ...props }, ref) => {
-  const [showPassword, setShowPassword] = useState(false);
-  const isPassword = type === 'password';
-  const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
+const Input = forwardRef(
+  ({ label, hint, error, icon: Icon, className = '', type = 'text', id, ...props }, ref) => {
+    const [showPassword, setShowPassword] = useState(false);
+    const isPassword = type === 'password';
+    const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
 
-  return (
-    <div className="w-full">
-      {label && (
-        <label className="block text-[13px] font-semibold text-[#334155] mb-1.5">{label}</label>
-      )}
-      <div className="relative group">
-        {Icon && (
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none transition-colors duration-200">
-            <Icon className="h-[18px] w-[18px] text-[#94A3B8] group-focus-within:text-[#5B4BFF] transition-colors duration-200" />
-          </div>
+    return (
+      <div className="w-full">
+        {label && (
+          <label htmlFor={id} className="block text-[13px] font-medium text-[#A1A1AA] mb-1.5">
+            {label}
+          </label>
         )}
-        <input
-          ref={ref}
-          type={inputType}
-          className={`w-full bg-white border border-[#E2E8F0] rounded-[12px] px-4 py-2.5 text-[#0F172A] text-sm placeholder-[#94A3B8] focus:outline-none focus:ring-[3px] focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] transition-all duration-200 hover:border-[#CBD5E1] ${Icon ? 'pl-11' : ''} ${isPassword ? 'pr-11' : ''} ${error ? 'border-[#EF4444] focus:ring-[#EF4444]/10 focus:border-[#EF4444]' : ''} ${className}`}
-          {...props}
-        />
-        {isPassword && (
-          <button
-            type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#94A3B8] hover:text-[#0F172A] transition-colors duration-200 focus:outline-none"
-            tabIndex={-1}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-          >
-            {showPassword ? (
-              <HiEyeOff className="h-[18px] w-[18px]" />
-            ) : (
-              <HiEye className="h-[18px] w-[18px]" />
-            )}
-          </button>
-        )}
+        <div className="relative group">
+          {Icon && (
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+              <Icon className="h-[17px] w-[17px] text-[#71717A] group-focus-within:text-[#A78BFA] transition-colors duration-150" />
+            </div>
+          )}
+          <input
+            ref={ref}
+            id={id}
+            type={inputType}
+            className={`w-full bg-[#1F1F26] border border-white/10 rounded-[8px] px-3.5 py-2.5 text-[#F4F4F5] text-sm placeholder-[#71717A] focus:outline-none focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 transition-[border-color,box-shadow] duration-150 hover:border-white/15 disabled:opacity-50 disabled:cursor-not-allowed ${
+              Icon ? 'pl-10' : ''
+            } ${isPassword ? 'pr-10' : ''} ${
+              error ? 'border-[#F87171]/60 focus:border-[#F87171] focus:ring-[#F87171]/20' : ''
+            } ${className}`}
+            {...props}
+          />
+          {isPassword && (
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#71717A] hover:text-[#F4F4F5] transition-colors"
+              tabIndex={-1}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? (
+                <HiEyeOff className="h-[17px] w-[17px]" />
+              ) : (
+                <HiEye className="h-[17px] w-[17px]" />
+              )}
+            </button>
+          )}
+        </div>
+        {hint && !error && <p className="mt-1.5 text-xs text-[#71717A]">{hint}</p>}
+        {error && <p className="mt-1.5 text-xs text-[#F87171] font-medium">{error}</p>}
       </div>
-      {error && <p className="mt-1.5 text-[13px] text-[#EF4444] font-medium">{error}</p>}
-    </div>
-  );
-});
+    );
+  }
+);
 
 Input.displayName = 'Input';
 export default Input;

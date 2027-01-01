@@ -1,248 +1,368 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { HiSparkles, HiLockClosed, HiUsers, HiLightningBolt, HiSupport, HiPaperAirplane, HiCollection, HiArrowRight } from 'react-icons/hi';
-import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
-import HeroSection from '../../components/common/HeroSection';
-import CategoryFilter from '../../components/common/CategoryFilter';
-import ProductCard from '../../components/cards/ProductCard';
-import Pagination from '../../components/ui/Pagination';
-import { useProducts } from '../../hooks/useProducts';
-import Spinner from '../../components/ui/Spinner';
+import {
+  HiArrowRight,
+  HiCheckCircle,
+  HiDocumentDownload,
+  HiKey,
+  HiLink,
+  HiShieldCheck,
+} from 'react-icons/hi';
 import Button from '../../components/ui/Button';
+import SearchBar from '../../components/ui/SearchBar';
+import ProductCard from '../../components/cards/ProductCard';
+import BundleCard from '../../components/cards/BundleCard';
+import { CardSkeleton } from '../../components/ui/Skeleton';
+import { useProducts } from '../../hooks/useProducts';
 import { getPublicStats } from '../../services/public.service';
-import { SpotlightCard, CountUp } from '../../components/reactbits';
+import api from '../../services/api';
+import { getCategoryMeta, PLANNED_SERVICES } from '../../utils/catalog';
+
+const HERO_PREVIEW_TIERS = [
+  { id: '1_week', label: '1 Week', note: '7 days UTC · Instant activation' },
+  { id: '1_month', label: '1 Month', note: '1 calendar month · Full updates' },
+  { id: 'lifetime', label: 'Lifetime', note: 'Perpetual entitlement · No renewal' },
+];
 
 const Home = () => {
   const navigate = useNavigate();
-  const [page, setPage] = useState(1);
-  const productSectionRef = useRef(null);
+  const [previewTier, setPreviewTier] = useState('1_month');
 
-  // Fetch paginated products directly for the home page showcase (newest first)
-  const { data: productsData, isLoading } = useProducts(`page=${page}&limit=12&sort=createdAt_desc`);
+  const { data: productsData, isLoading: productsLoading } = useProducts(
+    'page=1&limit=8&sort=createdAt_desc'
+  );
 
-  const { data: stats } = useQuery({
-    queryKey: ['publicStats'],
-    queryFn: async () => {
-      const response = await getPublicStats();
-      return response.data;
-    },
+  const { data: bundlesRes, isLoading: bundlesLoading } = useQuery({
+    queryKey: ['homeBundles'],
+    queryFn: async () => await api.get('/bundles?page=1&limit=3'),
   });
 
-  const rawUserCount = stats?.totalUsers !== undefined ? stats.totalUsers : 4;
+  const { data: statsRes } = useQuery({
+    queryKey: ['publicStats'],
+    queryFn: async () => await getPublicStats(),
+  });
 
-  const handleSearch = (query) => {
-    navigate(`/search?q=${encodeURIComponent(query)}`);
-  };
+  const featuredProducts = (productsData?.data || []).slice(0, 8);
+  const featuredBundles = (bundlesRes?.data || []).slice(0, 3);
+  const categoryMap = statsRes?.data?.categories || {};
 
-  const handleCategorySelect = (cat) => {
-    if (cat) {
-      navigate(`/products?category=${cat}`);
-    }
-  };
+  const activeCategories = Object.entries(categoryMap)
+    .filter(([slug, count]) => slug !== 'bundles' && Number(count) > 0)
+    .map(([slug, count]) => ({
+      ...getCategoryMeta(slug),
+      count: Number(count),
+    }));
 
-  const handlePageChange = (newPage) => {
-    setPage(newPage);
-    if (productSectionRef.current) {
-      const yOffset = -90;
-      const y = productSectionRef.current.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-  };
+  const selectedTierMeta =
+    HERO_PREVIEW_TIERS.find((t) => t.id === previewTier) || HERO_PREVIEW_TIERS[1];
 
   return (
-    <div className="bg-[#FAFBFF]">
-      {/* Hero Section */}
-      <HeroSection onSearch={handleSearch} />
+    <div className="bg-[#0F0F12] text-[#F4F4F5]">
+      {/* Hero Section — Asymmetric Two-Column Workbench Layout */}
+      <section className="border-b border-white/[0.08] bg-[#0A0A0C]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Copy & Primary Actions */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] bg-[#16161A] border border-white/[0.08] text-xs font-mono text-[#A1A1AA]">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span>Direct-to-consumer digital store</span>
+              </div>
 
-      {/* Explore Top Categories */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-16">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#5B4BFF]/10 text-[#5B4BFF] mb-2">
-              <HiSparkles className="w-3.5 h-3.5" />
-              <span>Curated Ecosystem</span>
+              <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#F4F4F5] max-w-2xl">
+                Company-curated software, developer tooling, and digital assets
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#A1A1AA] max-w-xl leading-relaxed">
+                Purchase verified digital products directly from StreamKart with configurable access durations, encrypted license allocation, and private Cloudflare R2 file delivery.
+              </p>
+
+              <div className="max-w-lg pt-1">
+                <SearchBar
+                  onSearch={(q) => navigate(`/search?q=${encodeURIComponent(q)}`)}
+                  placeholder="Search software, developer tools, AI utilities"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link to="/products">
+                  <Button size="lg" variant="primary">
+                    <span>Browse catalog</span>
+                    <HiArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+                <Link to="/bundles">
+                  <Button size="lg" variant="secondary">
+                    Explore bundles
+                  </Button>
+                </Link>
+              </div>
             </div>
-            <h2 className="text-[26px] sm:text-[32px] font-extrabold text-[#0F172A] tracking-[-0.03em]">
-              Explore Top Categories
-            </h2>
-            <p className="text-[#64748B] text-sm mt-1">
-              Select a category to browse specialized verified subscriptions
+
+            {/* Right Realistic Product & Fulfilment Inspector Moment */}
+            <div className="lg:col-span-5">
+              <div className="bg-[#16161A] border border-white/[0.1] rounded-[16px] p-5 sm:p-6 space-y-5">
+                <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+                  <div>
+                    <p className="text-xs font-mono text-[#71717A]">Fulfilment architecture</p>
+                    <p className="text-sm font-semibold text-[#F4F4F5] mt-0.5">
+                      Automated Entitlement Preview
+                    </p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-[4px] bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-[11px] font-mono">
+                    Verified flow
+                  </span>
+                </div>
+
+                {/* Interactive Tier Selector */}
+                <div className="space-y-2">
+                  <span className="text-xs text-[#A1A1AA] block">Access duration model</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {HERO_PREVIEW_TIERS.map((tier) => {
+                      const active = previewTier === tier.id;
+                      return (
+                        <button
+                          key={tier.id}
+                          type="button"
+                          onClick={() => setPreviewTier(tier.id)}
+                          className={`py-2 px-3 rounded-[8px] border text-xs font-mono transition-colors text-left ${
+                            active
+                              ? 'bg-[#7C3AED]/15 border-[#8B5CF6] text-[#F4F4F5]'
+                              : 'bg-[#1F1F26] border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F5]'
+                          }`}
+                        >
+                          {tier.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs font-mono text-[#71717A] pt-1">{selectedTierMeta.note}</p>
+                </div>
+
+                {/* Delivery Pipelines Table */}
+                <div className="divide-y divide-white/[0.06] border border-white/[0.08] rounded-[10px] bg-[#0F0F12] text-xs">
+                  <div className="flex items-center justify-between px-3.5 py-2.5">
+                    <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
+                      <HiDocumentDownload className="w-4 h-4 text-[#A78BFA]" />
+                      Digital File
+                    </span>
+                    <span className="font-mono text-[#71717A]">120s R2 presigned URL</span>
+                  </div>
+                  <div className="flex items-center justify-between px-3.5 py-2.5">
+                    <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
+                      <HiKey className="w-4 h-4 text-[#A78BFA]" />
+                      License Key
+                    </span>
+                    <span className="font-mono text-[#71717A]">AES-256-GCM encrypted</span>
+                  </div>
+                  <div className="flex items-center justify-between px-3.5 py-2.5">
+                    <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
+                      <HiLink className="w-4 h-4 text-[#A78BFA]" />
+                      Hosted Link
+                    </span>
+                    <span className="font-mono text-[#71717A]">Owner-gated HTTPS access</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Digital Products */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 className="text-2xl font-semibold text-[#F4F4F5]">Featured products</h2>
+            <p className="text-sm text-[#A1A1AA] mt-1">
+              Recently published tools, templates, and software licenses from the catalog.
             </p>
           </div>
           <Link
             to="/products"
-            className="text-[13px] sm:text-[14px] font-bold text-[#5B4BFF] hover:text-[#4F3FE8] transition-colors flex items-center gap-1.5 shrink-0 group"
+            className="text-sm font-medium text-[#A78BFA] hover:text-[#C4B5FD] inline-flex items-center gap-1.5"
           >
-            <span>View all categories</span>
-            <HiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            <span>View all products</span>
+            <HiArrowRight className="w-4 h-4" />
           </Link>
         </div>
-        <CategoryFilter selected="" onSelect={handleCategorySelect} variant="cards" />
-      </section>
 
-      {/* All Products Showcase with Pagination */}
-      <section ref={productSectionRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-          <div>
-            <h2 className="text-[26px] sm:text-[32px] font-extrabold text-[#0F172A] tracking-[-0.03em] flex items-center gap-2">
-              All Subscriptions & Products <HiSparkles className="text-[#A855F7] w-6 h-6" />
-            </h2>
-            <p className="text-[#64748B] text-sm mt-1">
-              Discover, compare and subscribe to all available premium digital subscriptions
+        {productsLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[1, 2, 3, 4].map((n) => (
+              <CardSkeleton key={n} />
+            ))}
+          </div>
+        ) : featuredProducts.length === 0 ? (
+          <div className="bg-[#16161A] border border-white/[0.08] rounded-[12px] p-10 text-center">
+            <p className="text-sm text-[#A1A1AA]">
+              No active products have been published yet. Configure products in the Admin Console.
             </p>
-          </div>
-          {productsData?.pagination?.total > 0 && (
-            <div className="inline-flex items-center gap-1.5 bg-white border border-[#5B4BFF]/20 text-[#5B4BFF] shadow-xs px-4 py-1.5 rounded-full text-xs font-extrabold self-start sm:self-auto">
-              <HiCollection className="w-4 h-4" />
-              <span>{productsData.pagination.total} Available Subscriptions</span>
-            </div>
-          )}
-        </div>
-
-        {/* Product Grid */}
-        {isLoading ? (
-          <div className="flex justify-center items-center py-24 min-h-[300px]">
-            <Spinner size="lg" />
-          </div>
-        ) : productsData?.data?.length > 0 ? (
-          <div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {productsData.data.map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
-            </div>
-
-            {/* Pagination */}
-            {productsData?.pagination?.pages > 1 && (
-              <div className="mt-14 flex flex-col items-center border-t border-slate-200/80 pt-8">
-                <Pagination
-                  currentPage={productsData.pagination.page}
-                  totalPages={productsData.pagination.pages}
-                  onPageChange={handlePageChange}
-                />
-              </div>
-            )}
           </div>
         ) : (
-          <div className="text-center py-20 bg-white border border-slate-200 rounded-[28px] shadow-[0_4px_20px_rgba(0,0,0,0.03)] mt-4 p-8">
-            <div className="h-16 w-16 bg-[#EEF2FF] rounded-[20px] flex items-center justify-center mx-auto mb-5 text-[#5B4BFF]">
-              <span className="text-3xl">📦</span>
-            </div>
-            <h3 className="text-xl font-extrabold text-[#0F172A] mb-2">No products available yet</h3>
-            <p className="text-[#64748B] text-[15px] mb-6 max-w-md mx-auto">
-              Be the first one to start selling premium digital subscriptions on our platform.
-            </p>
-            <Link to="/register">
-              <Button size="lg" className="shadow-[0_4px_14px_rgba(91,75,255,0.3)]">Become a Seller</Button>
-            </Link>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
           </div>
         )}
       </section>
 
-      {/* Value Propositions / Trust Signals Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <SpotlightCard className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="w-13 h-13 rounded-[18px] bg-indigo-50 border border-indigo-100 text-[#5B4BFF] flex items-center justify-center flex-shrink-0 shadow-xs">
-                <HiLockClosed className="w-6 h-6" />
-              </div>
+      {/* Browse by Active Categories */}
+      {activeCategories.length > 0 && (
+        <section className="border-y border-white/[0.08] bg-[#0A0A0C]">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
-                <h4 className="text-[15px] font-extrabold text-[#0F172A] mb-1">100% Secure Payments</h4>
-                <p className="text-[12px] text-[#64748B] leading-snug">Bank-grade encryption and escrow protection.</p>
+                <h2 className="text-2xl font-semibold text-[#F4F4F5]">Browse by category</h2>
+                <p className="text-sm text-[#A1A1AA] mt-1">
+                  Showing active catalog categories populated by administrators.
+                </p>
               </div>
+              <Link
+                to="/categories"
+                className="text-sm font-medium text-[#A78BFA] hover:text-[#C4B5FD] inline-flex items-center gap-1.5"
+              >
+                <span>All categories</span>
+                <HiArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-          </SpotlightCard>
 
-          <SpotlightCard className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="w-13 h-13 rounded-[18px] bg-purple-50 border border-purple-100 text-[#7C3AED] flex items-center justify-center flex-shrink-0 shadow-xs">
-                <HiUsers className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="text-[15px] font-extrabold text-[#0F172A] mb-1">
-                  <CountUp to={rawUserCount} duration={2} suffix="+" /> Trusted Users
-                </h4>
-                <p className="text-[12px] text-[#64748B] leading-snug">Empowering verified buyers & sellers worldwide.</p>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {activeCategories.map((cat) => (
+                <Link
+                  key={cat.value}
+                  to={`/categories/${cat.value}`}
+                  className="bg-[#16161A] border border-white/[0.08] hover:border-[#8B5CF6]/50 rounded-[12px] p-4 flex items-center justify-between gap-4 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#F4F4F5] truncate">{cat.label}</p>
+                    <p className="text-xs text-[#71717A] truncate mt-0.5">{cat.description}</p>
+                  </div>
+                  <span className="font-mono sk-tabular text-xs px-2.5 py-1 rounded-[6px] bg-[#1F1F26] border border-white/[0.08] text-[#A1A1AA] flex-shrink-0">
+                    {cat.count}
+                  </span>
+                </Link>
+              ))}
             </div>
-          </SpotlightCard>
+          </div>
+        </section>
+      )}
 
-          <SpotlightCard className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="w-13 h-13 rounded-[18px] bg-amber-50 border border-amber-100 text-amber-500 flex items-center justify-center flex-shrink-0 shadow-xs">
-                <HiLightningBolt className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="text-[15px] font-extrabold text-[#0F172A] mb-1">Instant Delivery</h4>
-                <p className="text-[12px] text-[#64748B] leading-snug">Automated credential access immediately after checkout.</p>
-              </div>
+      {/* Curated Bundles */}
+      {(bundlesLoading || featuredBundles.length > 0) && (
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <h2 className="text-2xl font-semibold text-[#F4F4F5]">Curated bundles</h2>
+              <p className="text-sm text-[#A1A1AA] mt-1">
+                Multi-product toolkits packaged with unified duration access.
+              </p>
             </div>
-          </SpotlightCard>
+            <Link
+              to="/bundles"
+              className="text-sm font-medium text-[#A78BFA] hover:text-[#C4B5FD] inline-flex items-center gap-1.5"
+            >
+              <span>View all bundles</span>
+              <HiArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
 
-          <SpotlightCard className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="w-13 h-13 rounded-[18px] bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-xs">
-                <HiSupport className="w-6 h-6" />
+          {bundlesLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {[1, 2, 3].map((n) => (
+                <CardSkeleton key={n} />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {featuredBundles.map((bundle) => (
+                <BundleCard key={bundle._id} bundle={bundle} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Platform Standards & Why StreamKart */}
+      <section className="border-t border-white/[0.08] bg-[#0A0A0C]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-5">
+              <h2 className="text-2xl font-semibold text-[#F4F4F5]">
+                Built for direct digital commerce
+              </h2>
+              <p className="text-sm text-[#A1A1AA] mt-2 leading-relaxed">
+                Every product in the store is managed, priced, and fulfilled directly by StreamKart—eliminating unreliable third-party listings.
+              </p>
+            </div>
+
+            <div className="lg:col-span-7 divide-y divide-white/[0.08] border border-white/[0.08] rounded-[12px] bg-[#16161A]">
+              <div className="p-5 flex items-start gap-3.5">
+                <HiShieldCheck className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-sm font-semibold text-[#F4F4F5]">
+                    Verified Razorpay payment activation
+                  </h3>
+                  <p className="text-xs text-[#A1A1AA] mt-1 leading-relaxed">
+                    Access unlocks atomically only after HMAC-SHA256 server signature and webhook confirmation.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h4 className="text-[15px] font-extrabold text-[#0F172A] mb-1">24/7 Dedicated Support</h4>
-                <p className="text-[12px] text-[#64748B] leading-snug">Direct ticket resolution & seller dispute guarantee.</p>
+              <div className="p-5 flex items-start gap-3.5">
+                <HiCheckCircle className="w-5 h-5 text-[#A78BFA] flex-shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-sm font-semibold text-[#F4F4F5]">
+                    Clear duration & access rules
+                  </h3>
+                  <p className="text-xs text-[#A1A1AA] mt-1 leading-relaxed">
+                    Select 1 Week, 1 Calendar Month, or Lifetime passes where configured, tracked accurately in UTC inside My Library.
+                  </p>
+                </div>
+              </div>
+              <div className="p-5 flex items-start gap-3.5">
+                <HiDocumentDownload className="w-5 h-5 text-[#A1A1AA] flex-shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-sm font-semibold text-[#F4F4F5]">
+                    Private storage and encrypted keys
+                  </h3>
+                  <p className="text-xs text-[#A1A1AA] mt-1 leading-relaxed">
+                    Files stream via short-lived Cloudflare R2 signed URLs and license keys stay encrypted at rest until customer reveal.
+                  </p>
+                </div>
               </div>
             </div>
-          </SpotlightCard>
+          </div>
         </div>
       </section>
 
-      {/* Newsletter CTA */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-        <div className="relative bg-white border border-slate-200/90 rounded-[32px] p-8 md:p-14 overflow-hidden shadow-[0_20px_50px_rgba(91,75,255,0.08)]">
-          {/* Subtle Background Gradient */}
-          <div className="absolute top-0 right-0 w-2/3 h-full bg-gradient-to-l from-[#F3F1FF] via-[#EDE9FE]/40 to-transparent pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
-            <div className="flex items-center gap-8 w-full md:w-auto">
-              <div className="hidden sm:block relative w-32 h-32 flex-shrink-0">
-                <motion.div 
-                   animate={{ y: [-6, 6, -6], rotate: [-8, -4, -8] }}
-                   transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                   className="absolute inset-0 bg-gradient-to-br from-[#5B4BFF] to-[#7C3AED] rounded-[24px] flex items-center justify-center text-white text-5xl shadow-[0_12px_32px_rgba(91,75,255,0.35)]"
-                >
-                  <HiPaperAirplane className="w-12 h-12 text-white transform -rotate-45" />
-                </motion.div>
-                <div className="absolute -top-4 -right-4 w-12 h-12 bg-[#A855F7] rounded-full blur-[24px] opacity-50" />
-              </div>
-              <div>
-                <div className="inline-flex items-center gap-1 text-xs font-extrabold text-[#5B4BFF] uppercase tracking-wider mb-2">
-                  <HiSparkles className="w-3.5 h-3.5" />
-                  <span>Stay Informed</span>
-                </div>
-                <h3 className="text-[28px] sm:text-[34px] font-extrabold text-[#0F172A] mb-2 tracking-tight">
-                  Stay ahead with exclusive deals
-                </h3>
-                <p className="text-[#64748B] text-[15px] sm:text-[16px] max-w-md">
-                  Subscribe to receive drop alerts, subscriber bundles, and exclusive promo codes.
-                </p>
-              </div>
+      {/* Upcoming Services Preview */}
+      <section className="border-t border-white/[0.08] bg-[#0F0F12]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
+          <div className="bg-[#16161A] border border-white/[0.08] rounded-[12px] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <span className="inline-block text-xs font-mono text-[#A78BFA]">
+                Upcoming business vertical
+              </span>
+              <h2 className="text-xl font-semibold text-[#F4F4F5]">
+                Custom engineering, AI integration, and UI/UX services
+              </h2>
+              <p className="text-sm text-[#A1A1AA]">
+                Alongside off-the-shelf digital tools, StreamKart is preparing structured engineering engagements across {PLANNED_SERVICES.slice(0, 4).map((s) => s.title).join(', ')}, and custom software builds.
+              </p>
             </div>
-
-            <div className="w-full md:w-auto flex-1 max-w-md">
-              <form 
-                onSubmit={(e) => { e.preventDefault(); }} 
-                className="flex flex-col sm:flex-row bg-[#F8FAFC] p-1.5 rounded-[20px] border border-slate-200/90 shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] focus-within:ring-[3px] focus-within:ring-[#5B4BFF]/15 focus-within:border-[#5B4BFF] transition-all gap-2 sm:gap-0"
-              >
-                <input 
-                  type="email" 
-                  placeholder="Enter your email address" 
-                  className="w-full bg-transparent border-none px-4 sm:px-5 py-3 sm:py-0 text-[15px] text-[#0F172A] placeholder-[#94A3B8] focus:ring-0 outline-none"
-                  required
-                />
-                <Button type="submit" size="lg" className="w-full sm:w-auto px-8 rounded-[16px] shadow-[0_4px_14px_rgba(91,75,255,0.3)] flex items-center justify-center gap-2 flex-shrink-0">
-                  <span>Subscribe</span>
-                  <HiPaperAirplane className="w-4 h-4 rotate-90" />
+            <div className="flex flex-wrap gap-3 flex-shrink-0">
+              <Link to="/services">
+                <Button variant="secondary" size="md">
+                  Explore planned services
                 </Button>
-              </form>
+              </Link>
+              <Link to="/contact">
+                <Button variant="primary" size="md">
+                  Contact team
+                </Button>
+              </Link>
             </div>
           </div>
         </div>

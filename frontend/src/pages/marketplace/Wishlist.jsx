@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
-import { HiOutlineHeart, HiOutlineShoppingCart } from 'react-icons/hi';
+import { HiOutlineHeart, HiOutlineShoppingCart, HiOutlineTrash } from 'react-icons/hi';
 import useWishlistStore from '../../store/wishlistStore';
 import useCartStore from '../../store/cartStore';
 import Button from '../../components/ui/Button';
+import EmptyState from '../../components/ui/EmptyState';
+import Badge from '../../components/ui/Badge';
+import { DURATION_OPTIONS_META, getCategoryLabel, resolveProductDisplayPricing } from '../../utils/catalog';
 import toast from 'react-hot-toast';
 
 const Wishlist = () => {
@@ -10,76 +13,121 @@ const Wishlist = () => {
   const { addItem } = useCartStore();
 
   const handleAddToCart = (product) => {
-    addItem(product);
+    const isBundle = Boolean(product.bundlePrice || product.includedProducts);
+    const pricing = resolveProductDisplayPricing(product);
+    addItem({
+      ...product,
+      type: isBundle ? 'bundle' : 'product',
+      price: pricing.price,
+      selectedDuration: pricing.defaultOption?.durationType,
+      deliveryType: pricing.defaultOption?.deliveryType || product.deliveryType,
+    });
     removeItem(product._id);
-    toast.success('Moved to cart!');
+    toast.success('Moved to cart');
   };
 
   if (items.length === 0) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-4 animate-scaleIn">
-        <div className="relative mb-6">
-          <div className="absolute inset-0 bg-[#5B4BFF]/10 rounded-full blur-[20px] animate-pulse" />
-          <div className="relative h-28 w-28 bg-white border border-[#E2E8F0] rounded-full flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.06)]">
-            <HiOutlineHeart className="w-12 h-12 text-[#94A3B8]" />
-          </div>
-        </div>
-        <h2 className="text-[28px] font-extrabold text-[#0F172A] mb-2 tracking-[-0.02em]">Your wishlist is empty</h2>
-        <p className="text-[#64748B] text-[15px] mb-8 max-w-sm text-center leading-relaxed">Save premium digital subscriptions you love here and buy them later.</p>
-        <Link to="/products">
-          <Button size="lg" className="px-8 shadow-[0_4px_14px_rgba(91,75,255,0.3)]">Explore Marketplace</Button>
-        </Link>
+      <div className="min-h-[70vh] flex items-center justify-center p-4">
+        <EmptyState
+          icon={HiOutlineHeart}
+          title="Your wishlist is empty"
+          description="Bookmark digital products and curated bundles you want to purchase later."
+          action={
+            <Link to="/products">
+              <Button size="lg">Browse Catalog</Button>
+            </Link>
+          }
+          className="max-w-lg w-full"
+        />
       </div>
     );
   }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-[32px] font-extrabold text-[#0F172A] mb-8 tracking-[-0.02em]">My Wishlist</h1>
+      <div className="flex items-end justify-between pb-6 mb-8 border-b border-white/[0.08]">
+        <div>
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1.5">Saved Items</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">My Wishlist</h1>
+        </div>
+        <span className="text-xs font-mono text-[#A1A1AA] tabular-nums">{items.length} saved</span>
+      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {items.map((product) => (
-          <div key={product._id} className="bg-white border border-[#E2E8F0] rounded-[24px] overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.08)] transition-all duration-300 group flex flex-col h-full hover:border-[#CBD5E1]">
-            <div className="relative aspect-video bg-[#F8FAFC] overflow-hidden border-b border-[#F1F5F9]">
-              {product.logo || product.thumbnail ? (
-                <img src={product.logo || product.thumbnail} alt={product.title} className="w-full h-full object-cover p-2 transition-transform duration-500 group-hover:scale-105" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#5B4BFF]/5 to-[#7C3AED]/5 text-[#5B4BFF] text-5xl font-extrabold">
-                  {product.title?.charAt(0)}
-                </div>
-              )}
-              
-              <button 
-                onClick={() => removeItem(product._id)}
-                className="absolute top-4 right-4 p-2.5 bg-white/90 backdrop-blur-md rounded-full text-pink-500 hover:bg-[#FEF2F2] hover:text-[#DC2626] transition-colors shadow-sm"
-                title="Remove from wishlist"
-              >
-                <HiOutlineHeart className="w-[18px] h-[18px] fill-current" />
-              </button>
-            </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        {items.map((product) => {
+          const isBundle = Boolean(product.bundlePrice || product.includedProducts);
+          const pricing = resolveProductDisplayPricing(product);
+          const imgSrc = product.logo || product.thumbnail || product.images?.[0];
 
-            <div className="p-6 flex flex-col flex-1">
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <Link to={product.bundlePrice ? `/bundles/${product._id}` : `/products/${product._id}`}>
-                  <h3 className="font-bold text-[#0F172A] text-[17px] hover:text-[#5B4BFF] transition-colors line-clamp-1">{product.title}</h3>
-                </Link>
-                <span className="font-extrabold text-[#0F172A] shrink-0 text-[17px]">₹{(product.price || product.bundlePrice || 0).toLocaleString()}</span>
-              </div>
-              
-              <p className="text-[13px] text-[#64748B] line-clamp-2 mb-6">{product.description}</p>
-              
-              <div className="mt-auto pt-5 flex gap-2 border-t border-[#F1F5F9]">
-                <Button 
-                  variant="outline" 
-                  className="w-full flex items-center justify-center gap-2 py-2"
-                  onClick={() => handleAddToCart(product)}
+          return (
+            <div
+              key={product._id}
+              className="bg-[#16161A] border border-white/[0.08] hover:border-white/[0.16] rounded-xl overflow-hidden flex flex-col transition-colors"
+            >
+              <div className="relative aspect-[16/10] bg-[#0F0F12] border-b border-white/[0.06] overflow-hidden">
+                {imgSrc ? (
+                  <img src={imgSrc} alt={product.title} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-[#8B5CF6] text-3xl font-bold font-mono">
+                    {product.title?.charAt(0)}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => removeItem(product._id)}
+                  aria-label="Remove from wishlist"
+                  className="absolute top-3 right-3 p-2 bg-[#0A0A0C]/85 border border-white/[0.1] rounded-lg text-[#A1A1AA] hover:text-[#EF4444] transition-colors"
                 >
-                  <HiOutlineShoppingCart className="w-[18px] h-[18px]" /> Move to Cart
-                </Button>
+                  <HiOutlineTrash className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 flex flex-col flex-1">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[#71717A]">
+                    {isBundle ? 'Bundle' : getCategoryLabel(product.category)}
+                  </span>
+                  {pricing.defaultOption?.durationType && (
+                    <Badge variant="neutral" size="sm">
+                      {DURATION_OPTIONS_META[pricing.defaultOption.durationType]?.shortLabel || 'Access'}
+                    </Badge>
+                  )}
+                </div>
+
+                <Link
+                  to={isBundle ? `/bundles/${product._id}` : `/products/${product._id}`}
+                  className="font-semibold text-[#F4F4F5] text-base hover:text-[#A78BFA] transition-colors line-clamp-1 mb-1.5"
+                >
+                  {product.title}
+                </Link>
+
+                <p className="text-xs text-[#A1A1AA] line-clamp-2 mb-4 flex-1">
+                  {product.shortDescription || product.description}
+                </p>
+
+                <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xs text-[#71717A] block">
+                      {pricing.optionCount > 1 ? 'From' : 'Price'}
+                    </span>
+                    <span className="text-base font-bold text-[#F4F4F5] font-mono tabular-nums">
+                      ₹{pricing.price.toLocaleString()}
+                    </span>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleAddToCart(product)}
+                  >
+                    <HiOutlineShoppingCart className="w-4 h-4" /> Move to Cart
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

@@ -1,16 +1,20 @@
 const Badge = ({ children, variant = 'default', className = '' }) => {
   const variants = {
-    default: 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]',
-    success: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
-    warning: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
-    danger: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
-    info: 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]',
-    primary: 'bg-[#EEF2FF] text-[#5B4BFF] border-[#C7D2FE]',
-    verified: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
+    default: 'bg-[#1F1F26] text-[#A1A1AA] border-white/10',
+    success: 'bg-emerald-500/12 text-emerald-400 border-emerald-500/25',
+    warning: 'bg-amber-500/12 text-amber-300 border-amber-500/25',
+    danger: 'bg-rose-500/12 text-rose-400 border-rose-500/25',
+    info: 'bg-sky-500/12 text-sky-300 border-sky-500/25',
+    primary: 'bg-[#7C3AED]/15 text-[#C4B5FD] border-[#7C3AED]/35',
+    verified: 'bg-emerald-500/12 text-emerald-400 border-emerald-500/25',
   };
 
   return (
-    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition-colors ${variants[variant]} ${className}`}>
+    <span
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-[11px] font-medium border ${
+        variants[variant] || variants.default
+      } ${className}`}
+    >
       {children}
     </span>
   );

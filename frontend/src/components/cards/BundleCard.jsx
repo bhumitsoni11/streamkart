@@ -1,107 +1,146 @@
 import { Link } from 'react-router-dom';
 import { HiHeart, HiOutlineHeart, HiShoppingCart } from 'react-icons/hi';
-import Badge from '../ui/Badge';
 import useCart from '../../hooks/useCart';
 import useWishlistStore from '../../store/wishlistStore';
+import { DURATION_OPTIONS_META, getCategoryLabel } from '../../utils/catalog';
 
 const BundleCard = ({ bundle }) => {
   const { addToCart } = useCart();
   const { toggleItem, isInWishlist } = useWishlistStore();
   const liked = isInWishlist(bundle._id);
 
-  const productLogos = bundle.products?.map((p) => p.masterProduct?.imageUrl).filter(Boolean) || [];
+  const enabledOptions = Array.isArray(bundle.purchaseOptions)
+    ? bundle.purchaseOptions.filter((o) => o.enabled !== false)
+    : [];
+  const defaultOption =
+    enabledOptions.length > 0
+      ? enabledOptions.reduce((min, cur) => (Number(cur.price) < Number(min.price) ? cur : min), enabledOptions[0])
+      : null;
+
+  const displayPrice = defaultOption ? Number(defaultOption.price) : Number(bundle.bundlePrice || 0);
+  const originalPrice = defaultOption?.originalPrice
+    ? Number(defaultOption.originalPrice)
+    : Number(bundle.originalPrice || 0);
+  const hasRealSavings = originalPrice > displayPrice && displayPrice >= 0;
+  const savingsPercent = hasRealSavings ? Math.round(((originalPrice - displayPrice) / originalPrice) * 100) : 0;
+
+  const itemCount =
+    (Array.isArray(bundle.includedProducts) && bundle.includedProducts.length) ||
+    (Array.isArray(bundle.products) && bundle.products.length) ||
+    0;
+  const coverImage = bundle.thumbnail || bundle.images?.[0] || bundle.bannerImage || '';
+
+  const handleQuickAdd = (e) => {
+    e.preventDefault();
+    addToCart({
+      ...bundle,
+      type: 'bundle',
+      isBundle: true,
+      price: displayPrice,
+      ...(defaultOption ? { selectedDuration: defaultOption.durationType } : {}),
+    });
+  };
 
   return (
-    <div className="group bg-white border border-[#E2E8F0] rounded-[24px] overflow-hidden transition-all duration-300 hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.1)] hover:border-[#CBD5E1] flex flex-col p-4 relative">
-      <Link to={`/bundles/${bundle._id}`} className="block">
-        <div className="relative h-[180px] bg-[#F8FAFC] rounded-[16px] flex items-center justify-center overflow-hidden mb-5 group-hover:bg-[#EEF2FF] transition-colors duration-300">
-          <div className="flex items-center gap-4">
-            {productLogos[0] && (
-              <div className="w-[85px] h-[85px] bg-white rounded-[20px] shadow-sm flex items-center justify-center p-2.5 border border-[#E2E8F0] group-hover:scale-105 transition-transform duration-300">
-                <img
-                  src={productLogos[0]}
-                  loading="lazy"
-                  decoding="async"
-                  alt="Bundle item"
-                  className="w-full h-full object-contain drop-shadow-sm"
-                />
-              </div>
-            )}
-            {productLogos.length > 1 && (
-              <span className="text-[#94A3B8] font-extrabold text-[28px] opacity-80">+</span>
-            )}
-            {productLogos[1] && (
-              <div className="w-[85px] h-[85px] bg-white rounded-[20px] shadow-sm flex items-center justify-center p-2.5 border border-[#E2E8F0] group-hover:scale-105 transition-transform duration-300">
-                <img
-                  src={productLogos[1]}
-                  loading="lazy"
-                  decoding="async"
-                  alt="Bundle item"
-                  className="w-full h-full object-contain drop-shadow-sm"
-                />
+    <div className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-5 flex flex-col transition-[border-color,background-color] duration-150 hover:border-white/[0.16] hover:bg-[#19191F]">
+      <div className="relative mb-4">
+        <Link to={`/bundles/${bundle._id}`} className="block">
+          <div className="h-44 rounded-[8px] bg-[#0F0F12] border border-white/[0.06] flex items-center justify-center overflow-hidden p-4">
+            {coverImage ? (
+              <img
+                src={coverImage}
+                alt={bundle.title}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover rounded-[6px]"
+              />
+            ) : (
+              <div className="text-center space-y-1">
+                <span className="text-xs font-mono text-[#A78BFA] block">Curated Bundle</span>
+                <span className="text-xl font-semibold text-[#F4F4F5]">
+                  {itemCount} Included Products
+                </span>
               </div>
             )}
           </div>
-        </div>
+        </Link>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            toggleItem(bundle);
+          }}
+          aria-label={liked ? 'Remove from wishlist' : 'Save to wishlist'}
+          className={`absolute top-2.5 right-2.5 h-8 w-8 rounded-[6px] bg-[#16161A]/90 border border-white/[0.1] flex items-center justify-center transition-colors ${
+            liked ? 'text-rose-400 border-rose-500/30' : 'text-[#71717A] hover:text-[#F4F4F5]'
+          }`}
+        >
+          {liked ? <HiHeart className="w-4 h-4" /> : <HiOutlineHeart className="w-4 h-4" />}
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <span className="text-[11px] font-medium text-[#71717A] truncate">
+          {getCategoryLabel(bundle.category)}
+        </span>
+        <span className="text-[11px] font-mono text-[#A1A1AA]">
+          {itemCount} {itemCount === 1 ? 'item' : 'items'}
+        </span>
+      </div>
+
+      <Link to={`/bundles/${bundle._id}`} className="block mb-1.5">
+        <h3 className="text-[15px] font-semibold text-[#F4F4F5] group-hover:text-[#C4B5FD] transition-colors line-clamp-1">
+          {bundle.title}
+        </h3>
       </Link>
 
-      {/* Badges and Actions */}
-      <div className="absolute top-7 right-7">
-        <div className="bg-[#EEF2FF] text-[#5B4BFF] px-2 py-1 rounded-[6px] text-[10px] font-bold tracking-wide flex items-center gap-1 border border-[#C7D2FE]">
-          🎁 BUNDLE
-        </div>
-      </div>
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          toggleItem(bundle);
-        }}
-        className={`absolute top-7 left-7 h-8 w-8 rounded-full flex items-center justify-center transition-all duration-200 ${
-          liked ? 'text-red-500' : 'text-[#94A3B8] hover:text-red-400'
-        }`}
-      >
-        {liked ? <HiHeart className="w-5 h-5" /> : <HiOutlineHeart className="w-5 h-5" />}
-      </button>
-
-      <div className="px-1 flex-1 flex flex-col">
-        <Link to={`/bundles/${bundle._id}`}>
-          <h3 className="text-[#0F172A] font-extrabold text-[16px] mb-1 group-hover:text-[#5B4BFF] transition-colors duration-200 line-clamp-1">
-            {bundle.title}
-          </h3>
-        </Link>
-        <p className="text-[#94A3B8] text-[12px] font-medium mb-3">
-          Includes {bundle.products?.length || 0} subscriptions
+      {bundle.description && (
+        <p className="text-xs text-[#A1A1AA] line-clamp-2 mb-3 leading-relaxed">
+          {bundle.description}
         </p>
+      )}
 
-        <div className="flex items-center gap-1.5 mb-4">
-          <span className="text-[#F59E0B] text-[14px]">★</span>
-          <span className="text-[13px] font-bold text-[#334155]">{(bundle.ratings || 0).toFixed(1)}</span>
-          <span className="text-[12px] font-medium text-[#94A3B8]">({bundle.totalReviews || 0})</span>
+      {enabledOptions.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {enabledOptions.map((opt) => (
+            <span
+              key={opt.durationType}
+              className="px-2 py-0.5 rounded-[4px] bg-[#1F1F26] border border-white/[0.08] text-[11px] font-mono text-[#A1A1AA]"
+            >
+              {DURATION_OPTIONS_META[opt.durationType]?.label || opt.durationType}
+            </span>
+          ))}
         </div>
+      )}
 
-        <div className="flex items-center justify-between mt-auto pt-1">
-          <div className="flex items-baseline gap-2">
-            <div className="flex items-baseline gap-1">
-              <span className="text-[18px] font-extrabold text-[#0F172A]">₹{bundle.bundlePrice}</span>
-              <span className="text-[12px] text-[#94A3B8] font-bold uppercase tracking-wider">
-                /{bundle.duration ? bundle.duration.replace(/^1 /i, '') : 'mo'}
+      <div className="mt-auto pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-[18px] font-semibold font-mono sk-tabular text-[#F4F4F5]">
+              ₹{displayPrice.toLocaleString('en-IN')}
+            </span>
+            {hasRealSavings && (
+              <span className="text-xs font-mono sk-tabular text-[#71717A] line-through">
+                ₹{originalPrice.toLocaleString('en-IN')}
               </span>
-            </div>
-            {bundle.originalPrice > bundle.bundlePrice && (
-              <span className="text-[13px] text-[#94A3B8] font-semibold line-through">₹{bundle.originalPrice}</span>
             )}
           </div>
-
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              addToCart({ ...bundle, isBundle: true });
-            }}
-            className="w-10 h-10 rounded-[12px] bg-[#5B4BFF] hover:bg-[#4F3FE8] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(91,75,255,0.3)] transition-all hover:scale-105 active:scale-95"
-          >
-            <HiShoppingCart className="w-5 h-5" />
-          </button>
+          {hasRealSavings && savingsPercent > 0 && (
+            <span className="text-[11px] font-mono text-emerald-400">
+              Save {savingsPercent}%
+            </span>
+          )}
         </div>
+
+        <button
+          type="button"
+          onClick={handleQuickAdd}
+          className="h-9 px-3 rounded-[8px] bg-[#1F1F26] hover:bg-[#7C3AED] text-[#F4F4F5] border border-white/10 hover:border-[#8B5CF6] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+        >
+          <HiShoppingCart className="w-3.5 h-3.5" />
+          <span>Add</span>
+        </button>
       </div>
     </div>
   );

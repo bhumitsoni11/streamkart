@@ -1,47 +1,56 @@
 import { useState } from 'react';
-import { HiSearch } from 'react-icons/hi';
+import { HiSearch, HiX } from 'react-icons/hi';
 import { useNavigate } from 'react-router-dom';
 
-const SearchBar = ({ onSearch, className = '' }) => {
-  const [query, setQuery] = useState('');
-  const [isFocused, setIsFocused] = useState(false);
+const SearchBar = ({
+  onSearch,
+  placeholder = 'Search products, tools, bundles',
+  initialValue = '',
+  className = '',
+  compact = false,
+}) => {
+  const [query, setQuery] = useState(initialValue);
   const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (query.trim()) {
-      if (onSearch) onSearch(query);
-      else navigate(`/search?q=${encodeURIComponent(query)}`);
-    }
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    if (onSearch) onSearch(trimmed);
+    else navigate(`/search?q=${encodeURIComponent(trimmed)}`);
   };
 
   return (
     <form onSubmit={handleSubmit} className={`relative ${className}`}>
-      <div className={`relative flex items-center bg-white border rounded-[14px] transition-all duration-300 ${isFocused ? 'border-[#5B4BFF] ring-[3px] ring-[#5B4BFF]/10 shadow-[0_4px_14px_rgba(91,75,255,0.08)]' : 'border-[#E2E8F0] shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-[#CBD5E1]'}`}>
-        <div className="pl-4 flex items-center">
-          <HiSearch className={`w-[18px] h-[18px] transition-colors duration-200 ${isFocused ? 'text-[#5B4BFF]' : 'text-[#94A3B8]'}`} />
-        </div>
+      <div className="flex items-center bg-[#1F1F26] border border-white/10 rounded-[8px] focus-within:border-[#8B5CF6] focus-within:ring-2 focus-within:ring-[#8B5CF6]/20 transition-[border-color,box-shadow] duration-150">
+        <span className="pl-3 text-[#71717A] flex items-center">
+          <HiSearch className="w-4 h-4" />
+        </span>
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          placeholder="Search subscriptions, services..."
-          className="flex-1 min-w-0 w-0 px-3 py-3 bg-transparent text-[#0F172A] text-sm placeholder-[#94A3B8] outline-none"
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className={`flex-1 min-w-0 bg-transparent px-2.5 text-[#F4F4F5] text-sm placeholder-[#71717A] focus:outline-none ${
+            compact ? 'h-9' : 'h-11'
+          }`}
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="mr-2 p-1 rounded-full text-[#94A3B8] hover:text-[#64748B] hover:bg-[#F1F5F9] transition-colors"
+            aria-label="Clear search"
+            className="p-1.5 text-[#71717A] hover:text-[#F4F4F5] transition-colors"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            <HiX className="w-4 h-4" />
           </button>
         )}
         <button
           type="submit"
-          className="mr-1.5 px-4 py-1.5 bg-[#5B4BFF] text-white text-sm font-semibold rounded-[10px] hover:bg-[#4F3FE8] transition-colors shadow-[0_1px_2px_rgba(91,75,255,0.3)] flex-shrink-0"
+          className={`mr-1 px-3.5 bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-medium rounded-[6px] transition-colors flex-shrink-0 ${
+            compact ? 'h-7' : 'h-9'
+          }`}
         >
           Search
         </button>

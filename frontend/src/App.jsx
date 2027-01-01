@@ -7,13 +7,14 @@ import { SocketProvider, useSocket } from './context/SocketContext';
 import EnablePushPrompt from './components/common/EnablePushPrompt';
 import { onForegroundMessage, requestNotificationPermission } from './firebase/messaging';
 import useAuthStore from './store/authStore';
+import useUiStore, { applyThemeToDocument } from './store/uiStore';
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000, // 5 minutes
+      staleTime: 5 * 60 * 1000,
     },
   },
 });
@@ -29,14 +30,17 @@ function NotificationListener({ children }) {
   const { socket } = useSocket();
 
   useEffect(() => {
-    // If user is authenticated and browser permission is granted, ensure token is registered
-    if (isAuthenticated && typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+    if (
+      isAuthenticated &&
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'granted'
+    ) {
       requestNotificationPermission().catch((err) => {
         console.warn('[FCM] Auto-register token error:', err);
       });
     }
 
-    // 1. Dual-Channel: Listen for real-time live notification events
     if (socket) {
       const handleNewNotification = (dbNotification) => {
         qc.invalidateQueries({ queryKey: ['notifications'] });
@@ -46,7 +50,6 @@ function NotificationListener({ children }) {
         const body = dbNotification.message || '';
         const actionUrl = dbNotification.actionUrl || '/notifications';
 
-        // Trigger native Windows Action Center notification pop-up
         if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.ready
@@ -68,7 +71,9 @@ function NotificationListener({ children }) {
                     icon: '/notification-icon.png',
                     requireInteraction: true,
                   });
-                } catch (e) {}
+                } catch {
+                  // Ignore unsupported browser notification contexts
+                }
               });
           }
         }
@@ -82,19 +87,15 @@ function NotificationListener({ children }) {
   }, [qc, isAuthenticated, socket]);
 
   useEffect(() => {
-    // 2. Listen for incoming foreground FCM notifications
     onForegroundMessage((payload) => {
       qc.invalidateQueries({ queryKey: ['notifications'] });
       qc.invalidateQueries({ queryKey: ['unreadCount'] });
 
       const type = payload.data?.type;
       if (type === 'NEW_ORDER' || type === 'ORDER_DELIVERED') {
-        qc.invalidateQueries({ queryKey: ['sellerOrders'] });
+        qc.invalidateQueries({ queryKey: ['myOrders'] });
         qc.invalidateQueries({ queryKey: ['orders'] });
-      }
-      if (type === 'NEW_MESSAGE') {
-        qc.invalidateQueries({ queryKey: ['chats'] });
-        qc.invalidateQueries({ queryKey: ['unreadChatsCount'] });
+        qc.invalidateQueries({ queryKey: ['myEntitlements'] });
       }
     });
   }, [qc]);
@@ -102,9 +103,33 @@ function NotificationListener({ children }) {
   return children;
 }
 
+function ThemeWatcher() {
+  const theme = useUiStore((s) => s.theme);
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    if (theme !== 'system' || typeof window === 'undefined' || !window.matchMedia) {
+      return undefined;
+    }
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = () => applyThemeToDocument('system');
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener(handleChange);
+  }, [theme]);
+
+  return null;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <ThemeWatcher />
       <AuthProvider>
         <SocketProvider>
           <NotificationListener>
@@ -115,13 +140,14 @@ function App() {
               toastOptions={{
                 duration: 4000,
                 style: {
-                  background: '#ffffff',
-                  color: '#0f172a',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '16px',
-                  boxShadow: '0 10px 30px rgba(91,75,255,0.12), 0 2px 8px rgba(0,0,0,0.06)',
-                  padding: '12px 16px',
-                  fontWeight: 600,
+                  background: 'var(--sk-card)',
+                  color: 'var(--sk-text)',
+                  border: '1px solid var(--sk-border-strong)',
+                  borderRadius: '10px',
+                  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)',
+                  padding: '10px 14px',
+                  fontSize: '13px',
+                  fontWeight: 500,
                 },
               }}
             />

@@ -1,7 +1,7 @@
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 
 const Pagination = ({ currentPage, totalPages, onPageChange }) => {
-  if (totalPages <= 1) return null;
+  if (!totalPages || totalPages <= 1) return null;
 
   const getPages = () => {
     const pages = [];
@@ -19,26 +19,32 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
   };
 
   return (
-    <nav className="flex items-center justify-center gap-1.5 py-4">
+    <nav aria-label="Pagination" className="flex items-center justify-center gap-1.5 py-4">
       <button
+        type="button"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="flex items-center justify-center h-9 w-9 rounded-[10px] text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200"
+        aria-label="Previous page"
+        className="flex items-center justify-center h-9 w-9 rounded-[8px] border border-white/[0.08] bg-[#16161A] text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1F1F26] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
       >
         <HiChevronLeft className="w-4 h-4" />
       </button>
 
       {getPages().map((page, i) =>
         page === '...' ? (
-          <span key={`dots-${i}`} className="flex items-center justify-center h-9 w-6 text-[#94A3B8] text-sm">…</span>
+          <span key={`dots-${i}`} className="flex items-center justify-center h-9 w-7 text-[#71717A] text-xs">
+            ...
+          </span>
         ) : (
           <button
+            type="button"
             key={page}
             onClick={() => onPageChange(page)}
-            className={`flex items-center justify-center h-9 min-w-[36px] rounded-[10px] text-sm font-semibold transition-all duration-200 ${
+            aria-current={page === currentPage ? 'page' : undefined}
+            className={`flex items-center justify-center h-9 min-w-[36px] px-2.5 rounded-[8px] text-xs font-mono sk-tabular border transition-colors ${
               page === currentPage
-                ? 'bg-[#5B4BFF] text-white shadow-[0_2px_8px_rgba(91,75,255,0.3)]'
-                : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                ? 'bg-[#7C3AED] text-white border-[#8B5CF6]'
+                : 'bg-[#16161A] border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1F1F26]'
             }`}
           >
             {page}
@@ -47,9 +53,11 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
       )}
 
       <button
+        type="button"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="flex items-center justify-center h-9 w-9 rounded-[10px] text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200"
+        aria-label="Next page"
+        className="flex items-center justify-center h-9 w-9 rounded-[8px] border border-white/[0.08] bg-[#16161A] text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1F1F26] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
       >
         <HiChevronRight className="w-4 h-4" />
       </button>

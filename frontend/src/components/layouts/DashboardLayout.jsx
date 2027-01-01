@@ -1,35 +1,18 @@
-import { useOutlet, useLocation, ScrollRestoration } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useOutlet, ScrollRestoration } from 'react-router-dom';
 import Navbar from '../common/Navbar';
 import Sidebar from '../common/Sidebar';
-
 import PaymentApprovalHandler from '../../components/PaymentApprovalHandler';
 
 const DashboardLayout = () => {
-  const location = useLocation();
   const outlet = useOutlet();
-  
-  const isChatsPage = location.pathname.startsWith('/dashboard/chats');
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-[#0F0F12] text-[#F4F4F5]">
       <Navbar />
       <PaymentApprovalHandler />
-      {!isChatsPage && <Sidebar />}
-      <main className={`pt-16 min-h-screen overflow-x-hidden ${isChatsPage ? '' : 'lg:pl-[240px]'}`}>
-        <div className="p-4 sm:p-5 lg:p-8">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-            >
-              {outlet}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+      <Sidebar />
+      <main className="pt-[72px] min-h-screen overflow-x-hidden lg:pl-[256px]">
+        <div className="max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">{outlet}</div>
       </main>
       <ScrollRestoration />
     </div>
