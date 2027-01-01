@@ -4,20 +4,27 @@ import Button from '../../components/ui/Button';
 
 const PaymentCancel = () => {
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-gray-50 px-4">
-      <div className="bg-white border border-[#E2E8F0] rounded-[24px] p-10 max-w-md w-full text-center shadow-sm">
-        <div className="h-20 w-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
-          <HiExclamationCircle className="w-10 h-10" />
+    <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
+      <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-8 max-w-md w-full text-center">
+        <div className="h-12 w-12 bg-[#EF4444]/10 border border-[#EF4444]/25 text-[#EF4444] rounded-lg flex items-center justify-center mx-auto mb-5">
+          <HiExclamationCircle className="w-6 h-6" />
         </div>
-        <h2 className="text-2xl font-bold text-[#0F172A] mb-3">Payment Cancelled</h2>
-        <p className="text-[#64748B] mb-8 leading-relaxed">
-          Your payment process was interrupted. Don't worry, your cart is still intact. You can try again whenever you are ready.
+        <h2 className="text-xl font-bold text-[#F4F4F5] mb-2">Payment Cancelled</h2>
+        <p className="text-sm text-[#A1A1AA] mb-6 leading-relaxed">
+          Your Razorpay checkout session was cancelled before completion. Your cart items are still saved so you can try again anytime.
         </p>
-        <Link to="/cart">
-          <Button size="lg" className="w-full">
-            Return to Cart
-          </Button>
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Link to="/cart" className="flex-1">
+            <Button size="md" className="w-full">
+              Return to Cart
+            </Button>
+          </Link>
+          <Link to="/products" className="flex-1">
+            <Button variant="secondary" size="md" className="w-full">
+              Browse Products
+            </Button>
+          </Link>
+        </div>
       </div>
     </div>
   );

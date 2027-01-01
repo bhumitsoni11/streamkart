@@ -16,6 +16,9 @@ import {
   HiRefresh,
 } from 'react-icons/hi';
 import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
+import EmptyState from '../../components/ui/EmptyState';
+import { SkeletonBlock } from '../../components/ui/Skeleton';
 import {
   getEntitlementDownloadUrl,
   getEntitlementHostedLink,
@@ -47,12 +50,12 @@ const DURATION_LABELS = {
   lifetime: 'Lifetime Access',
 };
 
-const STATUS_STYLES = {
-  active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  expired: 'bg-amber-50 text-amber-700 border-amber-200',
-  pending: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  revoked: 'bg-rose-50 text-rose-700 border-rose-200',
-  refunded: 'bg-slate-100 text-slate-700 border-slate-300',
+const STATUS_VARIANTS = {
+  active: 'success',
+  expired: 'warning',
+  pending: 'info',
+  revoked: 'danger',
+  refunded: 'neutral',
 };
 
 const Library = () => {
@@ -149,26 +152,30 @@ const Library = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <h1 className="text-[28px] font-extrabold text-[#0F172A] tracking-tight">
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+            Fulfilment Vault
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
             Digital Library
           </h1>
-          <p className="text-[#64748B] text-[14px] mt-1">
-            Access your purchased digital files, license keys, and hosted resources.
+          <p className="text-sm text-[#A1A1AA] mt-1">
+            Access your purchased digital files, encrypted license keys, and hosted access links.
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={() => refetch()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] text-[#334155] text-xs font-bold hover:border-[#CBD5E1] transition-colors self-start"
         >
           <HiRefresh className="w-4 h-4" /> Refresh Access
-        </button>
+        </Button>
       </div>
 
-      {/* Filter Bar */}
+      {/* Filter Pills */}
       <div className="flex flex-wrap gap-2">
         {STATUS_FILTERS.map((filter) => {
           const active = statusFilter === filter.id;
@@ -177,10 +184,10 @@ const Library = () => {
               key={filter.id}
               type="button"
               onClick={() => setStatusFilter(filter.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
                 active
-                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                  : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#CBD5E1]'
+                  ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                  : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:border-white/[0.16] hover:text-[#F4F4F5]'
               }`}
             >
               {filter.label}
@@ -189,53 +196,40 @@ const Library = () => {
         })}
       </div>
 
-      {/* Loading State */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {[1, 2, 3, 4].map((skeleton) => (
-            <div
-              key={skeleton}
-              className="bg-white border border-[#E2E8F0] rounded-[20px] p-6 animate-pulse space-y-4"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-xl bg-slate-100" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 bg-slate-100 rounded w-2/3" />
-                  <div className="h-3 bg-slate-100 rounded w-1/3" />
-                </div>
-              </div>
-              <div className="h-10 bg-slate-100 rounded-xl w-full" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5 space-y-4">
+              <SkeletonBlock className="h-12 w-full" />
+              <SkeletonBlock className="h-20 w-full" />
+              <SkeletonBlock className="h-9 w-36" />
             </div>
           ))}
         </div>
       ) : isError ? (
-        <div className="bg-rose-50 border border-rose-200 rounded-[20px] p-8 text-center space-y-4">
-          <HiExclamationCircle className="w-10 h-10 text-rose-500 mx-auto" />
+        <div className="bg-[#EF4444]/10 border border-[#EF4444]/25 rounded-xl p-8 text-center space-y-4">
+          <HiExclamationCircle className="w-8 h-8 text-[#EF4444] mx-auto" />
           <div>
-            <h2 className="text-lg font-bold text-rose-900">Unable to load your purchases</h2>
-            <p className="text-sm text-rose-700 mt-1">
+            <h2 className="text-base font-semibold text-[#F4F4F5]">Unable to load your purchases</h2>
+            <p className="text-xs text-[#FCA5A5] mt-1">
               {error?.response?.data?.message || 'Please check your connection and retry.'}
             </p>
           </div>
           <Button size="sm" variant="secondary" onClick={() => refetch()}>
-            Try Again
+            Retry
           </Button>
         </div>
       ) : entitlements.length === 0 ? (
-        <div className="bg-white border border-[#E2E8F0] rounded-[24px] p-12 text-center">
-          <div className="h-16 w-16 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl flex items-center justify-center mx-auto mb-4 text-[#64748B]">
-            <HiCollection className="w-8 h-8" />
-          </div>
-          <h2 className="text-xl font-bold text-[#0F172A] mb-2">
-            No {statusFilter === 'all' ? 'digital products' : `${statusFilter} items`} found
-          </h2>
-          <p className="text-sm text-[#64748B] max-w-md mx-auto mb-6">
-            Purchased files, software licenses, and hosted access links appear here automatically once your payment is verified.
-          </p>
-          <Link to="/products">
-            <Button size="md">Browse Digital Catalog</Button>
-          </Link>
-        </div>
+        <EmptyState
+          icon={HiCollection}
+          title={`No ${statusFilter === 'all' ? 'digital products' : `${statusFilter} items`} found`}
+          description="Purchased files, license keys, and hosted access links unlock automatically after Razorpay payment verification."
+          action={
+            <Link to="/products">
+              <Button size="md">Browse Digital Catalog</Button>
+            </Link>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {entitlements.map((item) => {
@@ -252,13 +246,13 @@ const Library = () => {
             return (
               <div
                 key={item._id}
-                className="bg-white border border-[#E2E8F0] rounded-[20px] p-6 flex flex-col justify-between gap-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)]"
+                className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between gap-5"
               >
                 <div className="space-y-4">
                   {/* Product Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="h-14 w-14 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center overflow-hidden flex-shrink-0">
+                      <div className="h-12 w-12 rounded-lg bg-[#0F0F12] border border-white/[0.08] flex items-center justify-center overflow-hidden flex-shrink-0">
                         {imageSrc ? (
                           <img
                             src={imageSrc}
@@ -266,78 +260,72 @@ const Library = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-lg font-extrabold text-[#5B4BFF]">
+                          <span className="text-base font-bold font-mono text-[#8B5CF6]">
                             {product.title?.[0] || 'D'}
                           </span>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-base font-bold text-[#0F172A] truncate">
+                        <h3 className="text-base font-semibold text-[#F4F4F5] truncate">
                           {product.title || 'Digital Product'}
                         </h3>
-                        <div className="flex flex-wrap items-center gap-2 mt-1">
-                          <span className="text-[11px] font-semibold text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded-md">
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <Badge variant="neutral" size="sm">
                             {DELIVERY_LABELS[item.deliveryType] || item.deliveryType}
-                          </span>
-                          <span className="text-[11px] font-semibold text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded-md">
+                          </Badge>
+                          <Badge variant="neutral" size="sm">
                             {DURATION_LABELS[item.purchaseOption] || item.purchaseOption}
-                          </span>
+                          </Badge>
                           {item.bundle?.title && (
-                            <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">
-                              Bundle: {item.bundle.title}
-                            </span>
+                            <Badge variant="purple" size="sm">Bundle: {item.bundle.title}</Badge>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border flex-shrink-0 ${
-                        STATUS_STYLES[effectiveStatus] || STATUS_STYLES.pending
-                      }`}
-                    >
+                    <Badge variant={STATUS_VARIANTS[effectiveStatus] || 'info'}>
                       {effectiveStatus}
-                    </span>
+                    </Badge>
                   </div>
 
                   {/* Metadata Grid */}
-                  <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs tabular-nums">
+                  <div className="grid grid-cols-2 gap-3 p-3.5 rounded-lg bg-[#0F0F12] border border-white/[0.06] text-xs tabular-nums">
                     <div>
-                      <span className="text-[#64748B] block">Order Ref</span>
+                      <span className="text-[#71717A] block mb-0.5">Order Ref</span>
                       {orderIdStr ? (
                         <Link
                           to={`/dashboard/orders/${orderIdStr}`}
-                          className="font-mono font-bold text-[#5B4BFF] hover:underline"
+                          className="font-mono font-semibold text-[#A78BFA] hover:underline"
                         >
                           #{String(orderIdStr).slice(-8).toUpperCase()}
                         </Link>
                       ) : (
-                        <span className="font-mono font-bold text-[#0F172A]">—</span>
+                        <span className="font-mono font-semibold text-[#F4F4F5]">—</span>
                       )}
                     </div>
                     <div>
-                      <span className="text-[#64748B] block">Purchased</span>
-                      <span className="font-semibold text-[#0F172A]">
+                      <span className="text-[#71717A] block mb-0.5">Purchased</span>
+                      <span className="font-mono text-[#F4F4F5]">
                         {dayjs.utc(item.startsAt || item.createdAt).format('MMM DD, YYYY')}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#64748B] block">Access Expiry</span>
-                      <span className="font-semibold text-[#0F172A]">
+                      <span className="text-[#71717A] block mb-0.5">Access Expiry</span>
+                      <span className="font-mono text-[#F4F4F5]">
                         {item.isLifetime || !item.expiresAt
-                          ? 'No Expiration (Lifetime)'
+                          ? 'Lifetime (No Expiry)'
                           : `${dayjs.utc(item.expiresAt).format('MMM DD, YYYY HH:mm')} UTC`}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#64748B] block">Usage</span>
-                      <span className="font-semibold text-[#0F172A]">
+                      <span className="text-[#71717A] block mb-0.5">Usage</span>
+                      <span className="font-mono text-[#F4F4F5]">
                         {item.deliveryType === 'file'
                           ? `${item.downloadsUsed || 0}${
                               item.maxDownloads ? ` / ${item.maxDownloads}` : ''
                             } downloads`
                           : item.licenseSummary
-                          ? `Key ${item.licenseSummary.keyLast4}`
+                          ? `Key ****${item.licenseSummary.keyLast4}`
                           : 'Verified Access'}
                       </span>
                     </div>
@@ -345,33 +333,33 @@ const Library = () => {
 
                   {/* Non-Active State Callout */}
                   {!isActive && (
-                    <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs flex items-start gap-2">
+                    <div className="p-3 rounded-lg border border-[#F59E0B]/25 bg-[#F59E0B]/10 text-[#FCD34D] text-xs flex items-start gap-2">
                       {effectiveStatus === 'expired' ? (
-                        <HiClock className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                        <HiClock className="w-4 h-4 text-[#F59E0B] flex-shrink-0 mt-0.5" />
                       ) : (
-                        <HiLockClosed className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+                        <HiLockClosed className="w-4 h-4 text-[#EF4444] flex-shrink-0 mt-0.5" />
                       )}
                       <span>
                         {effectiveStatus === 'expired'
-                          ? 'Your time-limited access window has expired. Purchase a new pass to regain access.'
+                          ? 'Your time-limited access window has expired. Purchase a new option to renew access.'
                           : effectiveStatus === 'refunded'
-                          ? 'Access has been permanently deactivated following an order refund.'
+                          ? 'Access was permanently deactivated after an order refund.'
                           : effectiveStatus === 'revoked'
                           ? 'This entitlement has been revoked by administration.'
                           : item.fulfilmentError ||
-                            'Fulfilment is pending verification or inventory restock.'}
+                            'Fulfilment is awaiting payment verification or key restock.'}
                       </span>
                     </div>
                   )}
 
                   {/* Revealed License Key Display */}
                   {isActive && revealedKeyInfo && (
-                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-                        <HiCheckCircle className="w-4 h-4 text-emerald-600" /> Assigned License Key
+                    <div className="p-3.5 rounded-lg bg-[#10B981]/10 border border-[#10B981]/25 space-y-2">
+                      <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6EE7B7] flex items-center gap-1.5">
+                        <HiCheckCircle className="w-4 h-4 text-[#10B981]" /> Assigned License Key
                       </span>
-                      <div className="flex items-center justify-between gap-2 bg-white border border-emerald-200 rounded-lg px-3 py-2">
-                        <code className="text-xs font-mono font-bold text-[#0F172A] break-all">
+                      <div className="flex items-center justify-between gap-2 bg-[#0F0F12] border border-white/[0.1] rounded-lg px-3 py-2">
+                        <code className="text-xs font-mono font-semibold text-[#F4F4F5] break-all">
                           {revealedKeyInfo.licenseKey}
                         </code>
                         <button
@@ -380,7 +368,7 @@ const Library = () => {
                             navigator.clipboard?.writeText(revealedKeyInfo.licenseKey);
                             toast.success('Copied license key');
                           }}
-                          className="text-xs font-bold text-emerald-700 hover:underline flex-shrink-0"
+                          className="text-xs font-medium text-[#6EE7B7] hover:underline flex-shrink-0"
                         >
                           Copy
                         </button>
@@ -390,15 +378,15 @@ const Library = () => {
 
                   {/* Hosted Instructions */}
                   {isActive && hostedInfo && (
-                    <div className="p-3.5 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] space-y-1 text-xs text-[#312E81]">
-                      <p className="font-bold">Hosted Access Ready</p>
+                    <div className="p-3.5 rounded-lg bg-[#7C3AED]/10 border border-[#7C3AED]/25 space-y-1 text-xs text-[#C4B5FD]">
+                      <p className="font-semibold text-[#F4F4F5]">Hosted Access Opened</p>
                       {hostedInfo.instructions && <p>{hostedInfo.instructions}</p>}
                     </div>
                   )}
                 </div>
 
                 {/* Delivery Action Controls */}
-                <div className="pt-3 border-t border-[#F1F5F9] flex flex-wrap gap-2">
+                <div className="pt-3 border-t border-white/[0.06] flex flex-wrap gap-2">
                   {item.deliveryType === 'file' && (
                     <>
                       {Array.isArray(item.assets) && item.assets.length > 0 ? (
@@ -409,7 +397,6 @@ const Library = () => {
                             disabled={!isActive || isBusy}
                             loading={isBusy}
                             onClick={() => handleDownload(item, asset._id)}
-                            className="flex items-center gap-1.5"
                           >
                             <HiDocumentDownload className="w-4 h-4" />
                             <span>{asset.originalFilename || 'Download File'}</span>
@@ -421,7 +408,6 @@ const Library = () => {
                           disabled={!isActive || isBusy}
                           loading={isBusy}
                           onClick={() => handleDownload(item)}
-                          className="flex items-center gap-1.5"
                         >
                           <HiDocumentDownload className="w-4 h-4" />
                           <span>Download File</span>
@@ -436,7 +422,6 @@ const Library = () => {
                       disabled={!isActive || isBusy}
                       loading={isBusy}
                       onClick={() => handleRevealKey(item)}
-                      className="flex items-center gap-1.5"
                     >
                       <HiKey className="w-4 h-4" />
                       <span>
@@ -452,7 +437,6 @@ const Library = () => {
                       disabled={!isActive || isBusy}
                       loading={isBusy}
                       onClick={() => handleHostedAccess(item)}
-                      className="flex items-center gap-1.5"
                     >
                       <HiExternalLink className="w-4 h-4" />
                       <span>Open Hosted Access</span>

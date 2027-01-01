@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import Spinner from '../../components/ui/Spinner';
+import { Link } from 'react-router-dom';
 import OrderCard from '../../components/cards/OrderCard';
 import ReviewModal from '../../components/ui/ReviewModal';
+import EmptyState from '../../components/ui/EmptyState';
+import Button from '../../components/ui/Button';
+import { SkeletonBlock } from '../../components/ui/Skeleton';
 import { getMyOrders } from '../../services/order.service';
 import { apiPost } from '../../services/api';
+import { HiOutlineShoppingBag } from 'react-icons/hi';
 import toast from 'react-hot-toast';
 
 const Orders = () => {
@@ -19,63 +23,76 @@ const Orders = () => {
     },
   });
 
-  // Include all non-failed/non-rejected active orders
-  const orders = rawOrders.filter((o) => 
-    o.paymentStatus && !['failed', 'payment_rejected', 'pending'].includes(o.paymentStatus)
+  const orders = rawOrders.filter(
+    (o) => o.paymentStatus && !['failed', 'payment_rejected', 'pending'].includes(o.paymentStatus)
   );
 
   const submitReview = async ({ rating, comment }) => {
     if (!rating) return toast.error('Please select a rating');
     try {
-      const productId = typeof reviewingOrder.product === 'object' ? reviewingOrder.product?._id : reviewingOrder.product;
+      const productId =
+        typeof reviewingOrder.product === 'object'
+          ? reviewingOrder.product?._id
+          : reviewingOrder.product;
       if (!productId) return toast.error('Product no longer exists');
       await apiPost('/reviews', {
         productId,
         rating,
         comment,
       });
-      toast.success('Review submitted successfully!');
+      toast.success('Review submitted successfully.');
       setReviewingOrder(null);
-      queryClient.invalidateQueries(['myOrders']);
-    } catch (err) {
+      queryClient.invalidateQueries({ queryKey: ['myOrders'] });
+    } catch {
       toast.error('Failed to submit review');
     }
   };
 
   return (
-    <div>
-      <h1 className="text-[28px] font-extrabold text-[#0F172A] mb-8 tracking-[-0.02em]">My Orders</h1>
-      
+    <div className="space-y-6">
+      <div className="pb-5 border-b border-white/[0.08]">
+        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+          Order History
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">My Orders</h1>
+      </div>
+
       {isLoading ? (
-        <div className="flex justify-center p-16">
-          <Spinner size="lg" />
+        <div className="space-y-3">
+          {[1, 2, 3].map((n) => (
+            <SkeletonBlock key={n} className="h-24 w-full" />
+          ))}
         </div>
       ) : isError ? (
-        <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#EF4444] rounded-[24px] p-8 text-center font-medium shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
-          Failed to load orders. Please try again later.
+        <div className="bg-[#EF4444]/10 border border-[#EF4444]/25 text-[#FCA5A5] rounded-xl p-6 text-center text-sm">
+          Failed to load orders. Please refresh and try again.
         </div>
       ) : orders.length === 0 ? (
-        <div className="bg-white border border-[#E2E8F0] rounded-[24px] p-12 text-center shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
-          <div className="h-20 w-20 bg-[#F8FAFC] rounded-[20px] border border-[#F1F5F9] flex items-center justify-center mx-auto mb-5 text-3xl shadow-sm">
-            🛍️
-          </div>
-          <h2 className="text-[20px] font-bold text-[#0F172A] mb-2">No Orders Yet</h2>
-          <p className="text-[#64748B] text-[15px] max-w-sm mx-auto">Your order history will appear here once you make your first purchase.</p>
-        </div>
+        <EmptyState
+          icon={HiOutlineShoppingBag}
+          title="No orders yet"
+          description="Completed Razorpay purchases will appear here with order references and fulfilment status."
+          action={
+            <Link to="/products">
+              <Button size="md">Browse Storefront</Button>
+            </Link>
+          }
+        />
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {orders.map((order) => (
-            <OrderCard 
-              key={order._id} 
-              order={order} 
+            <OrderCard
+              key={order._id}
+              order={order}
               action={
                 order.orderStatus === 'completed' && !order.isReviewed && order.product ? (
-                  <button 
+                  <Button
+                    size="sm"
+                    variant="secondary"
                     onClick={() => setReviewingOrder(order)}
-                    className="text-[11px] font-bold text-white bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-1.5 rounded-full shadow-sm hover:scale-105 active:scale-95 transition-all"
                   >
                     Leave Review
-                  </button>
+                  </Button>
                 ) : null
               }
             />
@@ -83,11 +100,11 @@ const Orders = () => {
         </div>
       )}
 
-      <ReviewModal 
+      <ReviewModal
         isOpen={!!reviewingOrder}
         onClose={() => setReviewingOrder(null)}
         onSubmit={submitReview}
-        otherUserName={reviewingOrder?.seller?.name}
+        otherUserName={reviewingOrder?.product?.title || 'StreamKart'}
       />
     </div>
   );

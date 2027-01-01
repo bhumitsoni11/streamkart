@@ -13,7 +13,7 @@ const queryClient = new QueryClient({
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000, // 5 minutes
+      staleTime: 5 * 60 * 1000,
     },
   },
 });
@@ -29,14 +29,17 @@ function NotificationListener({ children }) {
   const { socket } = useSocket();
 
   useEffect(() => {
-    // If user is authenticated and browser permission is granted, ensure token is registered
-    if (isAuthenticated && typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+    if (
+      isAuthenticated &&
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'granted'
+    ) {
       requestNotificationPermission().catch((err) => {
         console.warn('[FCM] Auto-register token error:', err);
       });
     }
 
-    // 1. Dual-Channel: Listen for real-time live notification events
     if (socket) {
       const handleNewNotification = (dbNotification) => {
         qc.invalidateQueries({ queryKey: ['notifications'] });
@@ -46,7 +49,6 @@ function NotificationListener({ children }) {
         const body = dbNotification.message || '';
         const actionUrl = dbNotification.actionUrl || '/notifications';
 
-        // Trigger native Windows Action Center notification pop-up
         if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.ready
@@ -68,7 +70,9 @@ function NotificationListener({ children }) {
                     icon: '/notification-icon.png',
                     requireInteraction: true,
                   });
-                } catch (e) {}
+                } catch {
+                  // Ignore unsupported browser notification contexts
+                }
               });
           }
         }
@@ -82,19 +86,15 @@ function NotificationListener({ children }) {
   }, [qc, isAuthenticated, socket]);
 
   useEffect(() => {
-    // 2. Listen for incoming foreground FCM notifications
     onForegroundMessage((payload) => {
       qc.invalidateQueries({ queryKey: ['notifications'] });
       qc.invalidateQueries({ queryKey: ['unreadCount'] });
 
       const type = payload.data?.type;
       if (type === 'NEW_ORDER' || type === 'ORDER_DELIVERED') {
-        qc.invalidateQueries({ queryKey: ['sellerOrders'] });
+        qc.invalidateQueries({ queryKey: ['myOrders'] });
         qc.invalidateQueries({ queryKey: ['orders'] });
-      }
-      if (type === 'NEW_MESSAGE') {
-        qc.invalidateQueries({ queryKey: ['chats'] });
-        qc.invalidateQueries({ queryKey: ['unreadChatsCount'] });
+        qc.invalidateQueries({ queryKey: ['myEntitlements'] });
       }
     });
   }, [qc]);
@@ -115,13 +115,14 @@ function App() {
               toastOptions={{
                 duration: 4000,
                 style: {
-                  background: '#ffffff',
-                  color: '#0f172a',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '16px',
-                  boxShadow: '0 10px 30px rgba(91,75,255,0.12), 0 2px 8px rgba(0,0,0,0.06)',
-                  padding: '12px 16px',
-                  fontWeight: 600,
+                  background: '#16161A',
+                  color: '#F4F4F5',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: '10px',
+                  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
+                  padding: '10px 14px',
+                  fontSize: '13px',
+                  fontWeight: 500,
                 },
               }}
             />

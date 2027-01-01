@@ -1,71 +1,62 @@
-import { useNavigate } from 'react-router-dom';
 import { HiCreditCard, HiShoppingBag, HiBell, HiTag, HiClipboardList, HiInformationCircle } from 'react-icons/hi';
 
 const getNotificationIcon = (type) => {
   switch (type) {
     case 'payment':
-      return <HiCreditCard className="w-5 h-5 text-emerald-600" />;
+      return <HiCreditCard className="w-4 h-4 text-[#10B981]" />;
     case 'order':
-      return <HiShoppingBag className="w-5 h-5 text-purple-600" />;
+      return <HiShoppingBag className="w-4 h-4 text-[#A78BFA]" />;
     case 'promotion':
-      return <HiTag className="w-5 h-5 text-amber-600" />;
+      return <HiTag className="w-4 h-4 text-[#F59E0B]" />;
     case 'application':
-      return <HiClipboardList className="w-5 h-5 text-indigo-600" />;
+      return <HiClipboardList className="w-4 h-4 text-[#60A5FA]" />;
     case 'system':
-      return <HiBell className="w-5 h-5 text-blue-600" />;
+      return <HiBell className="w-4 h-4 text-[#60A5FA]" />;
     default:
-      return <HiInformationCircle className="w-5 h-5 text-slate-600" />;
+      return <HiInformationCircle className="w-4 h-4 text-[#A1A1AA]" />;
   }
 };
 
 const typeColors = {
-  order: 'bg-[#F3E8FF] border border-purple-200',
-  payment: 'bg-[#DCFCE7] border border-emerald-200',
-  system: 'bg-[#DBEAFE] border border-blue-200',
-  promotion: 'bg-[#FEF3C7] border border-amber-200',
-  application: 'bg-[#EEF2FF] border border-indigo-200',
+  order: 'bg-[#7C3AED]/10 border-[#7C3AED]/25',
+  payment: 'bg-[#10B981]/10 border-[#10B981]/25',
+  system: 'bg-[#3B82F6]/10 border-[#3B82F6]/25',
+  promotion: 'bg-[#F59E0B]/10 border-[#F59E0B]/25',
+  application: 'bg-[#3B82F6]/10 border-[#3B82F6]/25',
 };
 
 const NotificationCard = ({ notification, onMarkRead }) => {
-  const navigate = useNavigate();
-
-  const handleClick = () => {
-    if (onMarkRead) {
-      onMarkRead();
-    }
-  };
-
   const formattedMessage = (notification?.message || '').replace(/\?(\d)/g, '₹$1');
 
   return (
     <div
-      onClick={handleClick}
-      className={`flex items-start gap-3.5 p-4 rounded-[16px] border cursor-pointer transition-all duration-200 ${
+      onClick={() => onMarkRead?.()}
+      className={`flex items-start gap-3.5 p-4 rounded-xl border cursor-pointer transition-colors ${
         notification.isRead
-          ? 'bg-white border-[#F1F5F9] opacity-60'
-          : 'bg-white border-[#E2E8F0] shadow-sm hover:border-[#5B4BFF]/30 hover:shadow-[0_4px_12px_-2px_rgba(91,75,255,0.08)]'
+          ? 'bg-[#16161A]/60 border-white/[0.06] opacity-70'
+          : 'bg-[#16161A] border-[#7C3AED]/35 hover:border-[#8B5CF6]/50'
       }`}
     >
       <div
-        className={`h-11 w-11 rounded-[14px] ${
-          typeColors[notification.type] || 'bg-[#F1F5F9] border border-slate-200'
-        } flex items-center justify-center flex-shrink-0 shadow-xs`}
+        className={`h-9 w-9 rounded-lg border flex items-center justify-center flex-shrink-0 ${
+          typeColors[notification.type] || 'bg-[#0F0F12] border-white/[0.08]'
+        }`}
       >
         {getNotificationIcon(notification.type)}
       </div>
-      <div className="flex-1 min-w-0 pt-0.5">
-        <div className="flex items-center gap-2 mb-1">
-          <h4 className={`text-sm font-bold ${notification.isRead ? 'text-[#334155]' : 'text-[#0F172A]'}`}>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <h4 className={`text-sm font-semibold ${notification.isRead ? 'text-[#A1A1AA]' : 'text-[#F4F4F5]'}`}>
             {notification.title}
           </h4>
-          {!notification.isRead && (
-            <span className="h-2 w-2 rounded-full bg-[#5B4BFF] flex-shrink-0 animate-pulse" />
-          )}
+          {!notification.isRead && <span className="h-2 w-2 rounded-full bg-[#8B5CF6] shrink-0" />}
         </div>
-        <p className="text-[#64748B] text-sm leading-relaxed">{formattedMessage}</p>
-        <p className="text-[#94A3B8] text-[11px] mt-1.5 font-semibold">
-          {new Date(notification.createdAt).toLocaleString()}
-        </p>
+        <p className="text-xs text-[#A1A1AA] leading-relaxed">{formattedMessage}</p>
+        {notification.createdAt && (
+          <p className="text-[11px] font-mono text-[#71717A] mt-2">
+            {new Date(notification.createdAt).toLocaleString()}
+          </p>
+        )}
       </div>
     </div>
   );

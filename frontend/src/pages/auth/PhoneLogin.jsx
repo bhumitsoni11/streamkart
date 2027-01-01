@@ -16,7 +16,10 @@ const PhoneLogin = () => {
 
   const handleSendOTP = async (e) => {
     e.preventDefault();
-    if (!phone || phone.length < 10) { toast.error('Enter a valid phone number'); return; }
+    if (!phone || phone.length < 10) {
+      toast.error('Enter a valid phone number');
+      return;
+    }
     setLoading(true);
     try {
       const recaptcha = setupRecaptcha('recaptcha-container');
@@ -24,50 +27,83 @@ const PhoneLogin = () => {
       const result = await sendOTP(phoneNumber, recaptcha);
       confirmationRef.current = result;
       setStep('otp');
-      toast.success('OTP sent!');
-    } catch (error) { toast.error(error.message || 'Failed to send OTP'); }
-    finally { setLoading(false); }
+      toast.success('Verification code sent');
+    } catch (error) {
+      toast.error(error.message || 'Failed to send verification code');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleVerifyOTP = async (e) => {
     e.preventDefault();
-    if (!otp || otp.length !== 6) { toast.error('Enter a valid 6-digit OTP'); return; }
+    if (!otp || otp.length !== 6) {
+      toast.error('Enter a valid 6-digit OTP');
+      return;
+    }
     setLoading(true);
     try {
       await verifyOTP(confirmationRef.current, otp);
-      toast.success('Phone verified!');
-      navigate('/dashboard');
-    } catch (error) { toast.error(error.message || 'Invalid OTP'); }
-    finally { setLoading(false); }
+      toast.success('Phone verified');
+      navigate('/dashboard/library');
+    } catch (error) {
+      toast.error(error.message || 'Invalid verification code');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div>
-      <h1 className="text-[28px] font-extrabold text-[#0F172A] mb-2 tracking-[-0.02em]">Phone Login 📱</h1>
-      <p className="text-[#64748B] text-[15px] mb-8">Sign in with your phone number.</p>
-      
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-semibold text-[#F4F4F5]">Phone sign in</h1>
+        <p className="text-xs text-[#A1A1AA] mt-1">
+          Authenticate with a one-time SMS verification code.
+        </p>
+      </div>
+
       {step === 'phone' ? (
-        <form onSubmit={handleSendOTP} className="space-y-4 animate-fadeIn">
-          <Input label="Phone Number" icon={HiPhone} placeholder="+91 9876543210" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+        <form onSubmit={handleSendOTP} className="space-y-4">
+          <Input
+            label="Phone number"
+            icon={HiPhone}
+            placeholder="+91 9876543210"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            required
+          />
           <div id="recaptcha-container" />
-          <Button type="submit" className="w-full mt-2" size="lg" loading={loading}>
-            Send OTP <span className="ml-1.5 transition-transform group-hover:translate-x-1">→</span>
+          <Button type="submit" className="w-full" size="lg" loading={loading}>
+            Send verification code
           </Button>
         </form>
       ) : (
-        <form onSubmit={handleVerifyOTP} className="space-y-4 animate-scaleIn">
-          <Input label="Enter OTP" placeholder="6-digit code" value={otp} onChange={(e) => setOtp(e.target.value)} maxLength={6} required />
-          <Button type="submit" className="w-full mt-2" size="lg" loading={loading}>
-            Verify & Sign In <span className="ml-1.5 transition-transform group-hover:translate-x-1">→</span>
+        <form onSubmit={handleVerifyOTP} className="space-y-4">
+          <Input
+            label="6-digit OTP"
+            placeholder="000000"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+            maxLength={6}
+            required
+          />
+          <Button type="submit" className="w-full" size="lg" loading={loading}>
+            Verify and sign in
           </Button>
-          <button type="button" onClick={() => setStep('phone')} className="text-[13px] text-[#5B4BFF] hover:text-[#4338CA] w-full text-center font-semibold transition-colors mt-2">
+          <button
+            type="button"
+            onClick={() => setStep('phone')}
+            className="text-xs text-[#A78BFA] hover:underline w-full text-center"
+          >
             Change phone number
           </button>
         </form>
       )}
-      
-      <p className="text-center text-[14px] text-[#64748B] mt-8">
-        <Link to="/login" className="text-[#5B4BFF] font-semibold hover:underline">← Back to Sign In</Link>
+
+      <p className="text-center text-xs text-[#A1A1AA]">
+        <Link to="/login" className="text-[#A78BFA] hover:underline">
+          ← Back to sign in
+        </Link>
       </p>
     </div>
   );

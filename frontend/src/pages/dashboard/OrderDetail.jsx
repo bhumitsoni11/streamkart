@@ -2,10 +2,10 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import { HiArrowRight, HiExclamationCircle, HiShieldCheck } from 'react-icons/hi';
+import { HiArrowLeft, HiArrowRight, HiExclamationCircle, HiShieldCheck } from 'react-icons/hi';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
-import Spinner from '../../components/ui/Spinner';
+import { SkeletonBlock } from '../../components/ui/Skeleton';
 import { getRazorpayOrderStatus } from '../../services/payment.service';
 
 dayjs.extend(utc);
@@ -25,17 +25,23 @@ const OrderDetail = () => {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-20">
-        <Spinner size="lg" />
+      <div className="space-y-4">
+        <SkeletonBlock className="h-10 w-64" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <SkeletonBlock className="h-28 w-full" />
+          <SkeletonBlock className="h-28 w-full" />
+          <SkeletonBlock className="h-28 w-full" />
+        </div>
+        <SkeletonBlock className="h-48 w-full" />
       </div>
     );
   }
 
   if (isError || !order) {
     return (
-      <div className="bg-rose-50 border border-rose-200 rounded-[24px] p-10 text-center space-y-4">
-        <HiExclamationCircle className="w-10 h-10 text-rose-500 mx-auto" />
-        <p className="text-rose-900 font-bold">Unable to load order details.</p>
+      <div className="bg-[#EF4444]/10 border border-[#EF4444]/25 rounded-xl p-8 text-center space-y-4">
+        <HiExclamationCircle className="w-8 h-8 text-[#EF4444] mx-auto" />
+        <p className="text-[#F4F4F5] font-medium text-sm">Unable to load order details.</p>
         <Link to="/dashboard/orders">
           <Button variant="secondary" size="sm">Back to Orders</Button>
         </Link>
@@ -47,64 +53,73 @@ const OrderDetail = () => {
     <div className="space-y-6">
       <Link
         to="/dashboard/orders"
-        className="text-[#5B4BFF] text-[14px] font-semibold hover:text-[#4F3FE8] inline-block transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
       >
-        ← Back to Orders
+        <HiArrowLeft className="w-3.5 h-3.5" /> Back to Orders
       </Link>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <h1 className="text-[28px] font-extrabold text-[#0F172A] tracking-tight">
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+            Order Receipt
+          </p>
+          <h1 className="text-2xl font-bold text-[#F4F4F5] font-mono tracking-tight">
             Order #{id?.slice(-8).toUpperCase()}
           </h1>
-          <p className="text-sm text-[#64748B] mt-1">
+          <p className="text-xs text-[#A1A1AA] font-mono mt-1">
             Placed {dayjs.utc(order.createdAt).format('MMM DD, YYYY HH:mm')} UTC
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant={order.paymentStatus === 'refunded' ? 'danger' : 'success'}>
             Payment: {order.paymentStatus}
           </Badge>
-          <Badge variant="primary">Order: {order.orderStatus}</Badge>
+          <Badge variant="purple">Order: {order.orderStatus}</Badge>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-6 tabular-nums">
-          <span className="text-xs font-bold uppercase text-[#64748B]">Amount Paid</span>
-          <p className="text-2xl font-extrabold text-[#0F172A] mt-1">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5 tabular-nums">
+          <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#71717A]">
+            Amount Paid
+          </span>
+          <p className="text-2xl font-bold text-[#F4F4F5] font-mono mt-1.5">
             ₹{Number(order.amount || 0).toLocaleString()} {order.currency || 'INR'}
           </p>
           {order.refundedAmount > 0 && (
-            <p className="text-xs text-rose-600 font-semibold mt-1">
+            <p className="text-xs text-[#FCA5A5] font-mono mt-1.5">
               Refunded: ₹{Number(order.refundedAmount).toLocaleString()} ({order.refundStatus})
             </p>
           )}
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-6">
-          <span className="text-xs font-bold uppercase text-[#64748B]">Payment Method</span>
-          <p className="text-lg font-bold text-[#0F172A] mt-1 uppercase">
+        <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5">
+          <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#71717A]">
+            Payment Method
+          </span>
+          <p className="text-lg font-semibold text-[#F4F4F5] mt-1.5 uppercase font-mono">
             {order.paymentMethod || 'razorpay'}
           </p>
           {transaction?.providerPaymentId && (
-            <p className="text-xs font-mono text-[#64748B] mt-1 truncate">
+            <p className="text-xs font-mono text-[#A1A1AA] mt-1.5 truncate">
               Ref: {transaction.providerPaymentId}
             </p>
           )}
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-6 flex flex-col justify-between">
+        <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <span className="text-xs font-bold uppercase text-[#64748B]">Digital Deliverables</span>
-            <p className="text-lg font-bold text-[#0F172A] mt-1">
+            <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#71717A]">
+              Digital Deliverables
+            </span>
+            <p className="text-lg font-semibold text-[#F4F4F5] mt-1.5 font-mono">
               {entitlements.length} {entitlements.length === 1 ? 'Entitlement' : 'Entitlements'}
             </p>
           </div>
           <Link
             to="/dashboard/library"
-            className="text-xs font-bold text-[#5B4BFF] inline-flex items-center gap-1 mt-3 hover:underline"
+            className="text-xs font-medium text-[#A78BFA] inline-flex items-center gap-1 mt-3 hover:text-[#C4B5FD]"
           >
             Open Digital Library <HiArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -112,34 +127,41 @@ const OrderDetail = () => {
       </div>
 
       {/* Entitlements List */}
-      <div className="bg-white border border-[#E2E8F0] rounded-[24px] p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
-            <HiShieldCheck className="w-5 h-5 text-[#5B4BFF]" /> Fulfilled Products
+      <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+          <h2 className="text-sm font-semibold text-[#F4F4F5] flex items-center gap-2">
+            <HiShieldCheck className="w-4 h-4 text-[#8B5CF6]" /> Fulfilled Products
           </h2>
           <Link to="/dashboard/library">
-            <Button size="sm" variant="secondary">Manage Downloads & Keys</Button>
+            <Button size="sm" variant="secondary">Manage Downloads &amp; Keys</Button>
           </Link>
         </div>
 
         {entitlements.length === 0 ? (
-          <p className="text-sm text-[#64748B]">
+          <p className="text-sm text-[#A1A1AA]">
             No digital entitlements activated for this order yet.
           </p>
         ) : (
-          <div className="divide-y divide-[#F1F5F9]">
+          <div className="divide-y divide-white/[0.06]">
             {entitlements.map((ent) => (
-              <div key={ent._id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div
+                key={ent._id}
+                className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
                 <div>
-                  <p className="font-bold text-[#0F172A]">{ent.product?.title || 'Digital Product'}</p>
-                  <p className="text-xs text-[#64748B]">
-                    Type: {ent.deliveryType} • Option: {ent.purchaseOption} • Expiry:{' '}
-                    {ent.expiresAt ? `${dayjs.utc(ent.expiresAt).format('MMM DD, YYYY')} UTC` : 'Lifetime'}
+                  <p className="font-medium text-sm text-[#F4F4F5]">
+                    {ent.product?.title || 'Digital Product'}
+                  </p>
+                  <p className="text-xs text-[#A1A1AA] font-mono mt-1">
+                    Type: {ent.deliveryType} · Option: {ent.purchaseOption} · Expiry:{' '}
+                    {ent.expiresAt
+                      ? `${dayjs.utc(ent.expiresAt).format('MMM DD, YYYY')} UTC`
+                      : 'Lifetime'}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   {ent.licenseDelivery?.key && (
-                    <code className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono font-bold text-[#0F172A]">
+                    <code className="px-2.5 py-1 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-xs font-mono text-[#F4F4F5]">
                       {ent.licenseDelivery.key}
                     </code>
                   )}

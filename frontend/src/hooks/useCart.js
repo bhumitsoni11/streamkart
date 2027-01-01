@@ -10,21 +10,27 @@ const useCart = () => {
 
   const handleAddToCart = (product) => {
     if (!isAuthenticated) {
-      toast.error('Please login to buy products');
+      toast.error('Please sign in to purchase products');
       navigate('/login');
-      return;
+      return false;
     }
-    const exists = items.find((item) => item._id === product._id);
+    const targetDuration = product.selectedDuration || 'default';
+    const exists = items.find(
+      (item) =>
+        item._id === product._id &&
+        (item.selectedDuration || 'default') === targetDuration
+    );
     if (exists) {
-      toast.error('Already in cart');
-      return;
+      toast('Item is already in your cart');
+      return true;
     }
     addItem(product);
     toast.success('Added to cart');
+    return true;
   };
 
-  const handleRemoveFromCart = (productId) => {
-    removeItem(productId);
+  const handleRemoveFromCart = (productId, selectedDuration) => {
+    removeItem(productId, selectedDuration);
     toast.success('Removed from cart');
   };
 

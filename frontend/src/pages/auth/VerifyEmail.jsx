@@ -14,16 +14,16 @@ const VerifyEmail = () => {
   useEffect(() => {
     if (!user) {
       navigate('/login');
+      return undefined;
     }
-    
-    // Poll to check if email is verified
+
     const interval = setInterval(async () => {
       if (auth.currentUser) {
         await auth.currentUser.reload();
         if (auth.currentUser.emailVerified) {
           clearInterval(interval);
-          toast.success('Email verified successfully!');
-          navigate('/');
+          toast.success('Email verified');
+          navigate('/dashboard/library');
         }
       }
     }, 3000);
@@ -35,43 +35,39 @@ const VerifyEmail = () => {
     setLoading(true);
     try {
       await sendVerificationEmail();
-      toast.success('Verification email sent!');
+      toast.success('Verification email sent');
     } catch (error) {
-      toast.error(error.message || 'Failed to send verification email.');
+      toast.error(error.message || 'Failed to resend verification email');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col items-center text-center animate-scaleIn">
-      <div className="relative mb-6">
-        <div className="absolute inset-0 bg-[#5B4BFF]/20 rounded-[16px] blur-[12px] animate-pulse" />
-        <div className="relative w-16 h-16 bg-gradient-to-br from-[#5B4BFF] to-[#7C3AED] rounded-[16px] flex items-center justify-center shadow-[0_8px_24px_rgba(91,75,255,0.35)]">
-          <HiMail className="w-8 h-8 text-white" />
-        </div>
+    <div className="text-center space-y-5">
+      <div className="h-12 w-12 rounded-[10px] bg-[#1F1F26] border border-white/10 flex items-center justify-center mx-auto text-[#A78BFA]">
+        <HiMail className="w-5 h-5" />
       </div>
-      
-      <h1 className="text-[28px] font-extrabold text-[#0F172A] mb-2 tracking-[-0.02em]">Check your inbox</h1>
-      <p className="text-[#64748B] text-[15px] mb-8 max-w-sm mx-auto leading-relaxed">
-        We've sent a verification link to <span className="font-semibold text-[#0F172A]">{user?.email}</span>. 
-        Please click the link to verify your account.
-      </p>
 
-      <div className="space-y-4 w-full max-w-sm">
-        <Button onClick={handleResend} className="w-full" size="lg" loading={loading}>
-          <HiRefresh className={`w-[18px] h-[18px] mr-2 ${loading ? 'animate-spin' : ''}`} /> Resend verification
+      <div>
+        <h1 className="text-xl font-semibold text-[#F4F4F5]">Verify your email</h1>
+        <p className="text-sm text-[#A1A1AA] mt-1.5 leading-relaxed">
+          We sent a confirmation link to{' '}
+          <span className="text-[#F4F4F5] font-medium">{user?.email || 'your inbox'}</span>.
+        </p>
+      </div>
+
+      <div className="space-y-2.5">
+        <Button onClick={handleResend} className="w-full" size="md" loading={loading}>
+          <HiRefresh className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          <span>Resend verification link</span>
         </Button>
         <Link to="/" className="block">
-          <Button variant="secondary" className="w-full" size="lg">
-            Back to Home
+          <Button variant="secondary" className="w-full" size="md">
+            Return to store
           </Button>
         </Link>
       </div>
-
-      <p className="text-[13px] text-[#94A3B8] mt-8 max-w-xs mx-auto">
-        Didn't receive the email? Check your spam folder or try resending.
-      </p>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import MainLayout from '../components/layouts/MainLayout';
 import AuthLayout from '../components/layouts/AuthLayout';
 import DashboardLayout from '../components/layouts/DashboardLayout';
@@ -8,7 +8,6 @@ import RoleRoute from './RoleRoute';
 import PageLoader from '../components/ui/PageLoader';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 
-// Helper to catch dynamic import chunk errors (due to new live site deployments) and reload automatically
 const safeLazy = (importFn) => {
   return lazy(async () => {
     try {
@@ -26,7 +25,7 @@ const safeLazy = (importFn) => {
         if (reloadCount < 2) {
           sessionStorage.setItem(reloadKey, (reloadCount + 1).toString());
           window.location.reload();
-          return new Promise(() => {}); // Wait for window reload
+          return new Promise(() => {});
         }
       }
       throw error;
@@ -34,18 +33,21 @@ const safeLazy = (importFn) => {
   });
 };
 
-// Auth Pages (Lazy Loaded)
+// Auth Pages
 const Login = safeLazy(() => import('../pages/auth/Login'));
 const Register = safeLazy(() => import('../pages/auth/Register'));
 const PhoneLogin = safeLazy(() => import('../pages/auth/PhoneLogin'));
 const ForgotPassword = safeLazy(() => import('../pages/auth/ForgotPassword'));
 const VerifyEmail = safeLazy(() => import('../pages/auth/VerifyEmail'));
 
-// Public / Marketplace Pages (Lazy Loaded)
+// Public / Storefront Pages
 const Home = safeLazy(() => import('../pages/marketplace/Home'));
 const ProductList = safeLazy(() => import('../pages/marketplace/ProductList'));
 const ProductDetail = safeLazy(() => import('../pages/marketplace/ProductDetail'));
+const Categories = safeLazy(() => import('../pages/marketplace/Categories'));
+const Bundles = safeLazy(() => import('../pages/marketplace/Bundles'));
 const BundleDetail = safeLazy(() => import('../pages/marketplace/BundleDetail'));
+const Services = safeLazy(() => import('../pages/marketplace/Services'));
 const Search = safeLazy(() => import('../pages/marketplace/Search'));
 const Checkout = safeLazy(() => import('../pages/marketplace/Checkout'));
 const PaymentCancel = safeLazy(() => import('../pages/marketplace/PaymentCancel'));
@@ -58,60 +60,55 @@ const Contact = safeLazy(() => import('../pages/public/Contact'));
 const Privacy = safeLazy(() => import('../pages/public/Privacy'));
 const Terms = safeLazy(() => import('../pages/public/Terms'));
 const RefundPolicy = safeLazy(() => import('../pages/public/RefundPolicy'));
-const SellerPolicy = safeLazy(() => import('../pages/public/SellerPolicy'));
-const SellerVerificationPolicy = safeLazy(() => import('../pages/public/SellerVerificationPolicy'));
 const NotFound = safeLazy(() => import('../pages/public/NotFound'));
-const RequestProduct = safeLazy(() => import('../pages/public/RequestProduct'));
 const Maintenance = safeLazy(() => import('../pages/public/Maintenance'));
 
-// Dashboard Pages (Lazy Loaded)
+// Customer Dashboard Pages
 const Dashboard = safeLazy(() => import('../pages/dashboard/Dashboard'));
 const BuyerWallet = safeLazy(() => import('../pages/dashboard/BuyerWallet'));
 const Orders = safeLazy(() => import('../pages/dashboard/Orders'));
 const Library = safeLazy(() => import('../pages/dashboard/Library'));
 const OrderDetail = safeLazy(() => import('../pages/dashboard/OrderDetail'));
-const Chats = safeLazy(() => import('../pages/dashboard/Chats'));
 const Profile = safeLazy(() => import('../pages/dashboard/Profile'));
 const Notifications = safeLazy(() => import('../pages/marketplace/Notifications'));
-const SellerApplication = safeLazy(() => import('../pages/dashboard/SellerApplication'));
-const SellerReview = safeLazy(() => import('../pages/dashboard/SellerReview'));
-const MyRequests = safeLazy(() => import('../pages/dashboard/MyRequests'));
 
-// Seller Pages (Lazy Loaded)
-const SellerDashboard = safeLazy(() => import('../pages/seller/SellerDashboard'));
-const AddProduct = safeLazy(() => import('../pages/seller/AddProduct'));
-const CreateBundle = safeLazy(() => import('../pages/seller/CreateBundle'));
-const EditProduct = safeLazy(() => import('../pages/seller/EditProduct'));
-const EditBundle = safeLazy(() => import('../pages/seller/EditBundle'));
-const SellerProducts = safeLazy(() => import('../pages/seller/SellerProducts'));
-const SellerOrders = safeLazy(() => import('../pages/seller/SellerOrders'));
-const SellerProductRequests = safeLazy(() => import('../pages/seller/SellerProductRequests'));
-const SellerBundles = safeLazy(() => import('../pages/seller/SellerBundles'));
-const SellerWallet = safeLazy(() => import('../pages/seller/SellerWallet'));
-
-// Admin Pages (Lazy Loaded)
+// D2C Admin Pages
 const AdminDashboard = safeLazy(() => import('../pages/admin/AdminDashboard'));
-const ManageUsers = safeLazy(() => import('../pages/admin/ManageUsers'));
-const ManageBuyerRefunds = safeLazy(() => import('../pages/admin/ManageBuyerRefunds'));
 const ManageProducts = safeLazy(() => import('../pages/admin/ManageProducts'));
-const ManageOrders = safeLazy(() => import('../pages/admin/ManageOrders'));
-const ManageApplications = safeLazy(() => import('../pages/admin/ManageApplications'));
-const AdminProductRequests = safeLazy(() => import('../pages/admin/AdminProductRequests'));
+const AdminCategories = safeLazy(() => import('../pages/admin/AdminCategories'));
 const AdminBundles = safeLazy(() => import('../pages/admin/AdminBundles'));
-const ProductCatalog = safeLazy(() => import('../pages/admin/ProductCatalog'));
+const AdminInventory = safeLazy(() => import('../pages/admin/AdminInventory'));
+const ManageOrders = safeLazy(() => import('../pages/admin/ManageOrders'));
+const AdminEntitlements = safeLazy(() => import('../pages/admin/AdminEntitlements'));
 const ManagePayments = safeLazy(() => import('../pages/admin/ManagePayments'));
-const PaymentSettings = safeLazy(() => import('../pages/admin/PaymentSettings'));
+const ManageUsers = safeLazy(() => import('../pages/admin/ManageUsers'));
 const AdminCoupons = safeLazy(() => import('../pages/admin/AdminCoupons'));
-const ManagePayouts = safeLazy(() => import('../pages/admin/ManagePayouts'));
+const AdminServices = safeLazy(() => import('../pages/admin/AdminServices'));
+const AdminSettings = safeLazy(() => import('../pages/admin/AdminSettings'));
 
-// Higher-order component to wrap lazy components in Suspense
 const withSuspense = (Component) => (
   <Suspense fallback={<PageLoader />}>
     <Component />
   </Suspense>
 );
 
-// Standard Full Website Router
+const adminChildren = [
+  { index: true, element: withSuspense(AdminDashboard) },
+  { path: 'products', element: withSuspense(ManageProducts) },
+  { path: 'categories', element: withSuspense(AdminCategories) },
+  { path: 'bundles', element: withSuspense(AdminBundles) },
+  { path: 'inventory', element: withSuspense(AdminInventory) },
+  { path: 'orders', element: withSuspense(ManageOrders) },
+  { path: 'entitlements', element: withSuspense(AdminEntitlements) },
+  { path: 'payments', element: withSuspense(ManagePayments) },
+  { path: 'customers', element: withSuspense(ManageUsers) },
+  { path: 'users', element: <Navigate to="/admin/customers" replace /> },
+  { path: 'buyer-refunds', element: <Navigate to="/admin/payments" replace /> },
+  { path: 'coupons', element: withSuspense(AdminCoupons) },
+  { path: 'services', element: withSuspense(AdminServices) },
+  { path: 'settings', element: withSuspense(AdminSettings) },
+];
+
 const standardRouter = createBrowserRouter([
   {
     path: '/',
@@ -121,7 +118,11 @@ const standardRouter = createBrowserRouter([
       { index: true, element: withSuspense(Home) },
       { path: 'products', element: withSuspense(ProductList) },
       { path: 'products/:id', element: withSuspense(ProductDetail) },
+      { path: 'categories', element: withSuspense(Categories) },
+      { path: 'categories/:slug', element: withSuspense(Categories) },
+      { path: 'bundles', element: withSuspense(Bundles) },
       { path: 'bundles/:id', element: withSuspense(BundleDetail) },
+      { path: 'services', element: withSuspense(Services) },
       { path: 'cart', element: withSuspense(Cart) },
       { path: 'wishlist', element: withSuspense(Wishlist) },
       { path: 'notifications', element: <ProtectedRoute>{withSuspense(Notifications)}</ProtectedRoute> },
@@ -135,9 +136,6 @@ const standardRouter = createBrowserRouter([
       { path: 'privacy', element: withSuspense(Privacy) },
       { path: 'terms', element: withSuspense(Terms) },
       { path: 'refund', element: withSuspense(RefundPolicy) },
-      { path: 'seller-policy', element: withSuspense(SellerPolicy) },
-      { path: 'seller-verification-policy', element: withSuspense(SellerVerificationPolicy) },
-      { path: 'request-product', element: withSuspense(RequestProduct) },
     ],
   },
   {
@@ -162,37 +160,11 @@ const standardRouter = createBrowserRouter([
     errorElement: <ErrorBoundary />,
     children: [
       { index: true, element: withSuspense(Dashboard) },
-      { path: 'wallet', element: withSuspense(BuyerWallet) },
       { path: 'library', element: withSuspense(Library) },
       { path: 'orders', element: withSuspense(Orders) },
       { path: 'orders/:id', element: withSuspense(OrderDetail) },
-      { path: 'chats', element: withSuspense(Chats) },
-      { path: 'chats/:orderId', element: withSuspense(Chats) },
       { path: 'profile', element: withSuspense(Profile) },
-      { path: 'apply-seller', element: withSuspense(SellerApplication) },
-      { path: 'seller-review', element: withSuspense(SellerReview) },
-      { path: 'my-requests', element: withSuspense(MyRequests) },
-    ],
-  },
-  {
-    path: '/seller',
-    element: (
-      <RoleRoute roles={['seller', 'admin']}>
-        <DashboardLayout />
-      </RoleRoute>
-    ),
-    errorElement: <ErrorBoundary />,
-    children: [
-      { index: true, element: withSuspense(SellerDashboard) },
-      { path: 'products', element: withSuspense(SellerProducts) },
-      { path: 'products/new', element: withSuspense(AddProduct) },
-      { path: 'bundles/create', element: withSuspense(CreateBundle) },
-      { path: 'products/:id/edit', element: withSuspense(EditProduct) },
-      { path: 'bundles', element: withSuspense(SellerBundles) },
-      { path: 'bundles/:id/edit', element: withSuspense(EditBundle) },
-      { path: 'wallet', element: withSuspense(SellerWallet) },
-      { path: 'orders', element: withSuspense(SellerOrders) },
-      { path: 'product-requests', element: withSuspense(SellerProductRequests) },
+      { path: 'wallet', element: withSuspense(BuyerWallet) },
     ],
   },
   {
@@ -203,26 +175,11 @@ const standardRouter = createBrowserRouter([
       </RoleRoute>
     ),
     errorElement: <ErrorBoundary />,
-    children: [
-      { index: true, element: withSuspense(AdminDashboard) },
-      { path: 'users', element: withSuspense(ManageUsers) },
-      { path: 'buyer-refunds', element: withSuspense(ManageBuyerRefunds) },
-      { path: 'products/catalog', element: withSuspense(ProductCatalog) },
-      { path: 'products', element: withSuspense(ManageProducts) },
-      { path: 'bundles', element: withSuspense(AdminBundles) },
-      { path: 'orders', element: withSuspense(ManageOrders) },
-      { path: 'applications', element: withSuspense(ManageApplications) },
-      { path: 'product-requests', element: withSuspense(AdminProductRequests) },
-      { path: 'payments', element: withSuspense(ManagePayments) },
-      { path: 'payment-settings', element: withSuspense(PaymentSettings) },
-      { path: 'payouts', element: withSuspense(ManagePayouts) },
-      { path: 'coupons', element: withSuspense(AdminCoupons) },
-    ],
+    children: adminChildren,
   },
   { path: '*', element: withSuspense(NotFound), errorElement: <ErrorBoundary /> },
 ]);
 
-// Dedicated Maintenance Router - Preserves Admin Access while gating public routes
 const maintenanceRouter = createBrowserRouter([
   {
     path: '/admin',
@@ -232,21 +189,7 @@ const maintenanceRouter = createBrowserRouter([
       </RoleRoute>
     ),
     errorElement: <ErrorBoundary />,
-    children: [
-      { index: true, element: withSuspense(AdminDashboard) },
-      { path: 'users', element: withSuspense(ManageUsers) },
-      { path: 'buyer-refunds', element: withSuspense(ManageBuyerRefunds) },
-      { path: 'products/catalog', element: withSuspense(ProductCatalog) },
-      { path: 'products', element: withSuspense(ManageProducts) },
-      { path: 'bundles', element: withSuspense(AdminBundles) },
-      { path: 'orders', element: withSuspense(ManageOrders) },
-      { path: 'applications', element: withSuspense(ManageApplications) },
-      { path: 'product-requests', element: withSuspense(AdminProductRequests) },
-      { path: 'payments', element: withSuspense(ManagePayments) },
-      { path: 'payment-settings', element: withSuspense(PaymentSettings) },
-      { path: 'payouts', element: withSuspense(ManagePayouts) },
-      { path: 'coupons', element: withSuspense(AdminCoupons) },
-    ],
+    children: adminChildren,
   },
   {
     path: '*',
@@ -255,7 +198,6 @@ const maintenanceRouter = createBrowserRouter([
   },
 ]);
 
-// Controlled via MAINTENANCE_MODE or VITE_MAINTENANCE_MODE in .env
 const envVal = import.meta.env.MAINTENANCE_MODE ?? import.meta.env.VITE_MAINTENANCE_MODE;
 const isMaintenanceActive = envVal === 'true';
 const activeRouter = isMaintenanceActive ? maintenanceRouter : standardRouter;

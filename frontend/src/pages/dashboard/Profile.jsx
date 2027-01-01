@@ -15,7 +15,6 @@ const Profile = () => {
   const [phone, setPhone] = useState(user?.phone || '');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Avatar upload states
   const fileInputRef = useRef(null);
   const [imageSrc, setImageSrc] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -25,7 +24,7 @@ const Profile = () => {
     try {
       const res = await apiPut('/auth/profile', { name, phone });
       setUser(res.data);
-      toast.success('Profile updated!');
+      toast.success('Profile updated.');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to update profile');
     } finally {
@@ -39,15 +38,14 @@ const Profile = () => {
       const reader = new FileReader();
       reader.addEventListener('load', () => setImageSrc(reader.result?.toString() || ''));
       reader.readAsDataURL(file);
-      // reset input
       e.target.value = '';
     }
   };
 
   const handleCropComplete = async (croppedBlob) => {
-    setImageSrc(null); // close modal
+    setImageSrc(null);
     setIsUploading(true);
-    const toastId = toast.loading('Saving photo...');
+    const toastId = toast.loading('Updating profile photo...');
     try {
       const base64data = await new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -55,10 +53,10 @@ const Profile = () => {
         reader.onerror = reject;
         reader.readAsDataURL(croppedBlob);
       });
-      
+
       const res = await apiPut('/auth/profile', { avatar: base64data });
       setUser(res.data);
-      toast.success('Profile photo updated!', { id: toastId });
+      toast.success('Profile photo updated.', { id: toastId });
     } catch (error) {
       console.error(error);
       toast.error(error.response?.data?.message || 'Failed to save photo', { id: toastId });
@@ -68,34 +66,42 @@ const Profile = () => {
   };
 
   return (
-    <div>
-      <h1 className="text-[28px] font-extrabold text-[#0F172A] mb-8 tracking-[-0.02em]">Profile Settings</h1>
-      
-      <div className="bg-white border border-[#E2E8F0] rounded-[24px] p-8 max-w-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.04)] transition-shadow">
-        <div className="flex flex-col sm:flex-row items-center gap-6 mb-10 pb-8 border-b border-[#F1F5F9]">
+    <div className="space-y-8 max-w-3xl">
+      <div className="pb-5 border-b border-white/[0.08]">
+        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+          Account Settings
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
+          Profile &amp; Preferences
+        </h1>
+      </div>
+
+      <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 sm:p-8">
+        <div className="flex flex-col sm:flex-row items-center gap-6 mb-8 pb-6 border-b border-white/[0.08]">
           <div className="relative group">
-            <Avatar src={user?.avatar} name={user?.name} size="xl" className="ring-4 ring-[#F8FAFC] shadow-sm" />
-            <div 
-              className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-[2px]"
+            <Avatar src={user?.avatar} name={user?.name} size="xl" />
+            <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
+              className="absolute inset-0 bg-[#0A0A0C]/65 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium text-[#F4F4F5]"
             >
-              <span className="text-white text-xs font-semibold">Edit</span>
-            </div>
+              Change
+            </button>
           </div>
+
           <div className="text-center sm:text-left">
-            <h2 className="text-[#0F172A] font-bold text-[20px] mb-1">{user?.name || 'User'}</h2>
-            <p className="text-[#64748B] text-[15px] mb-4">{user?.email}</p>
-            <input 
-              type="file" 
-              accept="image/*" 
-              className="hidden" 
-              ref={fileInputRef} 
-              onChange={handleFileChange} 
+            <h2 className="text-lg font-semibold text-[#F4F4F5]">{user?.name || 'Account User'}</h2>
+            <p className="text-sm text-[#A1A1AA] mb-3">{user?.email}</p>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              ref={fileInputRef}
+              onChange={handleFileChange}
             />
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="font-semibold"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
             >
@@ -103,15 +109,28 @@ const Profile = () => {
             </Button>
           </div>
         </div>
-        
-        <div className="space-y-6">
-          <Input label="Full Name" value={name} onChange={(e) => setName(e.target.value)} className="bg-[#F8FAFC] border-transparent focus:bg-white" />
-          <Input label="Email Address" value={email} disabled className="!bg-[#F1F5F9] opacity-70 cursor-not-allowed text-[#475569]" />
-          <Input label="Phone Number" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 9876543210" className="bg-[#F8FAFC] border-transparent focus:bg-white" />
-          
-          <div className="pt-4 flex justify-end">
-            <Button onClick={handleSave} disabled={isSaving} size="lg" className="px-8 shadow-[0_4px_14px_rgba(91,75,255,0.3)]">
-              {isSaving ? 'Saving...' : 'Save Changes'}
+
+        <div className="space-y-5">
+          <Input
+            label="Full Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <Input
+            label="Email Address"
+            value={email}
+            disabled
+          />
+          <Input
+            label="Phone Number"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+91 9876543210"
+          />
+
+          <div className="pt-2 flex justify-end">
+            <Button onClick={handleSave} loading={isSaving}>
+              Save Profile
             </Button>
           </div>
         </div>
@@ -127,41 +146,7 @@ const Profile = () => {
         />
       )}
 
-      {/* Push & Category Notification Preferences */}
-      <div className="mt-8 max-w-2xl">
-        <NotificationSettingsCard />
-      </div>
-
-      {/* Seller Account Upgrade */}
-      {user?.role === 'user' && (
-        <div className="mt-8 bg-gradient-to-r from-[#5B4BFF]/5 to-[#7C3AED]/5 border border-[#5B4BFF]/20 rounded-[24px] p-8 max-w-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-32 h-32 bg-gradient-to-br from-[#5B4BFF]/20 to-[#7C3AED]/20 rounded-full blur-[24px]" />
-          
-          <div className="relative">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="text-2xl">🚀</span>
-              <h3 className="text-[18px] font-bold text-[#0F172A]">Want to sell on StreamKart?</h3>
-            </div>
-            <p className="text-[#64748B] text-[15px] mb-6 leading-relaxed">Upgrade your account to a seller profile to access the Seller Dashboard, manage inventory, and receive orders.</p>
-            <Button 
-              onClick={async () => {
-                try {
-                  const { becomeSeller } = await import('../../services/auth.service');
-                  const res = await becomeSeller();
-                  useAuthStore.getState().setUser(res.data);
-                  toast.success('You are now a Seller!');
-                  window.location.href = '/seller'; // Force a full navigation to ensure sidebar updates
-                } catch (err) {
-                  toast.error(err.message || 'Failed to upgrade');
-                }
-              }}
-              className="bg-[#0F172A] hover:bg-[#1E293B] shadow-[0_4px_14px_rgba(15,23,42,0.4)] border-none"
-            >
-              Upgrade to Seller Account
-            </Button>
-          </div>
-        </div>
-      )}
+      <NotificationSettingsCard />
     </div>
   );
 };

@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import PaymentSuccessAnimation from '../../components/ui/PaymentSuccessAnimation';
 import { getRazorpayOrderStatus } from '../../services/payment.service';
 import useCart from '../../hooks/useCart';
+import Button from '../../components/ui/Button';
+import { HiOutlineClock } from 'react-icons/hi';
 
 const PaymentSuccess = () => {
   const [searchParams] = useSearchParams();
@@ -40,30 +42,37 @@ const PaymentSuccess = () => {
   }, [clearCart, primaryOrderId]);
 
   const handleComplete = () => {
-    navigate('/dashboard/orders', { replace: true });
+    navigate('/dashboard/library', { replace: true });
   };
 
-  if (verifiedState === 'pending') {
+  if (verifiedState === 'pending' || verifiedState === 'checking') {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center bg-gray-50 px-4">
-        <div className="bg-white border border-[#E2E8F0] rounded-[24px] p-10 max-w-md w-full text-center shadow-sm">
-          <h2 className="text-2xl font-bold text-[#0F172A] mb-3">Confirming Payment</h2>
-          <p className="text-[#64748B] mb-6 leading-relaxed">
-            Your order access activates only after server-side Razorpay verification completes. Check your orders dashboard for live status.
+      <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
+        <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-8 max-w-md w-full text-center">
+          <div className="h-12 w-12 rounded-lg bg-[#7C3AED]/10 border border-[#7C3AED]/30 text-[#A78BFA] flex items-center justify-center mx-auto mb-5">
+            <HiOutlineClock className="w-6 h-6" />
+          </div>
+          <h2 className="text-xl font-bold text-[#F4F4F5] mb-2">
+            {verifiedState === 'checking' ? 'Confirming Payment Status' : 'Awaiting Server Verification'}
+          </h2>
+          <p className="text-sm text-[#A1A1AA] mb-6 leading-relaxed">
+            Your order access activates only after server-side Razorpay verification completes. Check your orders dashboard for live updates.
           </p>
-          <Link
-            to="/dashboard/orders"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#5B4BFF] text-white font-bold text-sm"
-          >
-            View My Orders
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link to="/dashboard/orders" className="flex-1">
+              <Button className="w-full">View My Orders</Button>
+            </Link>
+            <Link to="/dashboard/library" className="flex-1">
+              <Button variant="secondary" className="w-full">My Library</Button>
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-gray-50">
+    <div className="min-h-[75vh] flex items-center justify-center">
       <PaymentSuccessAnimation onComplete={handleComplete} />
     </div>
   );

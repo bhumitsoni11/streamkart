@@ -1,210 +1,245 @@
-import { 
-  HiUsers, 
-  HiCube, 
-  HiShoppingBag, 
-  HiCurrencyRupee,
-  HiShieldCheck,
-  HiClock,
-  HiArrowSmRight,
-  HiCreditCard,
-  HiDocumentText,
-  HiSparkles
-} from 'react-icons/hi';
 import { Link } from 'react-router-dom';
-import StatsCard from '../../components/common/StatsCard';
-import { getDashboardStats } from '../../services/admin.service';
 import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
+import {
+  HiArrowRight,
+  HiOutlineCube,
+  HiOutlineKey,
+  HiOutlineClipboardList,
+  HiOutlineCurrencyRupee,
+  HiOutlineExclamationCircle,
+} from 'react-icons/hi';
+import StatsCard from '../../components/common/StatsCard';
 import RevenueChart from '../../components/ui/RevenueChart';
+import Badge from '../../components/ui/Badge';
+import Button from '../../components/ui/Button';
+import DataTable from '../../components/ui/DataTable';
+import { getDashboardStats } from '../../services/admin.service';
 
 const AdminDashboard = () => {
-  const { data: stats = { totalUsers: 0, totalProducts: 0, totalOrders: 0, totalRevenue: 0 }, isLoading, refetch } = useQuery({
+  const { data: stats, isLoading, isError, refetch } = useQuery({
     queryKey: ['adminStats'],
     queryFn: async () => {
       const response = await getDashboardStats();
-      return response.data;
+      return response.data || {};
     },
   });
 
+  const recentOrders = stats?.recentOrders || [];
+  const pendingReviewOrders = recentOrders.filter(
+    (o) => o.orderStatus === 'placed' || o.paymentStatus === 'pending'
+  ).length;
+
   const quickActions = [
     {
-      title: 'Payment Verifications',
-      desc: 'Review pending UPI payment receipts',
+      title: 'D2C Products',
+      desc: 'Configure durations, delivery modes, and pricing',
+      to: '/admin/products',
+      icon: HiOutlineCube,
+      tag: 'Catalog',
+    },
+    {
+      title: 'Digital Inventory',
+      desc: 'Upload Cloudflare R2 files, license keys, and hosted links',
+      to: '/admin/inventory',
+      icon: HiOutlineKey,
+      tag: 'Assets',
+    },
+    {
+      title: 'Entitlements & Retry',
+      desc: 'Inspect customer order access and retry pending keys',
+      to: '/admin/entitlements',
+      icon: HiOutlineClipboardList,
+      tag: 'Fulfilment',
+    },
+    {
+      title: 'Payments & Refunds',
+      desc: 'Inspect Razorpay orders and legacy wallet refunds',
       to: '/admin/payments',
-      icon: HiCreditCard,
-      color: 'purple',
-      badge: 'Action Required',
+      icon: HiOutlineCurrencyRupee,
+      tag: 'Finance',
+    },
+  ];
+
+  const orderColumns = [
+    {
+      key: 'id',
+      label: 'Order Ref',
+      render: (row) => (
+        <div>
+          <span className="font-mono text-xs font-semibold text-[#F4F4F5]">
+            #{String(row._id).slice(-8).toUpperCase()}
+          </span>
+          <p className="text-xs text-[#71717A] truncate max-w-[180px]">
+            {row.product?.title || row.items?.[0]?.title || 'Multi-item / Bundle'}
+          </p>
+        </div>
+      ),
     },
     {
-      title: 'Seller Payouts',
-      desc: 'Process seller withdrawal requests',
-      to: '/admin/payouts',
-      icon: HiCurrencyRupee,
-      color: 'amber',
-      badge: 'Escrow Ledger',
+      key: 'customer',
+      label: 'Customer',
+      render: (row) => (
+        <div className="min-w-0">
+          <p className="text-sm text-[#F4F4F5] truncate">{row.user?.name || 'Customer'}</p>
+          <p className="text-xs text-[#71717A] truncate">{row.user?.email || '—'}</p>
+        </div>
+      ),
     },
     {
-      title: 'Seller Applications',
-      desc: 'Moderate merchant onboarding KYC',
-      to: '/admin/applications',
-      icon: HiDocumentText,
-      color: 'blue',
-      badge: 'Onboarding',
+      key: 'paymentStatus',
+      label: 'Payment',
+      render: (row) => (
+        <Badge
+          variant={
+            row.paymentStatus === 'refunded'
+              ? 'danger'
+              : ['paid', 'payment_verified', 'not_required'].includes(row.paymentStatus)
+              ? 'success'
+              : 'warning'
+          }
+        >
+          {row.paymentStatus || 'pending'}
+        </Badge>
+      ),
     },
     {
-      title: 'Master Catalog',
-      desc: 'Manage verified subscription plans',
-      to: '/admin/products/catalog',
-      icon: HiCube,
-      color: 'green',
-      badge: 'Inventory',
+      key: 'createdAt',
+      label: 'Date',
+      render: (row) => (
+        <span className="text-xs font-mono text-[#A1A1AA] tabular-nums">
+          {dayjs(row.createdAt).format('MMM DD, YYYY')}
+        </span>
+      ),
+    },
+    {
+      key: 'amount',
+      label: 'Amount',
+      align: 'right',
+      render: (row) => (
+        <span className="font-mono font-semibold text-[#F4F4F5] tabular-nums">
+          ₹{Number(row.amount || row.totalAmount || 0).toLocaleString('en-IN')}
+        </span>
+      ),
     },
   ];
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 sm:p-8 rounded-[24px] border border-[#E2E8F0] shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/[0.08]">
         <div>
-          <div className="flex items-center gap-2.5 mb-1.5">
-            <h1 className="text-[26px] sm:text-[30px] font-extrabold text-[#0F172A] tracking-[-0.03em]">
-              Admin Overview
-            </h1>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#5B4BFF]/10 text-[#5B4BFF] border border-[#5B4BFF]/20">
-              <HiSparkles className="w-3.5 h-3.5" /> Live Monitor
-            </span>
-          </div>
-          <p className="text-[#64748B] text-[14.5px]">
-            Real-time platform metrics, transactions, and system health status.
+          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+            StreamKart Operations
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
+            Admin Overview
+          </h1>
+          <p className="text-sm text-[#A1A1AA] mt-1">
+            Live direct-to-consumer store metrics, order flow, and fulfilment shortcuts.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2.5 bg-emerald-50/90 border border-emerald-200/80 rounded-[14px] px-4 py-2.5 shadow-sm">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-            <span className="text-emerald-800 text-[12.5px] font-extrabold tracking-wider uppercase">
-              All Systems Operational
-            </span>
-          </div>
+          <Link to="/admin/products">
+            <Button size="sm">Manage Products</Button>
+          </Link>
+          <Button variant="secondary" size="sm" onClick={() => refetch()}>
+            Refresh
+          </Button>
         </div>
       </div>
 
-      {/* 4 Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <StatsCard 
-          icon={HiUsers} 
-          label="Total Subscribers" 
-          value={isLoading ? '...' : (stats.totalUsers || 0).toLocaleString()} 
-          color="blue" 
-          trend={8.4}
+      {isError && (
+        <div className="p-4 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/25 text-xs text-[#FCA5A5] flex items-center gap-2.5">
+          <HiOutlineExclamationCircle className="w-4 h-4 text-[#EF4444] shrink-0" />
+          Unable to fetch live dashboard statistics from `/api/admin/stats`.
+        </div>
+      )}
+
+      {/* KPI Metrics (strictly backend-supported fields) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatsCard
+          label="Total Customers"
+          value={isLoading ? '—' : Number(stats?.totalUsers || 0).toLocaleString()}
+          meta="Registered Firebase accounts"
         />
-        <StatsCard 
-          icon={HiCube} 
-          label="Active Products" 
-          value={isLoading ? '...' : (stats.totalProducts || 0).toLocaleString()} 
-          color="purple" 
-          trend={3.2}
+        <StatsCard
+          label="Catalog Products"
+          value={isLoading ? '—' : Number(stats?.totalProducts || 0).toLocaleString()}
+          meta="Total product records"
         />
-        <StatsCard 
-          icon={HiShoppingBag} 
-          label="Completed Orders" 
-          value={isLoading ? '...' : (stats.totalOrders || 0).toLocaleString()} 
-          color="green" 
-          trend={14.8}
+        <StatsCard
+          label="Total Orders"
+          value={isLoading ? '—' : Number(stats?.totalOrders || 0).toLocaleString()}
+          meta={`${pendingReviewOrders} recent unpaid / placed`}
         />
-        <StatsCard 
-          icon={HiCurrencyRupee} 
-          label="Gross Revenue" 
-          value={isLoading ? '...' : `₹${(stats.totalRevenue || 0).toLocaleString()}`} 
-          color="amber" 
-          trend={12.5}
+        <StatsCard
+          label="Verified Revenue"
+          value={isLoading ? '—' : `₹${Number(stats?.totalRevenue || 0).toLocaleString('en-IN')}`}
+          meta="Paid & payment_verified orders"
         />
       </div>
 
-      {/* Quick Action Hub */}
-      <div>
-        <div className="flex items-center justify-between mb-4 px-1">
-          <h2 className="text-[17px] font-bold text-[#0F172A] tracking-[-0.01em]">Operational Quick Actions</h2>
-          <span className="text-[13px] text-[#64748B]">Immediate moderation shortcuts</span>
+      {/* Quick Shortcuts */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-[#F4F4F5]">Operational Workflows</h2>
+          <span className="text-xs text-[#71717A]">Direct D2C Controls</span>
         </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {quickActions.map((action) => (
-            <Link
-              key={action.to}
-              to={action.to}
-              className="group bg-white rounded-[20px] p-5 border border-[#E2E8F0] hover:border-indigo-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_20px_rgba(91,75,255,0.06)] hover:-translate-y-0.5 transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className={`w-10 h-10 rounded-[12px] flex items-center justify-center ${
-                    action.color === 'purple' ? 'bg-indigo-50 text-[#5B4BFF]' :
-                    action.color === 'amber' ? 'bg-amber-50 text-amber-600' :
-                    action.color === 'blue' ? 'bg-blue-50 text-blue-600' :
-                    'bg-emerald-50 text-emerald-600'
-                  }`}>
-                    <action.icon className="w-5 h-5" />
+          {quickActions.map((action) => {
+            const Icon = action.icon;
+            return (
+              <Link
+                key={action.to}
+                to={action.to}
+                className="group bg-[#16161A] border border-white/[0.08] hover:border-[#7C3AED]/45 rounded-xl p-5 flex flex-col justify-between transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-9 h-9 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#A78BFA] flex items-center justify-center">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <Badge variant="neutral" size="sm">{action.tag}</Badge>
                   </div>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-[#475569]">
-                    {action.badge}
-                  </span>
+                  <h3 className="text-sm font-semibold text-[#F4F4F5] group-hover:text-[#A78BFA] transition-colors">
+                    {action.title}
+                  </h3>
+                  <p className="text-xs text-[#A1A1AA] mt-1 leading-relaxed">{action.desc}</p>
                 </div>
-                <h3 className="font-bold text-[15px] text-[#0F172A] group-hover:text-[#5B4BFF] transition-colors mb-1">
-                  {action.title}
-                </h3>
-                <p className="text-[12.5px] text-[#64748B] leading-relaxed">
-                  {action.desc}
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-[12px] font-bold text-[#5B4BFF] group-hover:translate-x-0.5 transition-transform">
-                <span>Manage</span>
-                <HiArrowSmRight className="w-4 h-4" />
-              </div>
-            </Link>
-          ))}
+
+                <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium text-[#A78BFA]">
+                  <span>Open</span>
+                  <HiArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </Link>
+            );
+          })}
         </div>
-      </div>
+      </section>
 
-      {/* Revenue Area Chart */}
-      <div className="w-full">
-        <RevenueChart totalRevenue={stats.totalRevenue} data={stats.monthlyRevenue} />
-      </div>
+      {/* Revenue Chart */}
+      <RevenueChart data={stats?.monthlyRevenue} />
 
-      {/* Platform Overview Bento */}
-      <div className="bg-gradient-to-br from-white via-white to-indigo-50/20 border border-[#E2E8F0] rounded-[24px] p-7 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-[12px] bg-gradient-to-br from-[#5B4BFF] to-[#7C3AED] text-white flex items-center justify-center shadow-sm">
-            <HiShieldCheck className="w-6 h-6" />
-          </div>
-          <div>
-            <h2 className="text-[18px] font-bold text-[#0F172A]">Platform Performance & Escrow Guarantee</h2>
-            <p className="text-[13px] text-[#64748B]">Audited overview of platform operations and liquidity</p>
-          </div>
+      {/* Recent Orders */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-[#F4F4F5]">Recent Orders</h2>
+          <Link to="/admin/orders" className="text-xs font-medium text-[#A78BFA] hover:underline">
+            View all orders
+          </Link>
         </div>
 
-        {isLoading ? (
-          <p className="text-[#94A3B8] text-[14px] font-medium animate-pulse">Loading live telemetry...</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-            <div className="bg-white/80 border border-slate-200/80 rounded-[16px] p-4">
-              <p className="text-[12px] font-bold text-[#94A3B8] uppercase tracking-wider mb-1">Active Accounts</p>
-              <p className="text-[20px] font-extrabold text-[#0F172A]">{stats.totalUsers} registered users</p>
-              <p className="text-[12px] text-[#64748B] mt-1">Verified buyer and merchant profiles</p>
-            </div>
-            <div className="bg-white/80 border border-slate-200/80 rounded-[16px] p-4">
-              <p className="text-[12px] font-bold text-[#94A3B8] uppercase tracking-wider mb-1">Catalog Listings</p>
-              <p className="text-[20px] font-extrabold text-[#0F172A]">{stats.totalProducts} live passes</p>
-              <p className="text-[12px] text-[#64748B] mt-1">Distributed across OTT, AI, & VPN tiers</p>
-            </div>
-            <div className="bg-white/80 border border-slate-200/80 rounded-[16px] p-4">
-              <p className="text-[12px] font-bold text-[#94A3B8] uppercase tracking-wider mb-1">Order Volume</p>
-              <p className="text-[20px] font-extrabold text-[#0F172A]">{stats.totalOrders} fulfilled</p>
-              <p className="text-[12px] text-[#64748B] mt-1">100% automated & manual delivery</p>
-            </div>
-          </div>
-        )}
-      </div>
+        <DataTable
+          columns={orderColumns}
+          data={recentOrders.slice(0, 8)}
+          isLoading={isLoading}
+          emptyTitle="No orders recorded yet"
+          emptyDescription="Orders appear here as customers complete Razorpay checkouts."
+        />
+      </section>
     </div>
   );
 };

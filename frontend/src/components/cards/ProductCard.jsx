@@ -1,121 +1,135 @@
 import { Link } from 'react-router-dom';
-import { HiHeart, HiOutlineHeart, HiShoppingCart, HiLightningBolt } from 'react-icons/hi';
-import Badge from '../ui/Badge';
-import VerifiedBadge from '../common/VerifiedBadge';
+import { HiHeart, HiOutlineHeart, HiShoppingCart } from 'react-icons/hi';
 import useCart from '../../hooks/useCart';
 import useWishlistStore from '../../store/wishlistStore';
+import {
+  DELIVERY_TYPE_META,
+  DURATION_OPTIONS_META,
+  getCategoryLabel,
+  resolveProductDisplayPricing,
+} from '../../utils/catalog';
 
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
   const { toggleItem, isInWishlist } = useWishlistStore();
   const liked = isInWishlist(product._id);
 
-  const isVerifiedSeller = Boolean(
-    product.seller?.isVerified === true || (product.seller?.totalSales || 0) >= 5
-  );
+  const pricing = resolveProductDisplayPricing(product);
+  const isSoldOut = product.status === 'sold' || product.status === 'inactive';
+  const thumb = product.images?.[0] || product.logo || '';
+  const summary = product.shortDescription || product.description || '';
+
+  const handleQuickAdd = (e) => {
+    e.preventDefault();
+    if (isSoldOut) return;
+    addToCart({
+      ...product,
+      type: 'product',
+      price: pricing.selectedOption ? pricing.selectedOption.price : pricing.startingPrice,
+      ...(pricing.selectedOption ? { selectedDuration: pricing.selectedOption.durationType } : {}),
+    });
+  };
 
   return (
-    <div className="group bg-white border border-slate-200/90 rounded-[24px] overflow-hidden transition-all duration-300 hover:shadow-[0_16px_36px_-8px_rgba(91,75,255,0.12)] hover:border-[#5B4BFF]/40 hover:-translate-y-1 flex flex-col p-4 relative">
-      <Link to={`/products/${product._id}`} className="block">
-        <div className="relative h-44 bg-gradient-to-b from-[#F8FAFC] to-[#F1F5F9]/60 rounded-[18px] flex items-center justify-center overflow-hidden mb-4 border border-slate-100">
-          {product.logo ? (
-            <img
-              src={product.logo}
-              alt={product.title}
-              loading="lazy"
-              decoding="async"
-              className="w-20 h-20 object-contain group-hover:scale-110 transition-transform duration-500 ease-out drop-shadow-sm rounded-[16px]"
-            />
-          ) : (
-            <div className="h-20 w-20 rounded-[18px] bg-white border border-slate-200 shadow-sm flex items-center justify-center text-3xl font-extrabold text-[#5B4BFF]">
-              {product.title?.[0]}
-            </div>
-          )}
-
-          {/* Instant Delivery Chip */}
-          <div className="absolute bottom-2.5 left-2.5 bg-white/90 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-bold text-amber-600 border border-amber-200/60 shadow-xs flex items-center gap-1">
-            <HiLightningBolt className="w-3 h-3 text-amber-500" />
-            <span>Instant</span>
+    <div className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-4 flex flex-col transition-[border-color,background-color] duration-150 hover:border-white/[0.16] hover:bg-[#19191F]">
+      {/* Media Box */}
+      <div className="relative mb-4">
+        <Link to={`/products/${product._id}`} className="block">
+          <div className="h-44 rounded-[8px] bg-[#0F0F12] border border-white/[0.06] flex items-center justify-center overflow-hidden p-4">
+            {thumb ? (
+              <img
+                src={thumb}
+                alt={product.title}
+                loading="lazy"
+                decoding="async"
+                className="max-h-full max-w-full object-contain rounded-[6px]"
+              />
+            ) : (
+              <span className="text-2xl font-semibold text-[#A1A1AA] font-['Plus_Jakarta_Sans']">
+                {product.title?.[0] || 'S'}
+              </span>
+            )}
           </div>
-        </div>
+        </Link>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            toggleItem(product);
+          }}
+          aria-label={liked ? 'Remove from wishlist' : 'Save to wishlist'}
+          className={`absolute top-2.5 right-2.5 h-8 w-8 rounded-[6px] bg-[#16161A]/90 border border-white/[0.1] flex items-center justify-center transition-colors ${
+            liked ? 'text-rose-400 border-rose-500/30' : 'text-[#71717A] hover:text-[#F4F4F5]'
+          }`}
+        >
+          {liked ? <HiHeart className="w-4 h-4" /> : <HiOutlineHeart className="w-4 h-4" />}
+        </button>
+      </div>
+
+      {/* Category & Delivery Type */}
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <span className="text-[11px] font-medium text-[#71717A] truncate">
+          {getCategoryLabel(product.category)}
+        </span>
+        <span className="text-[11px] font-mono text-[#A1A1AA] flex-shrink-0">
+          {DELIVERY_TYPE_META[pricing.deliveryType]?.split(' ')[0] || 'Digital'}
+        </span>
+      </div>
+
+      {/* Title & Summary */}
+      <Link to={`/products/${product._id}`} className="block mb-1.5">
+        <h3 className="text-[15px] font-semibold text-[#F4F4F5] group-hover:text-[#C4B5FD] transition-colors line-clamp-1">
+          {product.title}
+        </h3>
       </Link>
 
-      {/* Badges and Actions */}
-      {isVerifiedSeller && (
-        <div className="absolute top-6 right-6">
-          <VerifiedBadge seller={product.seller} size="xs" />
+      {summary && (
+        <p className="text-xs text-[#A1A1AA] line-clamp-2 mb-3 leading-relaxed">{summary}</p>
+      )}
+
+      {/* Duration Tiers Available */}
+      {pricing.enabledOptions.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {pricing.enabledOptions.map((opt) => (
+            <span
+              key={opt.durationType}
+              className="px-2 py-0.5 rounded-[4px] bg-[#1F1F26] border border-white/[0.08] text-[11px] font-mono text-[#A1A1AA]"
+            >
+              {DURATION_OPTIONS_META[opt.durationType]?.label || opt.durationType}
+            </span>
+          ))}
         </div>
       )}
 
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          toggleItem(product);
-        }}
-        aria-label="Save to Wishlist"
-        className={`absolute top-6 left-6 h-8 w-8 rounded-full bg-white/90 backdrop-blur-md shadow-xs border border-slate-200/60 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer ${
-          liked ? 'text-red-500' : 'text-slate-400 hover:text-red-400'
-        }`}
-      >
-        {liked ? <HiHeart className="w-4.5 h-4.5" /> : <HiOutlineHeart className="w-4.5 h-4.5" />}
-      </button>
-
-      <div className="px-1 flex-1 flex flex-col">
-        <Link to={`/products/${product._id}`}>
-          <h3 className="text-[#0F172A] font-extrabold text-[15px] sm:text-[16px] mb-1 group-hover:text-[#5B4BFF] transition-colors duration-200 line-clamp-1">
-            {product.title}
-          </h3>
-        </Link>
-
-        {(product.planName || product.deviceLoginType || product.deviceLoginCount) && (
-          <div className="flex flex-wrap gap-1.5 mb-3 mt-1.5">
-            {product.planName && (
-              <Badge variant="gray" className="text-[10px] py-0.5 px-2 bg-slate-100/90 text-slate-700 border-slate-200 font-semibold rounded-md">
-                {product.planName}
-              </Badge>
-            )}
-            {product.deviceLoginCount && (
-              <Badge variant="gray" className="text-[10px] py-0.5 px-2 bg-slate-100/90 text-slate-700 border-slate-200 font-semibold rounded-md">
-                {product.deviceLoginCount} Device{product.deviceLoginCount > 1 ? 's' : ''}
-              </Badge>
-            )}
-            {product.deviceLoginType && (
-              <Badge variant="gray" className="text-[10px] py-0.5 px-2 bg-indigo-50/80 text-indigo-700 border-indigo-100 font-semibold rounded-md">
-                {product.deviceLoginType}
-              </Badge>
-            )}
-          </div>
-        )}
-
-        <div className="flex items-center gap-1.5 mb-4">
-          <span className="text-amber-400 text-[14px]">★</span>
-          <span className="text-[13px] font-extrabold text-slate-800">{(product.ratings || 0).toFixed(1)}</span>
-          <span className="text-[12px] font-semibold text-slate-400">({product.totalReviews || 0})</span>
-        </div>
-
-        <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-100">
-          <div className="flex items-baseline gap-1">
-            <span className="text-[19px] font-black text-[#0F172A] tracking-tight">₹{product.price}</span>
-            <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
-              /{product.duration ? product.duration.replace(/^1 /i, '') : 'mo'}
+      {/* Price & Add Action */}
+      <div className="mt-auto pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
+        <div>
+          <span className="block text-[11px] text-[#71717A]">
+            {pricing.hasConfigurableOptions ? 'Starting at' : 'Price'}
+          </span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-[18px] font-semibold font-mono sk-tabular text-[#F4F4F5]">
+              ₹{pricing.startingPrice.toLocaleString('en-IN')}
             </span>
+            {pricing.originalPrice && pricing.originalPrice > pricing.startingPrice && (
+              <span className="text-xs font-mono sk-tabular text-[#71717A] line-through">
+                ₹{pricing.originalPrice.toLocaleString('en-IN')}
+              </span>
+            )}
           </div>
-
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              addToCart(product);
-            }}
-            aria-label="Add to cart"
-            className="w-10 h-10 rounded-[12px] bg-gradient-to-br from-[#5B4BFF] to-[#7C3AED] hover:from-[#4F3FE8] hover:to-[#6D28D9] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(91,75,255,0.3)] transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            <HiShoppingCart className="w-5 h-5" />
-          </button>
         </div>
 
-        <div className="mt-3 text-[9px] leading-tight text-slate-400 text-center">
-          Verified digital pass & instant wallet delivery
-        </div>
+        <button
+          type="button"
+          onClick={handleQuickAdd}
+          disabled={isSoldOut}
+          aria-label={`Add ${product.title} to cart`}
+          className="h-9 px-3 rounded-[8px] bg-[#1F1F26] hover:bg-[#7C3AED] text-[#F4F4F5] border border-white/10 hover:border-[#8B5CF6] text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <HiShoppingCart className="w-3.5 h-3.5" />
+          <span>{isSoldOut ? 'Unavailable' : 'Add'}</span>
+        </button>
       </div>
     </div>
   );
