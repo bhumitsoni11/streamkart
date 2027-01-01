@@ -82,8 +82,8 @@ const Services = () => {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-8 border-b border-white/[0.08]">
         <div className="lg:col-span-8 space-y-3">
           <MaskedReveal>
-            <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853]">
-              StreamKart Custom Engineering
+            <p className="text-xs font-medium text-[#4ADE80]">
+              StreamKart custom engineering
             </p>
           </MaskedReveal>
           <MaskedReveal delay={0.04}>
@@ -237,7 +237,7 @@ const Services = () => {
                 <ScrollReveal key={service._id} delay={Math.min(idx * 0.05, 0.25)}>
                   <Link
                     to={`/services/${service.slug}`}
-                    className="group h-full bg-[#16161A] border border-white/[0.08] hover:border-[#00C853]/45 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1"
+                    className="group h-full bg-[#16161A] border border-white/[0.08] hover:border-[#00C853]/45 hover:bg-[#19191F] rounded-xl overflow-hidden flex flex-col justify-between transition-[border-color,background-color] duration-200"
                   >
                     <div>
                       <div className="aspect-[16/9] bg-[#0F0F12] border-b border-white/[0.06] overflow-hidden relative">
@@ -245,7 +245,7 @@ const Services = () => {
                           <img
                             src={cover}
                             alt={service.title}
-                            className="w-full h-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                            className="w-full h-full object-cover"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[#4ADE80]">

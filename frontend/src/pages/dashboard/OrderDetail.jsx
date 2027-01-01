@@ -61,7 +61,7 @@ const OrderDetail = () => {
 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+          <p className="text-xs font-medium text-[#71717A] mb-1">
             Order Receipt
           </p>
           <MaskedReveal>
@@ -84,7 +84,7 @@ const OrderDetail = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5 tabular-nums">
-          <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#71717A]">
+          <span className="text-xs font-medium text-[#71717A]">
             Amount Paid
           </span>
           <p className="text-2xl font-bold text-[#F4F4F5] font-mono mt-1.5">
@@ -98,7 +98,7 @@ const OrderDetail = () => {
         </div>
 
         <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5">
-          <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#71717A]">
+          <span className="text-xs font-medium text-[#71717A]">
             Payment Method
           </span>
           <p className="text-lg font-semibold text-[#F4F4F5] mt-1.5 uppercase font-mono">
@@ -113,7 +113,7 @@ const OrderDetail = () => {
 
         <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#71717A]">
+            <span className="text-xs font-medium text-[#71717A]">
               Digital Deliverables
             </span>
             <p className="text-lg font-semibold text-[#F4F4F5] mt-1.5 font-mono">

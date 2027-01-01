@@ -72,7 +72,7 @@ const Contact = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Header */}
       <div className="pb-8 mb-8 border-b border-white/[0.08]">
-        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-2">
+        <p className="text-xs font-medium text-[#00C853] mb-2">
           Customer Support
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold text-[#F4F4F5] tracking-tight mb-3">

@@ -67,7 +67,7 @@ const About = () => {
       {/* Header */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-white/[0.08] pb-12">
         <div className="lg:col-span-8">
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-3">
+          <p className="text-xs font-medium text-[#71717A] mb-3">
             About StreamKart
           </p>
           <MaskedReveal>
@@ -94,8 +94,8 @@ const About = () => {
 
         {/* Live Telemetry Block */}
         <div className="lg:col-span-4 bg-[#16161A] border border-white/[0.08] rounded-xl p-6 space-y-4">
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A]">
-            Live Store Snapshot
+          <p className="text-xs font-medium text-[#71717A]">
+            Live store snapshot
           </p>
           <div className="grid grid-cols-2 gap-4 pt-2">
             <div className="p-3.5 rounded-lg bg-[#0F0F12] border border-white/[0.06]">
@@ -118,7 +118,7 @@ const About = () => {
             </p>
             <p className="flex items-center justify-between">
               <span>Delivery Modes</span>
-              <span className="font-mono text-[#F4F4F5]">Files · Keys · Links</span>
+              <span className="font-mono text-[#F4F4F5]">Files, License Keys, Hosted Links</span>
             </p>
           </div>
         </div>
@@ -127,8 +127,8 @@ const About = () => {
       {/* Operating Principles */}
       <section>
         <div className="mb-8">
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-2">
-            Architecture &amp; Standards
+          <p className="text-xs font-medium text-[#71717A] mb-2">
+            Architecture and standards
           </p>
           <h2 className="text-2xl font-bold text-[#F4F4F5] tracking-tight">How StreamKart Works</h2>
         </div>
@@ -138,10 +138,8 @@ const About = () => {
             const Icon = pillar.icon;
             return (
               <ScrollReveal key={pillar.title} delay={idx * 0.06}>
-                <div className="h-full bg-[#16161A] border border-white/[0.08] hover:border-white/[0.16] rounded-xl p-6 flex items-start gap-4 transition-colors">
-                  <div className="w-10 h-10 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#4ADE80] flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5" />
-                  </div>
+                <div className="h-full bg-[#16161A] border border-white/[0.08] hover:border-white/[0.16] rounded-xl p-6 flex items-start gap-3.5 transition-colors">
+                  <Icon className="w-5 h-5 text-[#4ADE80] shrink-0 mt-0.5" />
                   <div>
                     <h3 className="text-base font-semibold text-[#F4F4F5] mb-1.5">{pillar.title}</h3>
                     <p className="text-sm text-[#A1A1AA] leading-relaxed">{pillar.description}</p>

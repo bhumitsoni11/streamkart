@@ -520,7 +520,7 @@ const ManageProducts = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-1">
+          <p className="text-xs font-medium text-[#00C853] mb-1">
             Catalog Management
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">

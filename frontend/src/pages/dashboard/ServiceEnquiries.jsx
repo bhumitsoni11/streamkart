@@ -51,7 +51,7 @@ const ServiceEnquiries = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+          <p className="text-xs font-medium text-[#71717A] mb-1">
             Custom Services
           </p>
           <MaskedReveal>

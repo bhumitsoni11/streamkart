@@ -401,7 +401,7 @@ export const KineticMarquee = ({ items = [], className = '' }) => {
         {repeated.map((label, idx) => (
           <span
             key={`${label}-${idx}`}
-            className="inline-flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.16em] text-[#A1A1AA] whitespace-nowrap"
+            className="inline-flex items-center gap-3 text-xs font-mono tracking-[0.03em] text-[#A1A1AA] whitespace-nowrap"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#00C853]" />
             <span>{label}</span>
@@ -413,27 +413,24 @@ export const KineticMarquee = ({ items = [], className = '' }) => {
 };
 
 /**
- * Subtle elevation panel interaction (no floating neon blobs).
+ * Subtle surface/border interaction (no floating neon blobs).
  */
 export const InteractivePanel = ({ children, className = '', onClick }) => {
-  const prefersReduced = useReducedMotion();
-
-  if (prefersReduced) {
+  if (onClick) {
     return (
-      <div onClick={onClick} className={className}>
+      <button
+        type="button"
+        onClick={onClick}
+        className={`text-left transition-[border-color,background-color] duration-200 ${className}`}
+      >
         {children}
-      </div>
+      </button>
     );
   }
 
   return (
-    <motion.div
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-      onClick={onClick}
-      className={`transition-[border-color,box-shadow] duration-200 ${className}`}
-    >
+    <div className={`transition-[border-color,background-color] duration-200 ${className}`}>
       {children}
-    </motion.div>
+    </div>
   );
 };

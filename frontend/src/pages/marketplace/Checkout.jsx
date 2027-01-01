@@ -278,7 +278,7 @@ const Checkout = () => {
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+          <p className="text-xs font-medium text-[#71717A] mb-1">
             Order Confirmation
           </p>
           <MaskedReveal>
@@ -301,7 +301,7 @@ const Checkout = () => {
           <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 sm:p-8">
             <div className="flex items-start justify-between gap-4 mb-6">
               <div>
-                <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] block mb-1">
+                <span className="text-xs font-medium text-[#71717A] block mb-1">
                   Payment Gateway
                 </span>
                 <h2 className="text-xl font-semibold text-[#F4F4F5]">

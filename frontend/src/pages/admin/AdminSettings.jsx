@@ -19,7 +19,7 @@ const AdminSettings = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <div className="pb-5 border-b border-white/[0.08]">
-        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-1">
+        <p className="text-xs font-medium text-[#00C853] mb-1">
           Configuration
         </p>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">

@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { HiHeart, HiOutlineHeart, HiShoppingCart } from 'react-icons/hi';
 import useCart from '../../hooks/useCart';
 import useWishlistStore from '../../store/wishlistStore';
@@ -32,11 +31,7 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-4 flex flex-col transition-[border-color,background-color] duration-200 hover:border-[#00C853]/40 hover:bg-[#19191F]"
-    >
+    <div className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-4 flex flex-col transition-[border-color,background-color] duration-200 hover:border-[#00C853]/45 hover:bg-[#19191F]">
       {/* Media Box */}
       <div className="relative mb-4">
         <Link to={`/products/${product._id}`} className="block">
@@ -47,7 +42,7 @@ const ProductCard = ({ product }) => {
                 alt={product.title}
                 loading="lazy"
                 decoding="async"
-                className="max-h-full max-w-full object-contain rounded-[6px] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                className="max-h-full max-w-full object-contain rounded-[6px]"
               />
             ) : (
               <span className="text-2xl font-semibold text-[#A1A1AA] font-['Plus_Jakarta_Sans']">
@@ -130,13 +125,13 @@ const ProductCard = ({ product }) => {
           onClick={handleQuickAdd}
           disabled={isSoldOut}
           aria-label={`Add ${product.title} to cart`}
-          className="h-9 px-3 rounded-[8px] bg-[#1F1F26] hover:bg-[#00C853] text-[#F4F4F5] border border-white/10 hover:border-[#00C853] text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="h-9 px-3 rounded-[8px] bg-[#1F1F26] hover:bg-[#00C853] text-[#F4F4F5] hover:text-[#050A06] border border-white/10 hover:border-[#00C853] text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <HiShoppingCart className="w-3.5 h-3.5" />
           <span>{isSoldOut ? 'Unavailable' : 'Add'}</span>
         </button>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

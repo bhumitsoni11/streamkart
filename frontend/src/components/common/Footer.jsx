@@ -267,8 +267,8 @@ const Footer = () => {
           {/* Prominent Final CTA Strip inside the Curtain Footer */}
           <BlurFadeReveal className="pb-8 mb-8 border-b border-white/[0.1] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5 max-w-2xl">
-              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#4ADE80]">
-                Direct Digital Store &amp; Custom Builds
+              <p className="text-xs font-medium text-[#4ADE80]">
+                Direct digital store &amp; custom builds
               </p>
               <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
                 Ready to deploy verified software or scope a custom build?
@@ -342,7 +342,7 @@ const Footer = () => {
             <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8">
               {linkGroups.map((group) => (
                 <div key={group.title} className="space-y-3.5">
-                  <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#A1A1AA]">
+                  <p className="text-xs font-medium text-[#A1A1AA]">
                     {group.title}
                   </p>
                   <ul className="space-y-2.5">

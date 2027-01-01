@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { HiHeart, HiOutlineHeart, HiShoppingCart } from 'react-icons/hi';
 import useCart from '../../hooks/useCart';
 import useWishlistStore from '../../store/wishlistStore';
@@ -43,11 +42,7 @@ const BundleCard = ({ bundle }) => {
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-5 flex flex-col transition-[border-color,background-color] duration-200 hover:border-[#00C853]/40 hover:bg-[#19191F]"
-    >
+    <div className="group bg-[#16161A] border border-white/[0.08] rounded-[12px] p-5 flex flex-col transition-[border-color,background-color] duration-200 hover:border-[#00C853]/45 hover:bg-[#19191F]">
       <div className="relative mb-4">
         <Link to={`/bundles/${bundle._id}`} className="block">
           <div className="h-44 rounded-[8px] bg-[#0F0F12] border border-white/[0.06] flex items-center justify-center overflow-hidden p-4">
@@ -57,7 +52,7 @@ const BundleCard = ({ bundle }) => {
                 alt={bundle.title}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover rounded-[6px] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                className="w-full h-full object-cover rounded-[6px]"
               />
             ) : (
               <div className="text-center space-y-1">
@@ -141,13 +136,13 @@ const BundleCard = ({ bundle }) => {
         <button
           type="button"
           onClick={handleQuickAdd}
-          className="h-9 px-3 rounded-[8px] bg-[#1F1F26] hover:bg-[#00C853] text-[#F4F4F5] border border-white/10 hover:border-[#00C853] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+          className="h-9 px-3 rounded-[8px] bg-[#1F1F26] hover:bg-[#00C853] text-[#F4F4F5] hover:text-[#050A06] border border-white/10 hover:border-[#00C853] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
         >
           <HiShoppingCart className="w-3.5 h-3.5" />
           <span>Add</span>
         </button>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

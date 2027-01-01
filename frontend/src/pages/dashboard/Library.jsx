@@ -155,7 +155,7 @@ const Library = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+          <p className="text-xs font-medium text-[#71717A] mb-1">
             Fulfilment Vault
           </p>
           <MaskedReveal>
@@ -358,7 +358,7 @@ const Library = () => {
                   {/* Revealed License Key Display */}
                   {isActive && revealedKeyInfo && (
                     <div className="p-3.5 rounded-lg bg-[#10B981]/10 border border-[#10B981]/25 space-y-2">
-                      <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6EE7B7] flex items-center gap-1.5">
+                      <span className="text-xs font-medium text-[#6EE7B7] flex items-center gap-1.5">
                         <HiCheckCircle className="w-4 h-4 text-[#10B981]" /> Assigned License Key
                       </span>
                       <div className="flex items-center justify-between gap-2 bg-[#0F0F12] border border-white/[0.1] rounded-lg px-3 py-2">

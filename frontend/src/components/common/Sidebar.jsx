@@ -99,8 +99,10 @@ const Sidebar = () => {
   return (
     <>
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/65 z-30 lg:hidden"
+        <button
+          type="button"
+          aria-label="Close sidebar"
+          className="fixed inset-0 bg-black/65 z-30 lg:hidden cursor-default"
           onClick={() => setSidebarOpen(false)}
         />
       )}

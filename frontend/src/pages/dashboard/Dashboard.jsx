@@ -47,8 +47,8 @@ const Dashboard = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
-            Customer Account
+          <p className="text-xs font-medium text-[#71717A] mb-1">
+            Customer account
           </p>
           <MaskedReveal>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -56,7 +56,7 @@ const Dashboard = () => {
             </h1>
           </MaskedReveal>
           <p className="text-sm text-[#A1A1AA] mt-1">
-            Welcome back, <span className="text-[#F4F4F5] font-medium">{user?.name || 'Customer'}</span>.
+            Signed in as <span className="text-[#F4F4F5] font-medium">{user?.name || user?.email || 'Customer'}</span> — active passes and verified orders
           </p>
         </div>
 
@@ -107,7 +107,7 @@ const Dashboard = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.08] text-[11px] font-mono uppercase tracking-[0.08em] text-[#71717A] bg-[#0F0F12]/60">
+                <tr className="border-b border-white/[0.08] text-xs font-medium text-[#71717A] bg-[#0F0F12]/60">
                   <th className="py-3 px-5">Order</th>
                   <th className="py-3 px-4">Payment</th>
                   <th className="py-3 px-4">Date</th>

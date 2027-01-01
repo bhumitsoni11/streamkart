@@ -29,9 +29,10 @@ const NotificationCard = ({ notification, onMarkRead }) => {
   const formattedMessage = (notification?.message || '').replace(/\?(\d)/g, '₹$1');
 
   return (
-    <div
+    <button
+      type="button"
       onClick={() => onMarkRead?.()}
-      className={`flex items-start gap-3.5 p-4 rounded-xl border cursor-pointer transition-colors ${
+      className={`w-full text-left flex items-start gap-3.5 p-4 rounded-xl border cursor-pointer transition-colors ${
         notification.isRead
           ? 'bg-[#16161A]/60 border-white/[0.06] opacity-70'
           : 'bg-[#16161A] border-[#00C853]/35 hover:border-[#00C853]/50'
@@ -58,7 +59,7 @@ const NotificationCard = ({ notification, onMarkRead }) => {
           </p>
         )}
       </div>
-    </div>
+    </button>
   );
 };
 

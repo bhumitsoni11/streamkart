@@ -41,7 +41,7 @@ const Cart = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1.5">Checkout Queue</p>
+          <p className="text-xs font-medium text-[#71717A] mb-1.5">Checkout Queue</p>
           <MaskedReveal>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">Shopping Cart</h1>
           </MaskedReveal>
@@ -95,7 +95,7 @@ const Cart = () => {
                     {isBundle ? (
                       <Badge variant="purple" size="sm">Bundle</Badge>
                     ) : (
-                      <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[#71717A]">
+                      <span className="text-xs font-medium text-[#71717A]">
                         {getCategoryLabel(item.category)}
                       </span>
                     )}

@@ -7,7 +7,7 @@ export const handleApiError = (error) => {
   }
 
   const { status, data } = error.response;
-  const message = data?.message || 'An unexpected error occurred.';
+  const message = data?.message || 'Request could not be completed. Retry or check your connection.';
 
   switch (status) {
     case 401:

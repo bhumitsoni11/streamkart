@@ -160,10 +160,9 @@ const Home = () => {
             {/* Left Copy & Primary Actions */}
             <div className="lg:col-span-7 space-y-6">
               <MaskedReveal>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] bg-[#16161A] border border-white/[0.08] text-xs font-mono text-[#A1A1AA]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>Direct-to-consumer digital store</span>
-                </div>
+                <p className="text-xs font-medium text-[#4ADE80]">
+                  Direct-to-consumer digital store
+                </p>
               </MaskedReveal>
 
               <SplitWordReveal
@@ -288,7 +287,7 @@ const Home = () => {
       <KineticMarquee
         items={[
           'Direct-to-Consumer Storefront',
-          '1 Week · 1 Month · Lifetime Access',
+          '1 Week, 1 Month & Lifetime Access',
           'Razorpay HMAC-Verified Checkout',
           'Cloudflare R2 Private Delivery',
           'AES-256 Encrypted License Pool',
@@ -342,8 +341,8 @@ const Home = () => {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
           <BlurFadeReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#4ADE80] mb-2">
-                Fulfilment Inspection
+              <p className="text-xs font-medium text-[#4ADE80] mb-1.5">
+                Fulfilment inspection
               </p>
               <h2 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">
                 Explore every delivery pipeline live
@@ -378,8 +377,8 @@ const Home = () => {
                 </div>
 
                 <div className="lg:col-span-5 bg-[#0F0F12] border border-white/[0.08] rounded-xl p-5 space-y-3">
-                  <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A]">
-                    Runtime Guarantees
+                  <p className="text-xs font-medium text-[#71717A]">
+                    Runtime guarantees
                   </p>
                   {activeMode.specs.map((spec) => (
                     <div
@@ -513,8 +512,8 @@ const Home = () => {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-8">
           <BlurFadeReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#71717A] mb-2">
-                Platform Architecture
+              <p className="text-xs font-medium text-[#71717A] mb-1.5">
+                Platform architecture
               </p>
               <h2 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">
                 Built for direct digital commerce

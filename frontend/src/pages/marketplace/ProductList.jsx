@@ -278,7 +278,7 @@ const ProductList = () => {
             <EmptyState
               icon={HiRefresh}
               title="Unable to load catalog"
-              description="There was a problem connecting to the catalog service."
+              description="Catalog request failed. Check your connection and retry."
               action={
                 <Button size="sm" variant="secondary" onClick={() => refetch()}>
                   Retry
@@ -321,8 +321,10 @@ const ProductList = () => {
       {/* Mobile Filter Drawer */}
       {mobileFilterOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/70"
+          <button
+            type="button"
+            aria-label="Close filters"
+            className="fixed inset-0 bg-black/70 cursor-default"
             onClick={() => setMobileFilterOpen(false)}
           />
           <div className="relative ml-auto w-full max-w-xs bg-[#0A0A0C] border-l border-white/[0.1] h-full overflow-y-auto p-5 z-10">
