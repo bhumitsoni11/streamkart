@@ -9,7 +9,7 @@ export interface PushNotificationPayload {
   userId: string;
   title: string;
   message: string;
-  type?: 'order' | 'payment' | 'system' | 'promotion' | 'application';
+  type?: 'order' | 'payment' | 'system' | 'promotion' | 'application' | 'service';
   actionUrl?: string;
   metadata?: {
     eventKey?: string;
@@ -27,7 +27,7 @@ export const sendPushNotification = async (
   userId: string,
   title: string,
   message: string,
-  type: 'order' | 'payment' | 'system' | 'promotion' | 'application' = 'system',
+  type: 'order' | 'payment' | 'system' | 'promotion' | 'application' | 'service' = 'system',
   actionUrl?: string,
   metadata?: {
     eventKey?: string;
@@ -209,7 +209,7 @@ export const sendPushNotification = async (
 export const sendPushToAdmins = async (
   title: string,
   message: string,
-  type: 'order' | 'payment' | 'system' | 'promotion' | 'application' = 'system',
+  type: 'order' | 'payment' | 'system' | 'promotion' | 'application' | 'service' = 'system',
   actionUrl?: string,
   metadata?: { [key: string]: any }
 ) => {

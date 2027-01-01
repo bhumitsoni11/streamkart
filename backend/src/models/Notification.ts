@@ -4,7 +4,7 @@ export interface INotification extends Document {
   user: mongoose.Types.ObjectId;
   title: string;
   message: string;
-  type: 'order' | 'payment' | 'system' | 'promotion' | 'application';
+  type: 'order' | 'payment' | 'system' | 'promotion' | 'application' | 'service';
   actionUrl?: string;
   isRead: boolean;
   createdAt: Date;
@@ -28,7 +28,7 @@ const notificationSchema = new Schema<INotification>(
     },
     type: {
       type: String,
-      enum: ['order', 'payment', 'system', 'promotion', 'application'],
+      enum: ['order', 'payment', 'system', 'promotion', 'application', 'service'],
       default: 'system',
     },
     actionUrl: {

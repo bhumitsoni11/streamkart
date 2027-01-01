@@ -9,6 +9,8 @@ export const UPLOAD_CATEGORIES = [
   'bundle_asset',
   'seller_file',
   'order_delivery',
+  'service_image',
+  'service_enquiry_attachment',
 ] as const;
 
 export type UploadCategory = (typeof UPLOAD_CATEGORIES)[number];
@@ -97,6 +99,20 @@ export const UPLOAD_CATEGORY_POLICIES: Record<UploadCategory, CategoryPolicy> = 
     visibility: 'private',
     prefix: 'private/orders',
     maxSizeBytes: 50 * 1024 * 1024, // 50 MB
+    allowedExtensions: DIGITAL_EXTENSIONS,
+    allowedMimeTypes: DIGITAL_MIMES,
+  },
+  service_image: {
+    visibility: 'public',
+    prefix: 'public/services',
+    maxSizeBytes: 5 * 1024 * 1024, // 5 MB
+    allowedExtensions: IMAGE_EXTENSIONS,
+    allowedMimeTypes: IMAGE_MIMES,
+  },
+  service_enquiry_attachment: {
+    visibility: 'private',
+    prefix: 'private/enquiries',
+    maxSizeBytes: 25 * 1024 * 1024, // 25 MB
     allowedExtensions: DIGITAL_EXTENSIONS,
     allowedMimeTypes: DIGITAL_MIMES,
   },

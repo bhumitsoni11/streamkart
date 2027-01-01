@@ -32,6 +32,7 @@ const Sidebar = () => {
     { to: '/dashboard', icon: HiHome, label: 'Overview', end: true },
     { to: '/dashboard/library', icon: HiCollection, label: 'My Library' },
     { to: '/dashboard/orders', icon: HiClipboardList, label: 'My Orders' },
+    { to: '/dashboard/services/enquiries', icon: HiBriefcase, label: 'Service Enquiries' },
     { to: '/dashboard/profile', icon: HiUser, label: 'Account Settings' },
     { to: '/dashboard/wallet', icon: HiCurrencyRupee, label: 'Wallet Refunds' },
     { to: '/contact', icon: HiSupport, label: 'Support' },

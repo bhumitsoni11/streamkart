@@ -6,6 +6,7 @@ import { Product } from '../models/Product';
 import { Bundle } from '../models/Bundle';
 import { Order } from '../models/Order';
 import { DigitalAsset } from '../models/DigitalAsset';
+import { ServiceEnquiry } from '../models/ServiceEnquiry';
 import {
   deleteFile,
   generatePresignedUploadUrl,
@@ -33,16 +34,43 @@ const authorizeUploadScope = async (
     return { allowed: true, entityId: req.user._id.toString() };
   }
 
-  if (['product_image', 'bundle_image', 'digital_asset', 'bundle_asset'].includes(category)) {
+  if (['product_image', 'bundle_image', 'digital_asset', 'bundle_asset', 'service_image'].includes(category)) {
     if (role !== 'admin') {
       return {
         allowed: false,
         entityId: '',
         statusCode: 403,
-        error: 'Only administrators can upload product or bundle assets.',
+        error: 'Only administrators can upload catalog assets.',
       };
     }
     return { allowed: true, entityId: rawEntityId || 'catalog' };
+  }
+
+  if (category === 'service_enquiry_attachment') {
+    if (!rawEntityId || !mongoose.Types.ObjectId.isValid(rawEntityId)) {
+      return { allowed: false, entityId: '', statusCode: 400, error: 'Valid enquiryId is required.' };
+    }
+    const enquiry = await ServiceEnquiry.findById(rawEntityId).select('customer status').lean();
+    if (!enquiry) {
+      return { allowed: false, entityId: '', statusCode: 404, error: 'Service enquiry not found.' };
+    }
+    if (enquiry.customer.toString() !== req.user._id.toString() && role !== 'admin') {
+      return {
+        allowed: false,
+        entityId: '',
+        statusCode: 403,
+        error: 'Not authorized to upload attachments for this enquiry.',
+      };
+    }
+    if (['closed', 'cancelled'].includes(enquiry.status) && role !== 'admin') {
+      return {
+        allowed: false,
+        entityId: '',
+        statusCode: 400,
+        error: 'Cannot upload attachments to a closed or cancelled enquiry.',
+      };
+    }
+    return { allowed: true, entityId: enquiry._id.toString() };
   }
 
   if (category === 'seller_file') {
