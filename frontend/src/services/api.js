@@ -48,8 +48,10 @@ api.interceptors.response.use(
       } catch (err) {
         console.warn('Firebase signout failed', err);
       }
-      // Instantly force page reload to log out completely and prevent hanging states
-      window.location.href = '/login';
+      // Avoid reload loop when already on /login so login errors stay visible
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     }
     console.error('FRONTEND CATCH:', error.response?.data); 
     handleApiError(error);

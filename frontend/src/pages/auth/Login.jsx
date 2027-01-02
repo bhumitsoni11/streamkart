@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { HiMail, HiLockClosed } from 'react-icons/hi';
 import { FcGoogle } from 'react-icons/fc';
 import { signInWithEmail, signInWithGoogle } from '../../firebase/auth';
+import { auth } from '../../firebase/config';
+import { syncFirebaseSession } from '../../services/auth.service';
+import useAuthStore from '../../store/authStore';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import toast from 'react-hot-toast';
@@ -14,9 +17,23 @@ const Login = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { isAuthenticated, loading: authLoading } = useAuthStore();
 
   const searchParams = new URLSearchParams(location.search);
-  const redirectUrl = searchParams.get('redirect') || '/dashboard/library';
+  const rawRedirect = searchParams.get('redirect');
+  const redirectUrl =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : '/dashboard/library';
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      if (auth?.currentUser?.email && !auth.currentUser.emailVerified) {
+        return;
+      }
+      navigate(redirectUrl, { replace: true });
+    }
+  }, [authLoading, isAuthenticated, navigate, redirectUrl]);
 
   const handleEmailLogin = async (e) => {
     e.preventDefault();
@@ -29,13 +46,14 @@ const Login = () => {
       const user = await signInWithEmail(email, password);
       if (!user.emailVerified) {
         toast.error('Please verify your email before logging in');
-        navigate('/verify-email');
+        navigate('/verify-email', { replace: true });
         return;
       }
+      await syncFirebaseSession(user);
       toast.success('Signed in');
-      navigate(redirectUrl);
+      navigate(redirectUrl, { replace: true });
     } catch (error) {
-      toast.error(error.message || 'Sign in failed');
+      toast.error(error?.response?.data?.message || error.message || 'Sign in failed');
     } finally {
       setLoading(false);
     }
@@ -47,11 +65,12 @@ const Login = () => {
     try {
       const user = await signInWithGoogle();
       if (user) {
+        await syncFirebaseSession(user);
         toast.success('Signed in');
-        navigate(redirectUrl);
+        navigate(redirectUrl, { replace: true });
       }
     } catch (error) {
-      toast.error(error.message || 'Google sign in failed');
+      toast.error(error?.response?.data?.message || error.message || 'Google sign in failed');
     } finally {
       setGoogleLoading(false);
     }

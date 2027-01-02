@@ -1,7 +1,10 @@
-import { useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HiPhone } from 'react-icons/hi';
 import { setupRecaptcha, sendOTP, verifyOTP } from '../../firebase/auth';
+import { auth } from '../../firebase/config';
+import { syncFirebaseSession } from '../../services/auth.service';
+import useAuthStore from '../../store/authStore';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import toast from 'react-hot-toast';
@@ -13,6 +16,24 @@ const PhoneLogin = () => {
   const [loading, setLoading] = useState(false);
   const confirmationRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated, loading: authLoading } = useAuthStore();
+
+  const searchParams = new URLSearchParams(location.search);
+  const rawRedirect = searchParams.get('redirect');
+  const redirectUrl =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : '/dashboard/library';
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      if (auth?.currentUser?.email && !auth.currentUser.emailVerified) {
+        return;
+      }
+      navigate(redirectUrl, { replace: true });
+    }
+  }, [authLoading, isAuthenticated, navigate, redirectUrl]);
 
   const handleSendOTP = async (e) => {
     e.preventDefault();
@@ -43,11 +64,12 @@ const PhoneLogin = () => {
     }
     setLoading(true);
     try {
-      await verifyOTP(confirmationRef.current, otp);
+      const user = await verifyOTP(confirmationRef.current, otp);
+      await syncFirebaseSession(user);
       toast.success('Phone verified');
-      navigate('/dashboard/library');
+      navigate(redirectUrl, { replace: true });
     } catch (error) {
-      toast.error(error.message || 'Invalid verification code');
+      toast.error(error?.response?.data?.message || error.message || 'Invalid verification code');
     } finally {
       setLoading(false);
     }

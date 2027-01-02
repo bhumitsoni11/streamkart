@@ -24,12 +24,13 @@ const NotificationSettingsCard = () => {
   const updateMutation = useUpdateNotificationSettings();
   const testPushMutation = useSendTestNotification();
 
-  const [browserPermission, setBrowserPermission] = useState('default');
+  const [browserPermission, setBrowserPermission] = useState(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default'
+  );
   const [isProcessingToggle, setIsProcessingToggle] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
-      setBrowserPermission(Notification.permission);
       // Auto-register FCM token with backend if permission is already granted in browser
       if (Notification.permission === 'granted') {
         requestNotificationPermission().catch((err) => {
@@ -75,7 +76,7 @@ const NotificationSettingsCard = () => {
     try {
       await updateMutation.mutateAsync({ [key]: !currentVal });
       toast.success('Preference updated');
-    } catch (err) {
+    } catch {
       toast.error('Failed to save preference');
     }
   };
@@ -98,7 +99,7 @@ const NotificationSettingsCard = () => {
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.ready
             .then((reg) => {
-              reg.showNotification('StreamKart Push Active! 🚀', {
+              reg.showNotification('StreamKart Push Active', {
                 body: 'Browser push notifications are successfully configured and working on this device.',
                 icon: '/notification-icon.png',
                 badge: '/notification-icon.png',
@@ -110,12 +111,14 @@ const NotificationSettingsCard = () => {
             })
             .catch(() => {
               try {
-                new Notification('StreamKart Push Active! 🚀', {
+                new Notification('StreamKart Push Active', {
                   body: 'Browser push notifications are successfully configured and working on this device.',
                   icon: '/notification-icon.png',
                   requireInteraction: true,
                 });
-              } catch (e) {}
+              } catch {
+                // Ignore unsupported Notification API fallback errors
+              }
             });
         }
       }
@@ -127,7 +130,7 @@ const NotificationSettingsCard = () => {
 
       // 4. Trigger backend notification endpoint
       await testPushMutation.mutateAsync();
-      toast.success('Test notification sent! Check your Windows pop-up banner. 🚀');
+      toast.success('Test notification sent! Check your Windows pop-up banner.');
     } catch (err) {
       const msg = err?.response?.data?.message || err.message || 'Failed to send test notification';
       toast.error(msg);

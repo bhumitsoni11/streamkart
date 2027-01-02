@@ -44,7 +44,7 @@ const EnablePushPrompt = () => {
     try {
       const result = await requestNotificationPermission();
       if (result.success) {
-        toast.success('Push notifications enabled successfully! 🔔');
+        toast.success('Push notifications enabled successfully.');
         setIsVisible(false);
       } else if (result.permission === 'denied') {
         toast.error('Notification permission was blocked in browser settings. Please allow notifications in your browser address bar.');

@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { HiUser, HiMail, HiLockClosed } from 'react-icons/hi';
 import { FcGoogle } from 'react-icons/fc';
 import { signUpWithEmail, signInWithGoogle } from '../../firebase/auth';
-import { registerUser } from '../../services/auth.service';
+import { auth } from '../../firebase/config';
+import { registerUser, syncFirebaseSession } from '../../services/auth.service';
+import useAuthStore from '../../store/authStore';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import toast from 'react-hot-toast';
@@ -16,9 +18,23 @@ const Register = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { isAuthenticated, loading: authLoading } = useAuthStore();
 
   const searchParams = new URLSearchParams(location.search);
-  const redirectUrl = searchParams.get('redirect') || '/dashboard/library';
+  const rawRedirect = searchParams.get('redirect');
+  const redirectUrl =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : '/dashboard/library';
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      if (auth?.currentUser?.email && !auth.currentUser.emailVerified) {
+        return;
+      }
+      navigate(redirectUrl, { replace: true });
+    }
+  }, [authLoading, isAuthenticated, navigate, redirectUrl]);
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -57,11 +73,12 @@ const Register = () => {
     try {
       const user = await signInWithGoogle();
       if (user) {
+        await syncFirebaseSession(user);
         toast.success('Account ready');
-        navigate(redirectUrl);
+        navigate(redirectUrl, { replace: true });
       }
     } catch (error) {
-      toast.error(error.message || 'Google sign up failed');
+      toast.error(error?.response?.data?.message || error.message || 'Google sign up failed');
     } finally {
       setGoogleLoading(false);
     }
