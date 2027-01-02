@@ -109,6 +109,7 @@ const Navbar = () => {
   };
 
   const navLinks = [
+    { to: '/', label: 'Home' },
     { to: '/categories', label: 'Categories' },
     { to: '/services', label: 'Services' },
   ];
@@ -280,6 +281,7 @@ const Navbar = () => {
                 <NavLink
                   key={link.to}
                   to={link.to}
+                  end={link.to === '/'}
                   className={({ isActive }) =>
                     `px-3 py-1.5 rounded-[8px] text-sm font-medium transition-colors ${
                       isActive
@@ -303,6 +305,7 @@ const Navbar = () => {
               <NavLink
                 key={link.to}
                 to={link.to}
+                end={link.to === '/'}
                 className={({ isActive }) =>
                   `block px-3 py-2.5 rounded-[8px] text-sm font-medium ${
                     isActive
@@ -335,11 +338,14 @@ const Navbar = () => {
         <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => {
             const active =
-              pathname === link.to || pathname.startsWith(`${link.to}/`);
+              link.to === '/'
+                ? pathname === '/'
+                : pathname === link.to || pathname.startsWith(`${link.to}/`);
             return (
               <NavLink
                 key={link.to}
                 to={link.to}
+                end={link.to === '/'}
                 className={`relative px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors ${
                   active
                     ? 'text-[#F4F4F5]'
@@ -370,6 +376,7 @@ const Navbar = () => {
             <NavLink
               key={link.to}
               to={link.to}
+              end={link.to === '/'}
               className={({ isActive }) =>
                 `block px-3.5 py-2.5 rounded-lg text-sm font-medium ${
                   isActive
