@@ -9,7 +9,7 @@ const ProtectedRoute = ({ children }) => {
   if (loading) return <Spinner fullScreen />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   
-  if (auth.currentUser && !auth.currentUser.emailVerified) {
+  if (auth?.currentUser?.email && !auth.currentUser.emailVerified) {
     return <Navigate to="/verify-email" replace />;
   }
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HiMail, HiRefresh } from 'react-icons/hi';
 import { auth } from '../../firebase/config';
-import { sendVerificationEmail } from '../../services/auth.service';
+import { sendVerificationEmail, syncFirebaseSession } from '../../services/auth.service';
 import Button from '../../components/ui/Button';
 import toast from 'react-hot-toast';
 
@@ -22,8 +22,9 @@ const VerifyEmail = () => {
         await auth.currentUser.reload();
         if (auth.currentUser.emailVerified) {
           clearInterval(interval);
+          await syncFirebaseSession(auth.currentUser, true);
           toast.success('Email verified');
-          navigate('/dashboard/library');
+          navigate('/dashboard/library', { replace: true });
         }
       }
     }, 3000);
