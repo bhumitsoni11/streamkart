@@ -382,14 +382,16 @@ const Footer = () => {
           {/* Animated Horizon Waveform Divider */}
           <HorizonWaveCanvas />
 
-          {/* Oversized Clipped Lowercase Wordmark with Glitch Hover */}
+          {/* Oversized Clipped Lowercase Wordmark with Chromatic Slice Glitch */}
           <div className="relative pt-2 pb-0 flex items-end justify-center overflow-hidden">
             <span
-              data-text="streamkart"
               aria-hidden="true"
               className="sk-glitch-wordmark cursor-pointer font-['Plus_Jakarta_Sans'] font-bold lowercase tracking-[-0.05em] text-white text-[15.5vw] sm:text-[14vw] xl:text-[176px] leading-[0.76] translate-y-[6%] whitespace-nowrap"
             >
-              streamkart
+              <span className="sk-glitch-base">streamkart</span>
+              <span className="sk-glitch-layer sk-glitch-cap">streamkart</span>
+              <span className="sk-glitch-layer sk-glitch-top">streamkart</span>
+              <span className="sk-glitch-layer sk-glitch-bottom">streamkart</span>
             </span>
           </div>
         </div>
