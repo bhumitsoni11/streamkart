@@ -22,7 +22,6 @@ import { initSocket, verifySocketOrderAccess, canViewUserPresence } from '../soc
 import { User } from '../models/User';
 import { Product } from '../models/Product';
 import { Order } from '../models/Order';
-import { BundleOrder } from '../models/BundleOrder';
 import { Coupon } from '../models/Coupon';
 import { CouponRedemption } from '../models/CouponRedemption';
 import { Transaction } from '../models/Transaction';
@@ -572,9 +571,6 @@ describe('Phase 1 Security Hardening Suite', () => {
         lean: async () => ({ _id: orderId, user: buyerId, seller: sellerId }),
       }),
     }));
-    const restoreBundleFindById = stubMethod(BundleOrder, 'findById', () => ({
-      select: () => ({ lean: async () => null }),
-    }));
     const restoreOrderExists = stubMethod(Order, 'exists', async (q: any) => {
       const matchesBuyerSeller = q?.$or?.some(
         (pair: any) =>
@@ -583,7 +579,6 @@ describe('Phase 1 Security Hardening Suite', () => {
       );
       return matchesBuyerSeller ? { _id: orderId } : null;
     });
-    const restoreBundleExists = stubMethod(BundleOrder, 'exists', async () => null);
 
     try {
       const outsiderAccess = await verifySocketOrderAccess(
@@ -656,9 +651,7 @@ describe('Phase 1 Security Hardening Suite', () => {
       }
     } finally {
       restoreOrderFindById();
-      restoreBundleFindById();
       restoreOrderExists();
-      restoreBundleExists();
     }
   });
 });

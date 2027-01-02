@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-import { Bundle } from '../models/Bundle';
 import { DigitalAsset } from '../models/DigitalAsset';
 import { LicenseKey } from '../models/LicenseKey';
 import { OrderEntitlement, IOrderEntitlement, EntitlementStatus } from '../models/OrderEntitlement';
@@ -295,22 +294,7 @@ export const activateEntitlementsForOrder = async (
     for (const item of order.items) {
       const duration = item.durationType || order.selectedDuration || '1_month';
       if (item.product) {
-        addTarget(item.product, duration, item.bundle);
-      } else if (item.bundle) {
-        const bundle = await Bundle.findById(item.bundle).select('includedProducts').lean();
-        if (bundle && Array.isArray(bundle.includedProducts)) {
-          for (const inc of bundle.includedProducts) {
-            addTarget(inc.product, duration, item.bundle);
-          }
-        }
-      }
-    }
-  } else if (order.bundle) {
-    const duration = order.selectedDuration || '1_month';
-    const bundle = await Bundle.findById(order.bundle).select('includedProducts').lean();
-    if (bundle && Array.isArray(bundle.includedProducts)) {
-      for (const inc of bundle.includedProducts) {
-        addTarget(inc.product, duration, order.bundle);
+        addTarget(item.product, duration);
       }
     }
   } else if (order.product) {

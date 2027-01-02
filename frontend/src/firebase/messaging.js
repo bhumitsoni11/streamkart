@@ -278,9 +278,8 @@ export const onForegroundMessage = async (callback) => {
           },
           createElement(
             'span',
-            { className: 'font-bold text-[14px] text-[#0F172A] flex items-center gap-1.5' },
-            createElement('span', null, '🔔'),
-            ` ${title}`
+            { className: 'font-semibold text-[14px] text-[#0F172A]' },
+            title
           ),
           body
             ? createElement('span', { className: 'text-[13px] text-[#64748B] line-clamp-2' }, body)
@@ -289,10 +288,10 @@ export const onForegroundMessage = async (callback) => {
       {
         duration: 6000,
         style: {
-          borderRadius: '16px',
+          borderRadius: '12px',
           background: '#ffffff',
           color: '#0f172a',
-          boxShadow: '0 10px 30px rgba(91,75,255,0.12), 0 2px 8px rgba(0,0,0,0.06)',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',
           border: '1px solid #E2E8F0',
           padding: '12px 16px',
         },

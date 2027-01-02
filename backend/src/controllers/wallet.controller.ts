@@ -4,7 +4,6 @@ import { User } from '../models/User';
 import { WalletTopup } from '../models/WalletTopup';
 import { BuyerWithdrawal } from '../models/BuyerWithdrawal';
 import { Order } from '../models/Order';
-import { BundleOrder } from '../models/BundleOrder';
 import { sendSuccess, sendError } from '../utils/response';
 import { getIO } from '../socket';
 import { logger } from '../utils/logger';
@@ -14,17 +13,12 @@ export const getBuyerWallet = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user._id;
 
-    const [user, topups, withdrawals, walletOrders, walletBundleOrders] = await Promise.all([
+    const [user, topups, withdrawals, walletOrders] = await Promise.all([
       User.findById(userId).select('walletBalance name email avatar').lean(),
       WalletTopup.find({ user: userId }).sort({ createdAt: -1 }).limit(50).lean(),
       BuyerWithdrawal.find({ user: userId }).sort({ createdAt: -1 }).limit(50).lean(),
       Order.find({ user: userId, paymentMethod: 'wallet' })
         .populate('product', 'title logo price duration')
-        .sort({ createdAt: -1 })
-        .limit(50)
-        .lean(),
-      BundleOrder.find({ user: userId, paymentMethod: 'wallet' })
-        .populate('bundle', 'title thumbnail bundlePrice')
         .sort({ createdAt: -1 })
         .limit(50)
         .lean(),
@@ -49,9 +43,6 @@ export const getBuyerWallet = async (req: AuthRequest, res: Response) => {
     let totalSpent = 0;
     for (const o of walletOrders) {
       totalSpent += o.amount || 0;
-    }
-    for (const bo of walletBundleOrders) {
-      totalSpent += bo.amount || 0;
     }
 
     // Build unified chronological activity list
@@ -97,20 +88,6 @@ export const getBuyerWallet = async (req: AuthRequest, res: Response) => {
         status: o.orderStatus,
         createdAt: o.createdAt,
         orderId: o._id,
-      });
-    });
-
-    walletBundleOrders.forEach((bo: any) => {
-      activity.push({
-        id: bo._id,
-        type: 'purchase',
-        title: `Purchased Bundle: ${bo.bundle?.title || 'Bundle'}`,
-        description: `Bundle Order #${bo._id.toString().substring(bo._id.toString().length - 8).toUpperCase()}`,
-        amount: bo.amount,
-        isCredit: false,
-        status: bo.orderStatus,
-        createdAt: bo.createdAt,
-        orderId: bo._id,
       });
     });
 

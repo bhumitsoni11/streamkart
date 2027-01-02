@@ -17,7 +17,6 @@ process.env.CLIENT_URL = 'https://streamkart.in';
 
 import app from '../app';
 import { firebaseAuth } from '../config/firebase';
-import { Bundle } from '../models/Bundle';
 import { Coupon } from '../models/Coupon';
 import { CouponRedemption } from '../models/CouponRedemption';
 import { DigitalAsset } from '../models/DigitalAsset';
@@ -225,34 +224,48 @@ describe('Razorpay Payment Engine Suite', () => {
     }
   });
 
-  test('Individual product + D2C bundle signature verification activates file, license, and hosted_link entitlements & rejects invalid signatures or duplicate verifies', async () => {
+  test('Multi-product signature verification activates file, license, and hosted_link entitlements & rejects invalid signatures or duplicate verifies', async () => {
     const buyerId = makeObjectId();
-    const bundleId = makeObjectId();
     const prodFileId = makeObjectId();
     const prodLicenseId = makeObjectId();
     const prodLinkId = makeObjectId();
     const orderId = makeObjectId();
     const licenseKeyId = makeObjectId();
     const assetFileId = makeObjectId();
-    const rzpOrderId = 'order_rzp_bundle_002';
-    const rzpPaymentId = 'pay_rzp_bundle_999';
+    const rzpOrderId = 'order_rzp_multi_002';
+    const rzpPaymentId = 'pay_rzp_multi_999';
 
     let orderState: any = {
       _id: orderId,
       user: buyerId,
-      bundle: bundleId,
-      orderType: 'bundle',
+      orderType: 'product',
       selectedDuration: 'lifetime',
-      quantity: 1,
+      quantity: 3,
       currency: 'INR',
       items: [
         {
-          bundle: bundleId,
-          titleSnapshot: 'Creator All-In-One Bundle',
+          product: prodFileId,
+          titleSnapshot: 'Template Pack',
           durationType: 'lifetime',
-          deliveryType: 'external_access',
+          deliveryType: 'file',
           quantity: 1,
-          unitPriceSnapshot: 1499,
+          unitPriceSnapshot: 499,
+        },
+        {
+          product: prodLicenseId,
+          titleSnapshot: 'Desktop License Tool',
+          durationType: 'lifetime',
+          deliveryType: 'license',
+          quantity: 1,
+          unitPriceSnapshot: 500,
+        },
+        {
+          product: prodLinkId,
+          titleSnapshot: 'Hosted Notion Portal',
+          durationType: 'lifetime',
+          deliveryType: 'hosted_link',
+          quantity: 1,
+          unitPriceSnapshot: 500,
         },
       ],
       amount: 1499,
@@ -281,7 +294,7 @@ describe('Razorpay Payment Engine Suite', () => {
 
     const createdEntitlements: any[] = [];
     let licenseAllocationCount = 0;
-    let bundleSalesIncrements = 0;
+    let productSalesIncrements = 0;
 
     setRazorpayTestOverrides({
       keyId: TEST_KEY_ID,
@@ -302,19 +315,6 @@ describe('Razorpay Payment Engine Suite', () => {
         },
       },
     });
-
-    const bundleDoc = {
-      _id: bundleId,
-      title: 'Creator All-In-One Bundle',
-      status: 'active',
-      enabled: true,
-      includedProducts: [
-        { product: prodFileId },
-        { product: prodLicenseId },
-        { product: prodLinkId },
-      ],
-      purchaseOptions: [{ durationType: 'lifetime', price: 1499, originalPrice: 2499, enabled: true }],
-    };
 
     const productsById: Record<string, any> = {
       [prodFileId.toString()]: {
@@ -376,22 +376,15 @@ describe('Razorpay Payment Engine Suite', () => {
         txState = { ...txState, ...update.$set };
         return txState;
       }),
-      stubMethod(Bundle, 'findById', (id: any) => {
-        const doc = id?.toString() === bundleId.toString() ? bundleDoc : null;
-        return {
-          select: () => ({ lean: async () => doc }),
-          lean: async () => doc,
-        };
-      }),
-      stubMethod(Bundle, 'findByIdAndUpdate', async () => {
-        bundleSalesIncrements += 1;
-        return bundleDoc;
-      }),
       stubMethod(Product, 'findById', (id: any) => {
         const doc = productsById[id?.toString()] || null;
         return {
           lean: async () => doc,
         };
+      }),
+      stubMethod(Product, 'findByIdAndUpdate', async (id: any) => {
+        productSalesIncrements += 1;
+        return productsById[id?.toString()] || null;
       }),
       stubMethod(DigitalAsset, 'find', (filter: any) => ({
         select: () => ({
@@ -451,7 +444,7 @@ describe('Razorpay Payment Engine Suite', () => {
       assert.equal(txState.status, 'captured');
       assert.equal(createdEntitlements.length, 3);
       assert.equal(licenseAllocationCount, 1);
-      assert.equal(bundleSalesIncrements, 1);
+      assert.equal(productSalesIncrements, 3);
       assert.equal(createdEntitlements[0].expiresAt, null); // lifetime
       assert.equal(createdEntitlements[0].maxDownloads, 3);
       assert.equal(createdEntitlements[1].licenseKey.toString(), licenseKeyId.toString());
@@ -472,7 +465,7 @@ describe('Razorpay Payment Engine Suite', () => {
       assert.equal(duplicateVerify.body.data.alreadyProcessed, true);
       assert.equal(createdEntitlements.length, 3);
       assert.equal(licenseAllocationCount, 1);
-      assert.equal(bundleSalesIncrements, 1);
+      assert.equal(productSalesIncrements, 3);
     } finally {
       restores.forEach((fn) => fn());
     }

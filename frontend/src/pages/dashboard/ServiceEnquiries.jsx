@@ -12,6 +12,7 @@ import Badge from '../../components/ui/Badge';
 import Pagination from '../../components/ui/Pagination';
 import EmptyState from '../../components/ui/EmptyState';
 import { TableSkeleton } from '../../components/ui/Skeleton';
+import { MaskedReveal } from '../../components/motion/KineticMotion';
 import { getMyServiceEnquiries } from '../../services/serviceCatalog.service';
 
 const STATUS_FILTERS = [
@@ -50,12 +51,14 @@ const ServiceEnquiries = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+          <p className="text-xs font-medium text-[#71717A] mb-1">
             Custom Services
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
-            My Service Enquiries
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
+              My Service Enquiries
+            </h1>
+          </MaskedReveal>
           <p className="text-sm text-[#A1A1AA] mt-1">
             Track submitted project briefs, uploaded documents, and review status.
           </p>
@@ -78,7 +81,7 @@ const ServiceEnquiries = () => {
             }}
             className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
               statusFilter === f.id
-                ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
                 : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:text-[#F4F4F5]'
             }`}
           >
@@ -119,7 +122,7 @@ const ServiceEnquiries = () => {
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <code className="text-xs font-mono text-[#A78BFA]">
+                    <code className="text-xs font-mono text-[#4ADE80]">
                       {enq.enquiryNumber}
                     </code>
                     <Badge variant={STATUS_VARIANTS[enq.status] || 'default'}>
@@ -142,7 +145,7 @@ const ServiceEnquiries = () => {
                   <span className="text-xs font-mono text-[#71717A] sk-tabular">
                     {dayjs(enq.createdAt).format('MMM DD, YYYY')}
                   </span>
-                  <HiArrowRight className="w-4 h-4 text-[#A78BFA]" />
+                  <HiArrowRight className="w-4 h-4 text-[#4ADE80]" />
                 </div>
               </Link>
             ))}

@@ -96,7 +96,7 @@ const Login = () => {
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-[13px] font-medium text-[#A1A1AA]">Password</label>
-            <Link to="/forgot-password" className="text-xs text-[#A78BFA] hover:underline">
+            <Link to="/forgot-password" className="text-xs text-[#4ADE80] hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -118,7 +118,7 @@ const Login = () => {
       <div className="pt-2 flex flex-col gap-2 text-center text-xs text-[#A1A1AA]">
         <p>
           New to StreamKart?{' '}
-          <Link to="/register" className="text-[#A78BFA] font-medium hover:underline">
+          <Link to="/register" className="text-[#4ADE80] font-medium hover:underline">
             Create an account
           </Link>
         </p>

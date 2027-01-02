@@ -4,8 +4,8 @@ export const BorderBeam = ({
   duration = 12,
   anchor = 90,
   borderWidth = 1.5,
-  colorFrom = '#5B4BFF',
-  colorTo = '#A855F7',
+  colorFrom = '#00C853',
+  colorTo = '#00C853',
   delay = 0,
 }) => {
   return (

@@ -2,7 +2,6 @@ import crypto from 'crypto';
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { AuthRequest } from '../middleware/auth';
-import { Bundle } from '../models/Bundle';
 import { Coupon } from '../models/Coupon';
 import { CouponRedemption } from '../models/CouponRedemption';
 import { Order, IOrderItemSnapshot } from '../models/Order';
@@ -27,7 +26,6 @@ import {
 import { getIO } from '../socket';
 import { decryptLicenseKey } from '../utils/crypto';
 import {
-  resolveBundleOptionForCheckout,
   resolveProductOptionForCheckout,
   DurationType,
 } from '../utils/d2c';
@@ -42,7 +40,7 @@ import {
 import { sendError, sendSuccess } from '../utils/response';
 
 interface NormalizedCheckoutLine {
-  type: 'product' | 'bundle';
+  type: 'product';
   id: string;
   selectedDuration?: string;
   quantity: number;
@@ -54,42 +52,21 @@ const normalizeRequestedCheckoutItems = (body: any): NormalizedCheckoutLine[] =>
       throw new PricingError('Maximum 25 items allowed per checkout.', 400);
     }
     return body.items.map((raw: any) => {
-      const id = String(raw?.id || raw?.productId || raw?.bundleId || raw?._id || '').trim();
-      const type: 'product' | 'bundle' =
-        raw?.type === 'bundle' || (raw?.bundleId && !raw?.productId) ? 'bundle' : 'product';
+      const id = String(raw?.id || raw?.productId || raw?._id || '').trim();
       const qty = raw?.quantity !== undefined ? Number(raw.quantity) : 1;
       if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-        throw new PricingError(`Invalid ${type} ID in checkout items.`, 400);
+        throw new PricingError('Invalid product ID in checkout items.', 400);
       }
-      if (!Number.isInteger(qty) || qty < 1 || qty > (type === 'bundle' ? 10 : 50)) {
-        throw new PricingError(`Invalid quantity for ${type} checkout item.`, 400);
+      if (!Number.isInteger(qty) || qty < 1 || qty > 50) {
+        throw new PricingError('Invalid quantity for product checkout item.', 400);
       }
       return {
-        type,
+        type: 'product',
         id,
         selectedDuration: typeof raw?.selectedDuration === 'string' ? raw.selectedDuration : undefined,
         quantity: qty,
       };
     });
-  }
-
-  if (body?.bundleId) {
-    const id = String(body.bundleId).trim();
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      throw new PricingError('Valid bundleId is required.', 400);
-    }
-    const qty = body?.quantity !== undefined ? Number(body.quantity) : 1;
-    if (!Number.isInteger(qty) || qty < 1 || qty > 10) {
-      throw new PricingError('Bundle quantity must be an integer between 1 and 10.', 400);
-    }
-    return [
-      {
-        type: 'bundle',
-        id,
-        selectedDuration: typeof body?.selectedDuration === 'string' ? body.selectedDuration : undefined,
-        quantity: qty,
-      },
-    ];
   }
 
   if (body?.productId) {
@@ -111,7 +88,7 @@ const normalizeRequestedCheckoutItems = (body: any): NormalizedCheckoutLine[] =>
     ];
   }
 
-  throw new PricingError('At least one product or bundle is required for checkout.', 400);
+  throw new PricingError('At least one product is required for checkout.', 400);
 };
 
 const emitPaymentVerifiedEvents = async (order: any) => {
@@ -261,14 +238,10 @@ const finalizeVerifiedRazorpayPayment = async (params: {
         for (const item of activeOrder.items) {
           if (item.product) {
             await Product.findByIdAndUpdate(item.product, { $inc: { totalSales: item.quantity || 1 } });
-          } else if (item.bundle) {
-            await Bundle.findByIdAndUpdate(item.bundle, { $inc: { totalSales: item.quantity || 1 } });
           }
         }
       } else if (activeOrder.product) {
         await Product.findByIdAndUpdate(activeOrder.product, { $inc: { totalSales: activeOrder.quantity || 1 } });
-      } else if (activeOrder.bundle) {
-        await Bundle.findByIdAndUpdate(activeOrder.bundle, { $inc: { totalSales: activeOrder.quantity || 1 } });
       }
     }
 
@@ -301,86 +274,39 @@ export const createRazorpayOrder = async (req: AuthRequest, res: Response) => {
 
     const itemSnapshots: IOrderItemSnapshot[] = [];
     const productIdsForCoupon: string[] = [];
-    const bundleIdsForCoupon: string[] = [];
     let serverSubtotal = 0;
     let serverOriginalSubtotal = 0;
 
     for (const line of lines) {
-      if (line.type === 'product') {
-        const product = await Product.findById(line.id);
-        if (!product) return sendError(res, 'Product not found.', 404);
-        if (product.status !== 'active') {
-          return sendError(res, `Product '${product.title}' is not currently available.`, 400);
-        }
-        if (product.seller && product.seller.toString() === req.user._id.toString()) {
-          return sendError(res, 'You cannot purchase your own listing.', 400);
-        }
-
-        let resolved;
-        try {
-          resolved = resolveProductOptionForCheckout(product as any, line.selectedDuration);
-        } catch (err: any) {
-          return sendError(res, err.message, 400);
-        }
-
-        serverSubtotal += resolved.price * line.quantity;
-        serverOriginalSubtotal += (resolved.originalPrice ?? resolved.price) * line.quantity;
-        productIdsForCoupon.push(product._id.toString());
-
-        itemSnapshots.push({
-          product: product._id,
-          titleSnapshot: product.title,
-          durationType: resolved.durationType,
-          deliveryType: resolved.deliveryType,
-          quantity: line.quantity,
-          unitPriceSnapshot: resolved.price,
-          originalUnitPriceSnapshot: resolved.originalPrice,
-        });
-      } else {
-        const bundle = await Bundle.findById(line.id);
-        if (!bundle) return sendError(res, 'Bundle not found.', 404);
-        if (bundle.status !== 'active' || bundle.enabled === false) {
-          return sendError(res, `Bundle '${bundle.title}' is not currently available.`, 400);
-        }
-        if (bundle.seller && bundle.seller.toString() === req.user._id.toString()) {
-          return sendError(res, 'You cannot purchase your own bundle.', 400);
-        }
-
-        let resolvedBundle;
-        try {
-          resolvedBundle = resolveBundleOptionForCheckout(bundle as any, line.selectedDuration);
-        } catch (err: any) {
-          return sendError(res, err.message, 400);
-        }
-
-        if (resolvedBundle.includedProductIds.length > 0) {
-          const activeIncludedCount = await Product.countDocuments({
-            _id: { $in: resolvedBundle.includedProductIds },
-            status: 'active',
-          });
-          if (activeIncludedCount !== resolvedBundle.includedProductIds.length) {
-            return sendError(
-              res,
-              `Bundle '${bundle.title}' contains inactive or unavailable products.`,
-              400
-            );
-          }
-        }
-
-        serverSubtotal += resolvedBundle.price * line.quantity;
-        serverOriginalSubtotal += (resolvedBundle.originalPrice ?? resolvedBundle.price) * line.quantity;
-        bundleIdsForCoupon.push(bundle._id.toString());
-
-        itemSnapshots.push({
-          bundle: bundle._id,
-          titleSnapshot: bundle.title,
-          durationType: resolvedBundle.durationType,
-          deliveryType: 'external_access',
-          quantity: line.quantity,
-          unitPriceSnapshot: resolvedBundle.price,
-          originalUnitPriceSnapshot: resolvedBundle.originalPrice,
-        });
+      const product = await Product.findById(line.id);
+      if (!product) return sendError(res, 'Product not found.', 404);
+      if (product.status !== 'active') {
+        return sendError(res, `Product '${product.title}' is not currently available.`, 400);
       }
+      if (product.seller && product.seller.toString() === req.user._id.toString()) {
+        return sendError(res, 'You cannot purchase your own listing.', 400);
+      }
+
+      let resolved;
+      try {
+        resolved = resolveProductOptionForCheckout(product as any, line.selectedDuration);
+      } catch (err: any) {
+        return sendError(res, err.message, 400);
+      }
+
+      serverSubtotal += resolved.price * line.quantity;
+      serverOriginalSubtotal += (resolved.originalPrice ?? resolved.price) * line.quantity;
+      productIdsForCoupon.push(product._id.toString());
+
+      itemSnapshots.push({
+        product: product._id,
+        titleSnapshot: product.title,
+        durationType: resolved.durationType,
+        deliveryType: resolved.deliveryType,
+        quantity: line.quantity,
+        unitPriceSnapshot: resolved.price,
+        originalUnitPriceSnapshot: resolved.originalPrice,
+      });
     }
 
     serverSubtotal = Number(serverSubtotal.toFixed(2));
@@ -390,23 +316,14 @@ export const createRazorpayOrder = async (req: AuthRequest, res: Response) => {
     if (couponCode) {
       appliedCoupon = await validateCouponForUser(couponCode, req.user._id, {
         subtotal: serverSubtotal,
-        ...(lines.length === 1 && lines[0].type === 'product' ? { productId: lines[0].id } : {}),
-        ...(lines.length === 1 && lines[0].type === 'bundle' ? { bundleId: lines[0].id } : {}),
+        ...(lines.length === 1 ? { productId: lines[0].id } : {}),
       });
 
-      // Validate product/bundle applicability for multi-item carts too
       if (Array.isArray(appliedCoupon.applicableProducts) && appliedCoupon.applicableProducts.length > 0) {
         const eligibleSet = new Set(appliedCoupon.applicableProducts.map((id: any) => id.toString()));
         const matches = productIdsForCoupon.some((pid) => eligibleSet.has(pid));
         if (!matches) {
           return sendError(res, 'This coupon is not valid for the products in your order.', 400);
-        }
-      }
-      if (Array.isArray(appliedCoupon.applicableBundles) && appliedCoupon.applicableBundles.length > 0) {
-        const eligibleSet = new Set(appliedCoupon.applicableBundles.map((id: any) => id.toString()));
-        const matches = bundleIdsForCoupon.some((bid) => eligibleSet.has(bid));
-        if (!matches) {
-          return sendError(res, 'This coupon is not valid for the bundles in your order.', 400);
         }
       }
     }
@@ -417,8 +334,7 @@ export const createRazorpayOrder = async (req: AuthRequest, res: Response) => {
     );
 
     const primaryLine = itemSnapshots[0];
-    const isSingleBundle = lines.length === 1 && lines[0].type === 'bundle';
-    const orderType: 'product' | 'bundle' = isSingleBundle ? 'bundle' : 'product';
+    const orderType: 'product' = 'product';
     const totalQty = itemSnapshots.reduce((sum, item) => sum + item.quantity, 0);
     const now = new Date();
     const orderId = new mongoose.Types.ObjectId();
@@ -426,8 +342,7 @@ export const createRazorpayOrder = async (req: AuthRequest, res: Response) => {
     const baseOrderPayload: Record<string, any> = {
       _id: orderId,
       user: req.user._id,
-      ...(lines.length === 1 && lines[0].type === 'product' ? { product: primaryLine.product } : {}),
-      ...(isSingleBundle ? { bundle: primaryLine.bundle } : {}),
+      ...(lines.length === 1 ? { product: primaryLine.product } : {}),
       orderType,
       selectedDuration: primaryLine.durationType,
       quantity: totalQty,
@@ -1251,7 +1166,6 @@ export const getRazorpayOrderStatus = async (req: AuthRequest, res: Response) =>
 
     const order = await Order.findById(orderId)
       .populate('product', 'title slug logo images category')
-      .populate('bundle', 'title slug thumbnail images category')
       .lean();
 
     if (!order) {

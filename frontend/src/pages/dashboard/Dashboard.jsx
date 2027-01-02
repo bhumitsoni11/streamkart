@@ -14,6 +14,7 @@ import { getMyEntitlements } from '../../services/entitlement.service';
 import StatsCard from '../../components/common/StatsCard';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
+import { MaskedReveal } from '../../components/motion/KineticMotion';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -46,14 +47,16 @@ const Dashboard = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
-            Customer Account
+          <p className="text-xs font-medium text-[#71717A] mb-1">
+            Customer account
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
-            Overview
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
+              Overview
+            </h1>
+          </MaskedReveal>
           <p className="text-sm text-[#A1A1AA] mt-1">
-            Welcome back, <span className="text-[#F4F4F5] font-medium">{user?.name || 'Customer'}</span>.
+            Signed in as <span className="text-[#F4F4F5] font-medium">{user?.name || user?.email || 'Customer'}</span> — active passes and verified orders
           </p>
         </div>
 
@@ -95,7 +98,7 @@ const Dashboard = () => {
             <h2 className="text-sm font-semibold text-[#F4F4F5]">Recent Orders</h2>
             <Link
               to="/dashboard/orders"
-              className="text-xs font-medium text-[#A78BFA] hover:text-[#C4B5FD] transition-colors"
+              className="text-xs font-medium text-[#4ADE80] hover:text-[#86EFAC] transition-colors"
             >
               View all orders
             </Link>
@@ -104,7 +107,7 @@ const Dashboard = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.08] text-[11px] font-mono uppercase tracking-[0.08em] text-[#71717A] bg-[#0F0F12]/60">
+                <tr className="border-b border-white/[0.08] text-xs font-medium text-[#71717A] bg-[#0F0F12]/60">
                   <th className="py-3 px-5">Order</th>
                   <th className="py-3 px-4">Payment</th>
                   <th className="py-3 px-4">Date</th>
@@ -122,7 +125,7 @@ const Dashboard = () => {
                   <tr>
                     <td colSpan={4} className="py-10 text-center text-sm text-[#A1A1AA]">
                       No verified orders yet.{' '}
-                      <Link to="/products" className="text-[#A78BFA] hover:underline">
+                      <Link to="/products" className="text-[#4ADE80] hover:underline">
                         Explore products
                       </Link>
                     </td>
@@ -133,7 +136,7 @@ const Dashboard = () => {
                       <td className="py-3.5 px-5">
                         <Link
                           to={`/dashboard/orders/${o._id}`}
-                          className="text-sm font-medium text-[#F4F4F5] hover:text-[#A78BFA] transition-colors block truncate max-w-[220px]"
+                          className="text-sm font-medium text-[#F4F4F5] hover:text-[#4ADE80] transition-colors block truncate max-w-[220px]"
                         >
                           {o.product?.title || o.items?.[0]?.title || 'Digital Order'}
                         </Link>
@@ -171,7 +174,7 @@ const Dashboard = () => {
         {/* Support Card */}
         <aside className="lg:col-span-4 space-y-4">
           <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 space-y-4">
-            <div className="w-10 h-10 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#A78BFA] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#4ADE80] flex items-center justify-center">
               <HiOutlineMail className="w-5 h-5" />
             </div>
             <div>

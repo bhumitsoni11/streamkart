@@ -42,25 +42,25 @@ class ErrorBoundary extends React.Component {
         this.state.error?.message?.includes('Importing a module script failed');
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-4">
-          <div className="bg-white rounded-[24px] border border-[#E2E8F0] shadow-xl p-8 max-w-md w-full text-center">
-            <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6 text-[#5B4BFF]">
-              <HiExclamationCircle className="w-10 h-10" />
+        <div className="min-h-screen flex items-center justify-center bg-[#0F0F12] p-4">
+          <div className="bg-[#16161A] rounded-[16px] border border-white/[0.08] p-8 max-w-md w-full text-center">
+            <div className="w-12 h-12 bg-[#0F0F12] border border-white/[0.08] rounded-[10px] flex items-center justify-center mx-auto mb-5 text-[#4ADE80]">
+              <HiExclamationCircle className="w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-black text-[#0F172A] mb-2 tracking-tight">
-              {isChunkError ? 'New Version Available!' : 'Something went wrong'}
+            <h2 className="text-xl font-semibold text-[#F4F4F5] mb-2 tracking-tight">
+              {isChunkError ? 'App update ready' : 'Unable to display this view'}
             </h2>
-            <p className="text-[#64748B] text-sm mb-6 font-medium leading-relaxed">
+            <p className="text-[#A1A1AA] text-sm mb-6 leading-relaxed">
               {isChunkError
-                ? 'StreamKart has just been updated with new improvements. Please reload the page to continue.'
-                : 'An unexpected application error occurred. Click below to refresh the page.'}
+                ? 'A newer frontend build is live. Reload the page to fetch the updated scripts.'
+                : 'A rendering failure interrupted this screen. Reload the page or check your network connection.'}
             </p>
             <Button
               onClick={this.handleReload}
-              className="w-full flex items-center justify-center gap-2 bg-[#5B4BFF] hover:bg-[#4F46E5] text-white font-extrabold py-3 rounded-[14px]"
+              className="w-full"
               size="lg"
             >
-              <HiRefresh className="w-5 h-5" />
+              <HiRefresh className="w-4 h-4" />
               Reload StreamKart
             </Button>
           </div>

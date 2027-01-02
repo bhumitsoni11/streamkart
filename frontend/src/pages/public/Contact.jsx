@@ -57,7 +57,7 @@ const Contact = () => {
     {
       icon: HiOutlineCloudDownload,
       title: 'Digital Delivery & Keys',
-      desc: 'File download links, license key reveals, entitlement expiry, or bundle access.',
+      desc: 'File download links, license key reveals, or entitlement expiry.',
       value: 'Digital Delivery',
     },
     {
@@ -72,7 +72,7 @@ const Contact = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Header */}
       <div className="pb-8 mb-8 border-b border-white/[0.08]">
-        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-2">
+        <p className="text-xs font-medium text-[#00C853] mb-2">
           Customer Support
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold text-[#F4F4F5] tracking-tight mb-3">
@@ -95,11 +95,11 @@ const Contact = () => {
               onClick={() => setForm((prev) => ({ ...prev, topic: topic.value }))}
               className={`text-left p-5 rounded-xl border transition-colors ${
                 isSelected
-                  ? 'bg-[#7C3AED]/10 border-[#7C3AED]/50'
+                  ? 'bg-[#00C853]/10 border-[#00C853]/50'
                   : 'bg-[#16161A] border-white/[0.08] hover:border-white/[0.16]'
               }`}
             >
-              <div className="w-9 h-9 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#A78BFA] flex items-center justify-center mb-3">
+              <div className="w-9 h-9 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#4ADE80] flex items-center justify-center mb-3">
                 <Icon className="w-4 h-4" />
               </div>
               <h2 className="text-sm font-semibold text-[#F4F4F5] mb-1">{topic.title}</h2>
@@ -168,7 +168,7 @@ const Contact = () => {
         {/* Direct Info */}
         <aside className="lg:col-span-4 space-y-4">
           <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6">
-            <div className="w-9 h-9 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#A78BFA] flex items-center justify-center mb-4">
+            <div className="w-9 h-9 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#4ADE80] flex items-center justify-center mb-4">
               <HiOutlineMail className="w-4 h-4" />
             </div>
             <h3 className="text-sm font-semibold text-[#F4F4F5] mb-1">Direct Email</h3>
@@ -177,7 +177,7 @@ const Contact = () => {
             </p>
             <a
               href="mailto:support@streamkart.in"
-              className="text-xs font-mono text-[#A78BFA] hover:text-[#C4B5FD] transition-colors break-all"
+              className="text-xs font-mono text-[#4ADE80] hover:text-[#86EFAC] transition-colors break-all"
             >
               support@streamkart.in
             </a>

@@ -32,7 +32,7 @@ const ForgotPassword = () => {
   if (sent) {
     return (
       <div className="text-center space-y-5">
-        <div className="h-12 w-12 rounded-[10px] bg-[#1F1F26] border border-white/10 flex items-center justify-center mx-auto text-[#A78BFA]">
+        <div className="h-12 w-12 rounded-[10px] bg-[#1F1F26] border border-white/10 flex items-center justify-center mx-auto text-[#4ADE80]">
           <HiMail className="w-5 h-5" />
         </div>
         <div>
@@ -75,7 +75,7 @@ const ForgotPassword = () => {
       </form>
 
       <p className="text-center text-xs text-[#A1A1AA]">
-        <Link to="/login" className="text-[#A78BFA] hover:underline">
+        <Link to="/login" className="text-[#4ADE80] hover:underline">
           ← Back to sign in
         </Link>
       </p>

@@ -1,7 +1,6 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { Order } from '../models/Order';
-import { BundleOrder } from '../models/BundleOrder';
 import { Transaction } from '../models/Transaction';
 import { User } from '../models/User';
 import crypto from 'crypto';
@@ -255,37 +254,19 @@ export const getMyOrders = async (req: AuthRequest, res: Response) => {
     if (userObjId) userConditions.push({ user: userObjId });
     if (userIdStr) userConditions.push({ user: userIdStr });
 
-    const [allOrders, allBundleOrders] = await Promise.all([
-      Order.find({ $or: userConditions })
-        .populate('product', 'title logo price category')
-        .populate('seller', 'name')
-        .lean(),
-      BundleOrder.find({ $or: userConditions })
-        .populate('bundle', 'title thumbnail category')
-        .populate('seller', 'name')
-        .lean()
-    ]);
+    const allOrders = await Order.find({ $or: userConditions })
+      .populate('product', 'title logo price category')
+      .populate('seller', 'name')
+      .sort({ createdAt: -1 })
+      .lean();
 
-    const mappedBundleOrders = allBundleOrders.map((b: any) => ({
-      ...b,
-      isBundle: true,
-      product: b.bundle ? { _id: b.bundle._id, title: b.bundle.title, logo: b.bundle.thumbnail, price: b.bundlePrice, category: b.bundle.category } : null
-    }));
-
-    const combinedOrders = [...allOrders, ...mappedBundleOrders].sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    
-    const total = combinedOrders.length;
-    const paginatedOrders = combinedOrders.slice(skip, skip + limit);
+    const total = allOrders.length;
+    const paginatedOrders = allOrders.slice(skip, skip + limit);
 
     const { Review } = await import('../models/Review');
     const enrichedOrders = await Promise.all(
       paginatedOrders.map(async (order: any) => {
-        let isReviewed = false;
-        if (order.isBundle) {
-          isReviewed = !!(await Review.exists({ user: req.user._id, bundle: order.product?._id }));
-        } else {
-          isReviewed = !!(await Review.exists({ user: req.user._id, product: order.product?._id }));
-        }
+        const isReviewed = !!(await Review.exists({ user: req.user._id, product: order.product?._id }));
         return { ...order, isReviewed };
       })
     );
@@ -299,26 +280,11 @@ export const getMyOrders = async (req: AuthRequest, res: Response) => {
 // GET /api/orders/:id
 export const getOrder = async (req: AuthRequest, res: Response) => {
   try {
-    let order: any = await Order.findById(req.params.id)
+    const order: any = await Order.findById(req.params.id)
       .populate('product')
       .populate('seller', 'name email avatar')
       .populate('user', 'name email avatar')
       .lean();
-
-    let isBundle = false;
-    if (!order) {
-      
-      order = await BundleOrder.findById(req.params.id)
-        .populate({
-          path: 'bundle',
-          populate: { path: 'products.masterProduct' }
-        })
-        .populate('seller', 'name email avatar')
-        .populate('user', 'name email avatar')
-        .populate('credentials.masterProductId', 'name imageUrl')
-        .lean();
-      isBundle = true;
-    }
 
     if (!order) return sendError(res, 'Order not found.', 404);
 
@@ -332,10 +298,7 @@ export const getOrder = async (req: AuthRequest, res: Response) => {
     }
 
     const { Review } = await import('../models/Review');
-    const query = isBundle 
-      ? { user: req.user._id, bundle: order.bundle?._id || order.bundle }
-      : { user: req.user._id, product: order.product?._id || order.product };
-    const isReviewed = await Review.exists(query);
+    const isReviewed = await Review.exists({ user: req.user._id, product: order.product?._id || order.product });
 
     return sendSuccess(res, { ...order, isReviewed: !!isReviewed });
   } catch (error: any) {
@@ -352,10 +315,7 @@ export const updateOrderStatus = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Invalid order status.', 400);
     }
 
-    let order: any = await Order.findById(req.params.id);
-    if (!order) {
-      order = await BundleOrder.findById(req.params.id);
-    }
+    const order: any = await Order.findById(req.params.id);
     if (!order) return sendError(res, 'Order not found.', 404);
 
     // Authorization checks
@@ -422,29 +382,18 @@ export const getSellerOrders = async (req: AuthRequest, res: Response) => {
 
     
 
-    const [allOrders, allBundleOrders] = await Promise.all([
+    const [allOrders, total] = await Promise.all([
       Order.find({ seller: req.user._id })
         .populate('product', 'title logo price')
         .populate('user', 'name email')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
         .lean(),
-      BundleOrder.find({ seller: req.user._id })
-        .populate('bundle', 'title thumbnail')
-        .populate('user', 'name email')
-        .lean()
+      Order.countDocuments({ seller: req.user._id }),
     ]);
 
-    const mappedBundleOrders = allBundleOrders.map((b: any) => ({
-      ...b,
-      isBundle: true,
-      product: b.bundle ? { _id: b.bundle._id, title: b.bundle.title, logo: b.bundle.thumbnail, price: b.bundlePrice } : null
-    }));
-
-    const combinedOrders = [...allOrders, ...mappedBundleOrders].sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    
-    const total = combinedOrders.length;
-    const paginatedOrders = combinedOrders.slice(skip, skip + limit);
-
-    return sendPaginated(res, paginatedOrders, page, limit, total);
+    return sendPaginated(res, allOrders, page, limit, total);
   } catch (error: any) {
     return sendError(res, error.message);
   }
@@ -453,11 +402,7 @@ export const getSellerOrders = async (req: AuthRequest, res: Response) => {
 // GET /api/orders/:id/chat
 export const getOrderChat = async (req: AuthRequest, res: Response) => {
   try {
-    let order: any = await Order.findById(req.params.id);
-    if (!order) {
-      
-      order = await BundleOrder.findById(req.params.id);
-    }
+    const order: any = await Order.findById(req.params.id);
     if (!order) return sendError(res, 'Order not found.', 404);
 
     const isOwner = order.user?.toString() === req.user._id.toString();
@@ -481,13 +426,8 @@ export const getOrderChat = async (req: AuthRequest, res: Response) => {
 export const sendOrderMessage = async (req: AuthRequest, res: Response) => {
   try {
     const { content, type = 'text', metadata } = req.body;
-    let order: any = await Order.findById(req.params.id);
-    let onModel: 'Order' | 'BundleOrder' = 'Order';
-    if (!order) {
-      
-      order = await BundleOrder.findById(req.params.id);
-      onModel = 'BundleOrder';
-    }
+    const order: any = await Order.findById(req.params.id);
+    const onModel = 'Order' as const;
     if (!order) return sendError(res, 'Order not found.', 404);
 
     const isOwner = order.user?.toString() === req.user._id.toString();
@@ -545,11 +485,7 @@ export const sendOrderMessage = async (req: AuthRequest, res: Response) => {
 export const deliverOrderCredentials = async (req: AuthRequest, res: Response) => {
   try {
     const { email, password, notes } = req.body;
-    let order: any = await Order.findById(req.params.id);
-    if (!order) {
-      
-      order = await BundleOrder.findById(req.params.id);
-    }
+    const order: any = await Order.findById(req.params.id);
     if (!order) return sendError(res, 'Order not found.', 404);
 
     if (order.seller?.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
@@ -622,10 +558,7 @@ export const deliverOrderCredentials = async (req: AuthRequest, res: Response) =
 // PUT /api/orders/:id/seen
 export const markMessagesSeen = async (req: AuthRequest, res: Response) => {
   try {
-    let order: any = await Order.findById(req.params.id);
-    if (!order) {
-      order = await BundleOrder.findById(req.params.id);
-    }
+    const order: any = await Order.findById(req.params.id);
     if (!order) return sendError(res, 'Order not found.', 404);
 
     const isOwner = order.user?.toString() === req.user._id.toString();
@@ -667,32 +600,14 @@ export const getMyChats = async (req: AuthRequest, res: Response) => {
     if (userIdStr) userConditions.push({ user: userIdStr }, { seller: userIdStr });
     
     // Fetch all active orders where user is either buyer or seller (excluding failed/rejected)
-    const [orders, bundleOrders] = await Promise.all([
-      Order.find({
-        $or: userConditions,
-        paymentStatus: { $nin: ['failed', 'payment_rejected'] }
-      })
-        .populate('user', 'name avatar')
-        .populate('seller', 'name avatar')
-        .populate('product', 'title logo')
-        .lean(),
-      BundleOrder.find({
-        $or: userConditions,
-        paymentStatus: { $nin: ['failed', 'payment_rejected'] }
-      })
-        .populate('user', 'name avatar')
-        .populate('seller', 'name avatar')
-        .populate('bundle', 'title thumbnail')
-        .lean()
-    ]);
-
-    const mappedBundleOrders = bundleOrders.map((b: any) => ({
-      ...b,
-      isBundle: true,
-      product: b.bundle ? { _id: b.bundle._id, title: b.bundle.title, logo: b.bundle.thumbnail } : null
-    }));
-
-    const allOrders = [...orders, ...mappedBundleOrders];
+    const allOrders = await Order.find({
+      $or: userConditions,
+      paymentStatus: { $nin: ['failed', 'payment_rejected'] }
+    })
+      .populate('user', 'name avatar')
+      .populate('seller', 'name avatar')
+      .populate('product', 'title logo')
+      .lean();
 
     // Fetch last message and unread count for each order concurrently
     const chats = await Promise.all(
@@ -756,18 +671,12 @@ export const getUnreadChatsCount = async (req: AuthRequest, res: Response) => {
     if (userIdStr) userConditions.push({ user: userIdStr }, { seller: userIdStr });
     
     // Fetch all active orders where user is either buyer or seller
-    const [orders, bundleOrders] = await Promise.all([
-      Order.find({
-        $or: userConditions,
-        paymentStatus: { $nin: ['failed', 'payment_rejected'] }
-      }).select('_id').lean(),
-      BundleOrder.find({
-        $or: userConditions,
-        paymentStatus: { $nin: ['failed', 'payment_rejected'] }
-      }).select('_id').lean()
-    ]);
+    const orders = await Order.find({
+      $or: userConditions,
+      paymentStatus: { $nin: ['failed', 'payment_rejected'] }
+    }).select('_id').lean();
 
-    const orderIds = [...orders, ...bundleOrders].map(o => o._id);
+    const orderIds = orders.map(o => o._id);
     const orderObjIds = orderIds.map(id => mongoose.Types.ObjectId.isValid(id?.toString()) ? new mongoose.Types.ObjectId(id?.toString()) : null).filter(Boolean);
     const orderStrIds = orderIds.map(id => id?.toString());
 

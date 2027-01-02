@@ -237,7 +237,7 @@ const PaymentApprovalHandler = () => {
             <h2 className="text-2xl font-black text-[#0F172A] mb-2 tracking-tight">Payment Verification Rejected</h2>
 
             {rejectionData.productName && (
-              <p className="text-[#5B4BFF] font-bold text-sm mb-4">{rejectionData.productName}</p>
+              <p className="text-[#00C853] font-bold text-sm mb-4">{rejectionData.productName}</p>
             )}
 
             <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-[16px] p-4 mb-6 text-left">

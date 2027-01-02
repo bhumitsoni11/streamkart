@@ -150,7 +150,7 @@ const BuyerWallet = () => {
       <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.08em] text-[#71717A]">
-            <HiOutlineCreditCard className="w-4 h-4 text-[#8B5CF6]" /> Refundable Balance
+            <HiOutlineCreditCard className="w-4 h-4 text-[#00C853]" /> Refundable Balance
           </div>
           <p className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-[#F4F4F5]">
             ₹{isLoading ? '...' : Number(walletData?.walletBalance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -205,7 +205,7 @@ const BuyerWallet = () => {
                 onClick={() => setActiveTab(tab)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${
                   activeTab === tab
-                    ? 'bg-[#7C3AED] text-white'
+                    ? 'bg-[#00C853] text-[#050A06] font-semibold'
                     : 'bg-[#0F0F12] text-[#A1A1AA] hover:text-[#F4F4F5]'
                 }`}
               >

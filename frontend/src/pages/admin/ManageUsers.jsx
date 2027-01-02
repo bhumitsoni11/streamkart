@@ -87,7 +87,7 @@ const ManageUsers = () => {
             <button
               type="button"
               onClick={() => roleMutation.mutate({ userId: row._id, newRole: 'admin' })}
-              className="text-xs text-[#A78BFA] hover:underline"
+              className="text-xs text-[#4ADE80] hover:underline"
             >
               Promote
             </button>
@@ -134,7 +134,7 @@ const ManageUsers = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+          <p className="text-xs font-medium text-[#00C853] mb-1">
             Accounts
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -155,7 +155,7 @@ const ManageUsers = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by customer name, email, or phone..."
-            className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED]"
+            className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
           />
         </div>
         <div className="sm:col-span-4">

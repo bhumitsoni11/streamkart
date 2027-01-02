@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { MasterProduct } from '../models/MasterProduct';
 import { Product } from '../models/Product';
-import { Bundle } from '../models/Bundle';
 import { sendSuccess, sendError, sendPaginated } from '../utils/response';
 
 // GET /api/master-products
@@ -130,12 +129,6 @@ export const deleteMasterProduct = async (req: AuthRequest, res: Response) => {
     const linkedProducts = await Product.countDocuments({ masterProduct: req.params.id });
     if (linkedProducts > 0) {
       return sendError(res, `Cannot delete: ${linkedProducts} active marketplace listings are currently using this master product. Please deactivate it instead.`, 400);
-    }
-
-    // Check if referenced in Bundles
-    const linkedBundles = await Bundle.countDocuments({ 'products.masterProduct': req.params.id });
-    if (linkedBundles > 0) {
-      return sendError(res, `Cannot delete: ${linkedBundles} bundles are currently using this master product. Please deactivate it instead.`, 400);
     }
 
     const product = await MasterProduct.findByIdAndDelete(req.params.id);

@@ -1,7 +1,6 @@
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   HiHome,
-  HiShoppingBag,
   HiClipboardList,
   HiUser,
   HiCube,
@@ -42,7 +41,6 @@ const Sidebar = () => {
     { to: '/admin', icon: HiChartBar, label: 'Dashboard', end: true },
     { to: '/admin/products', icon: HiCube, label: 'Products' },
     { to: '/admin/categories', icon: HiTag, label: 'Categories' },
-    { to: '/admin/bundles', icon: HiShoppingBag, label: 'Bundles' },
     { to: '/admin/inventory', icon: HiKey, label: 'Digital Inventory' },
     { to: '/admin/orders', icon: HiClipboardList, label: 'Orders' },
     { to: '/admin/entitlements', icon: HiShieldCheck, label: 'Entitlements' },
@@ -77,13 +75,13 @@ const Sidebar = () => {
                 <>
                   {isActive && (
                     <span
-                      className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r bg-[#8B5CF6]"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r bg-[#00C853]"
                       aria-hidden="true"
                     />
                   )}
                   <link.icon
                     className={`w-4 h-4 flex-shrink-0 ${
-                      isActive ? 'text-[#A78BFA]' : 'text-[#71717A]'
+                      isActive ? 'text-[#4ADE80]' : 'text-[#71717A]'
                     }`}
                   />
                   <span className="truncate">{link.label}</span>
@@ -99,8 +97,10 @@ const Sidebar = () => {
   return (
     <>
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/65 z-30 lg:hidden"
+        <button
+          type="button"
+          aria-label="Close sidebar"
+          className="fixed inset-0 bg-black/65 z-30 lg:hidden cursor-default"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -121,7 +121,7 @@ const Sidebar = () => {
               <Link
                 to="/admin"
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center justify-between h-9 px-3 rounded-[8px] text-xs font-medium bg-[#16161A] border border-white/[0.08] text-[#C4B5FD] hover:bg-[#1F1F26] transition-colors"
+                className="flex items-center justify-between h-9 px-3 rounded-[8px] text-xs font-medium bg-[#16161A] border border-white/[0.08] text-[#86EFAC] hover:bg-[#1F1F26] transition-colors"
               >
                 <span>Switch to Admin Console</span>
                 <span>→</span>

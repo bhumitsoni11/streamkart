@@ -91,7 +91,7 @@ const SellerProductRequests = () => {
         <div>
           <div className="flex items-center gap-2.5 mb-1">
             <h1 className="text-[26px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Marketplace Demand Board</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#5B4BFF] border border-[#E0E7FF]">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#00C853] border border-[#E0E7FF]">
               {requests.length} Buyer Inquiries
             </span>
           </div>
@@ -104,7 +104,7 @@ const SellerProductRequests = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-[20px] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[12px] font-bold text-[#64748B] uppercase tracking-wider">Total Inquiries</span>
-            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#5B4BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#00C853] flex items-center justify-center">
               <HiOutlineLightBulb className="w-5 h-5" />
             </div>
           </div>
@@ -146,7 +146,7 @@ const SellerProductRequests = () => {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-2 rounded-[12px] text-[13px] font-bold transition-all whitespace-nowrap capitalize ${
                   selectedCategory === cat
-                    ? 'bg-white text-[#5B4BFF] shadow-sm border border-[#E2E8F0]'
+                    ? 'bg-white text-[#00C853] shadow-sm border border-[#E2E8F0]'
                     : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white/50'
                 }`}
               >
@@ -163,7 +163,7 @@ const SellerProductRequests = () => {
               placeholder="Search demand requests..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 focus:bg-white transition-all"
+              className="w-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-[14px] py-2.5 pl-10 pr-4 text-[13px] font-medium text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 focus:bg-white transition-all"
             />
           </div>
         </div>
@@ -205,7 +205,7 @@ const SellerProductRequests = () => {
             >
               <div>
                 <div className="flex justify-between items-start mb-3">
-                  <span className="text-[11px] font-extrabold text-[#5B4BFF] uppercase tracking-wider bg-[#EEF2FF] px-2.5 py-1 rounded-[8px] border border-[#E0E7FF] capitalize">
+                  <span className="text-[11px] font-extrabold text-[#00C853] uppercase tracking-wider bg-[#EEF2FF] px-2.5 py-1 rounded-[8px] border border-[#E0E7FF] capitalize">
                     {request.category?.replace('-', ' ') || 'Subscription'}
                   </span>
                   <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-[8px] border ${
@@ -231,7 +231,7 @@ const SellerProductRequests = () => {
                     {new Date(request.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </div>
                   {request.duration && (
-                    <div className="flex items-center gap-1 text-[#5B4BFF] font-bold bg-[#EEF2FF] px-2 py-0.5 rounded-[6px]">
+                    <div className="flex items-center gap-1 text-[#00C853] font-bold bg-[#EEF2FF] px-2 py-0.5 rounded-[6px]">
                       ⏱️ {request.duration} {typeof request.duration === 'number' ? (request.duration === 1 ? 'Month' : 'Months') : ''}
                     </div>
                   )}
@@ -245,7 +245,7 @@ const SellerProductRequests = () => {
 
               <div className="pt-4 border-t border-[#F1F5F9] flex justify-between items-center">
                 <div className="text-[13px] font-semibold text-[#475569]">
-                  Status: <span className="text-[#5B4BFF] font-bold">{request.status}</span>
+                  Status: <span className="text-[#00C853] font-bold">{request.status}</span>
                 </div>
                 
                 {(request.status === 'Pending' || request.status === 'Accepted' || request.status === 'Under Review') && (

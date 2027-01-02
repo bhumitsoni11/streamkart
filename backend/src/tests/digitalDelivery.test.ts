@@ -18,7 +18,6 @@ process.env.R2_BUCKET_NAME = 'streamkart-assets';
 
 import app from '../app';
 import { firebaseAuth } from '../config/firebase';
-import { Bundle } from '../models/Bundle';
 import { DigitalAsset } from '../models/DigitalAsset';
 import { LicenseKey } from '../models/LicenseKey';
 import { Order } from '../models/Order';
@@ -481,10 +480,9 @@ describe('Digital Delivery & Entitlement Lifecycle Suite', () => {
     }
   });
 
-  test('D2C bundle partial fulfilment recovery & Buyer Dashboard /api/entitlements/me response', async () => {
+  test('Multi-product partial fulfilment recovery & Buyer Dashboard /api/entitlements/me response', async () => {
     const buyerId = makeObjectId();
     const orderId = makeObjectId();
-    const bundleId = makeObjectId();
     const p1Id = makeObjectId();
     const p2Id = makeObjectId();
 
@@ -492,14 +490,6 @@ describe('Digital Delivery & Entitlement Lifecycle Suite', () => {
     const store: any[] = [];
 
     const restores = [
-      stubMethod(Bundle, 'findById', () => ({
-        select: () => ({
-          lean: async () => ({
-            _id: bundleId,
-            includedProducts: [{ product: p1Id }, { product: p2Id }],
-          }),
-        }),
-      })),
       stubMethod(Product, 'findById', (id: any) => ({
         lean: async () =>
           id?.toString() === p1Id.toString()
@@ -549,9 +539,12 @@ describe('Digital Delivery & Entitlement Lifecycle Suite', () => {
       const orderStub = {
         _id: orderId,
         user: buyerId,
-        bundle: bundleId,
-        orderType: 'bundle',
+        orderType: 'product',
         selectedDuration: '1_month' as const,
+        items: [
+          { product: p1Id, durationType: '1_month' as const },
+          { product: p2Id, durationType: '1_month' as const },
+        ],
         paymentStatus: 'payment_verified',
         orderStatus: 'placed',
       };
@@ -601,7 +594,6 @@ describe('Digital Delivery & Entitlement Lifecycle Suite', () => {
               user: buyerId,
               order: { _id: orderId, amount: 798, currency: 'INR', paymentStatus: 'payment_verified', orderStatus: 'placed' },
               product: { _id: p1Id, title: 'Figma Kit', images: ['https://cdn.streamkart.in/figma.png'] },
-              bundle: { _id: bundleId, title: 'Creator Bundle' },
               purchaseOption: '1_month',
               deliveryType: 'file',
               startsAt: new Date('2026-04-01T00:00:00.000Z'),
@@ -647,7 +639,7 @@ describe('Digital Delivery & Entitlement Lifecycle Suite', () => {
       assert.equal(allRes.status, 200);
       assert.equal(allRes.body.data.length, 2);
       assert.equal(allRes.body.data[0].effectiveStatus, 'active');
-      assert.equal(allRes.body.data[0].bundle.title, 'Creator Bundle');
+      assert.equal(allRes.body.data[0].product.title, 'Figma Kit');
     } finally {
       libRestores.forEach((fn) => fn());
     }

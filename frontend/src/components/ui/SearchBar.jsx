@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 const SearchBar = ({
   onSearch,
-  placeholder = 'Search products, tools, bundles',
+  placeholder = 'Search software, tools, utilities',
   initialValue = '',
   className = '',
   compact = false,
@@ -22,7 +22,7 @@ const SearchBar = ({
 
   return (
     <form onSubmit={handleSubmit} className={`relative ${className}`}>
-      <div className="flex items-center bg-[#1F1F26] border border-white/10 rounded-[8px] focus-within:border-[#8B5CF6] focus-within:ring-2 focus-within:ring-[#8B5CF6]/20 transition-[border-color,box-shadow] duration-150">
+      <div className="flex items-center bg-[#1F1F26] border border-white/10 rounded-[8px] focus-within:border-[#00C853] focus-within:ring-2 focus-within:ring-[#00C853]/20 transition-[border-color,box-shadow] duration-150">
         <span className="pl-3 text-[#71717A] flex items-center">
           <HiSearch className="w-4 h-4" />
         </span>
@@ -48,7 +48,7 @@ const SearchBar = ({
         )}
         <button
           type="submit"
-          className={`mr-1 px-3.5 bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-medium rounded-[6px] transition-colors flex-shrink-0 ${
+          className={`mr-1 px-3.5 bg-[#00C853] hover:bg-[#38B24F] text-[#050A06] text-xs font-semibold rounded-[6px] transition-colors flex-shrink-0 cursor-pointer ${
             compact ? 'h-7' : 'h-9'
           }`}
         >

@@ -111,7 +111,7 @@ const EditProduct = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <Link to="/seller/products" className="text-[13px] font-bold text-[#5B4BFF] hover:underline mb-1 inline-block">
+          <Link to="/seller/products" className="text-[13px] font-bold text-[#00C853] hover:underline mb-1 inline-block">
             ← Back to Inventory
           </Link>
           <h1 className="text-[26px] font-extrabold text-[#0F172A] tracking-[-0.02em]">Edit Product Listing</h1>
@@ -134,7 +134,7 @@ const EditProduct = () => {
                 const newPlanNames = p?.planNames?.length > 0 ? p.planNames : ['Default Plan'];
                 setForm({ ...form, masterProductId: pid, planName: newPlanNames[0] });
               }} 
-              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[16px] px-5 py-3.5 text-[#0F172A] font-bold text-[15px] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white appearance-none transition-all cursor-pointer"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[16px] px-5 py-3.5 text-[#0F172A] font-bold text-[15px] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white appearance-none transition-all cursor-pointer"
             >
               <option value="" disabled>Search or select a product template...</option>
               {masterProducts.map((p) => (
@@ -161,7 +161,7 @@ const EditProduct = () => {
                 <select 
                   value={form.planName} 
                   onChange={(e) => setForm({ ...form, planName: e.target.value })} 
-                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white transition-all cursor-pointer"
+                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white transition-all cursor-pointer"
                 >
                   {currentPlanNames.map(name => <option key={name} value={name}>{name}</option>)}
                 </select>
@@ -174,7 +174,7 @@ const EditProduct = () => {
                 <select 
                   value={form.deviceLoginCount} 
                   onChange={(e) => setForm({ ...form, deviceLoginCount: Number(e.target.value) })} 
-                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white transition-all cursor-pointer"
+                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white transition-all cursor-pointer"
                 >
                   {[1, 2, 3, 4, 5].map(num => <option key={num} value={num}>{num} {num === 1 ? 'Screen' : 'Screens'}</option>)}
                 </select>
@@ -194,13 +194,13 @@ const EditProduct = () => {
                     onClick={() => setForm({ ...form, deviceLoginType: type.id })}
                     className={`p-3 rounded-[14px] border text-left transition-all ${
                       form.deviceLoginType === type.id 
-                        ? 'bg-[#EEF2FF] border-[#5B4BFF] ring-2 ring-[#5B4BFF]/20' 
+                        ? 'bg-[#EEF2FF] border-[#00C853] ring-2 ring-[#00C853]/20' 
                         : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
                     }`}
                   >
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className="text-base">{type.icon}</span>
-                      <span className={`font-bold text-[13px] ${form.deviceLoginType === type.id ? 'text-[#5B4BFF]' : 'text-[#0F172A]'}`}>
+                      <span className={`font-bold text-[13px] ${form.deviceLoginType === type.id ? 'text-[#00C853]' : 'text-[#0F172A]'}`}>
                         {type.label}
                       </span>
                     </div>
@@ -219,7 +219,7 @@ const EditProduct = () => {
                 value={form.description} 
                 onChange={(e) => setForm({ ...form, description: e.target.value })} 
                 rows={3} 
-                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-[13.5px] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white transition-all resize-none" 
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-[13.5px] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white transition-all resize-none" 
                 placeholder="Mention warranty terms, profile rules, or instant delivery specifics..."
               />
             </div>
@@ -234,7 +234,7 @@ const EditProduct = () => {
                 placeholder="e.g. 4K Ultra HD, Private Profile, 24/7 Replacement"
                 value={form.features}
                 onChange={(e) => setForm({ ...form, features: e.target.value })}
-                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-2.5 text-[#0F172A] text-[13.5px] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white transition-all"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-4 py-2.5 text-[#0F172A] text-[13.5px] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white transition-all"
               />
             </div>
           </div>
@@ -249,7 +249,7 @@ const EditProduct = () => {
                   <label className="block text-[12px] font-bold text-[#64748B] uppercase tracking-wider mb-1.5">
                     Selling Price (₹)
                   </label>
-                  <div className="flex items-center gap-2 bg-[#F8FAFC] rounded-[12px] border border-[#E2E8F0] px-3.5 py-2.5 focus-within:border-[#5B4BFF] focus-within:ring-4 focus-within:ring-[#5B4BFF]/10 focus-within:bg-white transition-all">
+                  <div className="flex items-center gap-2 bg-[#F8FAFC] rounded-[12px] border border-[#E2E8F0] px-3.5 py-2.5 focus-within:border-[#00C853] focus-within:ring-4 focus-within:ring-[#00C853]/10 focus-within:bg-white transition-all">
                     <span className="text-[#94A3B8] font-bold">₹</span>
                     <input 
                       type="number" 
@@ -269,7 +269,7 @@ const EditProduct = () => {
                   <select 
                     value={form.category} 
                     onChange={(e) => setForm({ ...form, category: e.target.value })} 
-                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white appearance-none transition-all cursor-pointer"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] font-bold text-[#0F172A] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white appearance-none transition-all cursor-pointer"
                   >
                     {categories.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                   </select>
@@ -286,7 +286,7 @@ const EditProduct = () => {
                   value={form.duration} 
                   onChange={(e) => setForm({ ...form, duration: e.target.value })} 
                   required
-                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-4 py-2.5 text-[#0F172A] text-[14px] font-semibold focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] focus:bg-white transition-all"
+                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-4 py-2.5 text-[#0F172A] text-[14px] font-semibold focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] focus:bg-white transition-all"
                 />
               </div>
 
@@ -308,7 +308,7 @@ const EditProduct = () => {
               </Button>
               <Button 
                 type="submit" 
-                className="bg-[#5B4BFF] hover:bg-[#4F3FE8] text-white font-bold shadow-[0_4px_14px_rgba(91,75,255,0.25)] px-6"
+                className="bg-[#00C853] hover:bg-[#4F3FE8] text-white font-bold shadow-[0_4px_14px_rgba(91,75,255,0.25)] px-6"
                 loading={updateMutation.isPending}
               >
                 Save Changes

@@ -140,7 +140,7 @@ const AdminCoupons = () => {
       key: 'discount',
       label: 'Discount',
       render: (row) => (
-        <span className="font-mono font-semibold text-[#A78BFA] tabular-nums">
+        <span className="font-mono font-semibold text-[#4ADE80] tabular-nums">
           {row.discountType === 'percentage'
             ? `${row.discountValue}% OFF`
             : `₹${row.discountValue} OFF`}
@@ -201,7 +201,7 @@ const AdminCoupons = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+          <p className="text-xs font-medium text-[#00C853] mb-1">
             Promotions
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -232,7 +232,7 @@ const AdminCoupons = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by coupon code..."
-            className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm font-mono text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED]"
+            className="w-full pl-9 pr-3.5 py-2.5 bg-[#16161A] border border-white/[0.08] rounded-lg text-sm font-mono text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
           />
         </div>
         <div className="sm:col-span-4">

@@ -37,7 +37,7 @@ export const AuroraBackground = ({
         {/* Interactive Smooth Cursor Spotlight Glow */}
         {isHovered && (
           <div
-            className="absolute w-[450px] h-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#5B4BFF]/15 to-[#A855F7]/15 blur-[90px] transition-opacity duration-500 pointer-events-none"
+            className="absolute w-[450px] h-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#00C853]/15 to-[#00C853]/15 blur-[90px] transition-opacity duration-500 pointer-events-none"
             style={{
               left: `${mousePos.x}px`,
               top: `${mousePos.y}px`,
@@ -49,7 +49,7 @@ export const AuroraBackground = ({
         <div
           className={`
             [--white-gradient:repeating-linear-gradient(100deg,var(--color-card)_0%,var(--color-card)_7%,transparent_10%,transparent_12%,var(--color-card)_16%)]
-            [--aurora:repeating-linear-gradient(100deg,#5B4BFF_10%,#8B5CF6_15%,#A855F7_20%,#38BDF8_25%,#6366F1_30%)]
+            [--aurora:repeating-linear-gradient(100deg,#00C853_10%,#00C853_15%,#00C853_20%,#38BDF8_25%,#38B24F_30%)]
             [background-image:var(--aurora)]
             [background-size:300%,_200%]
             [background-position:50%_50%,50%_50%]
@@ -73,7 +73,7 @@ export const AuroraBackground = ({
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-          className="absolute -top-[15%] -left-[10%] w-[450px] sm:w-[600px] h-[450px] sm:h-[600px] rounded-full bg-gradient-to-br from-[#5B4BFF]/20 via-[#7C3AED]/15 to-transparent blur-[90px]"
+          className="absolute -top-[15%] -left-[10%] w-[450px] sm:w-[600px] h-[450px] sm:h-[600px] rounded-full bg-gradient-to-br from-[#00C853]/20 via-[#00C853]/15 to-transparent blur-[90px]"
         />
 
         <motion.div
@@ -88,7 +88,7 @@ export const AuroraBackground = ({
             ease: 'easeInOut',
             delay: 1,
           }}
-          className="absolute -bottom-[15%] -right-[10%] w-[500px] sm:w-[650px] h-[500px] sm:h-[650px] rounded-full bg-gradient-to-tl from-[#A855F7]/20 via-[#38BDF8]/15 to-transparent blur-[95px]"
+          className="absolute -bottom-[15%] -right-[10%] w-[500px] sm:w-[650px] h-[500px] sm:h-[650px] rounded-full bg-gradient-to-tl from-[#00C853]/20 via-[#38BDF8]/15 to-transparent blur-[95px]"
         />
 
         {showRadialGradient && (

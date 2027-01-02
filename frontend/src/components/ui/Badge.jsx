@@ -5,7 +5,8 @@ const Badge = ({ children, variant = 'default', className = '' }) => {
     warning: 'bg-amber-500/12 text-amber-300 border-amber-500/25',
     danger: 'bg-rose-500/12 text-rose-400 border-rose-500/25',
     info: 'bg-sky-500/12 text-sky-300 border-sky-500/25',
-    primary: 'bg-[#7C3AED]/15 text-[#C4B5FD] border-[#7C3AED]/35',
+    primary: 'bg-[#00C853]/14 text-[#86EFAC] border-[#00C853]/35',
+    purple: 'bg-[#00C853]/14 text-[#86EFAC] border-[#00C853]/35',
     verified: 'bg-emerald-500/12 text-emerald-400 border-emerald-500/25',
   };
 

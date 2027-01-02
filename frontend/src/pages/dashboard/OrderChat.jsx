@@ -334,7 +334,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
           <style>
             body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; color: #0f172a; max-width: 750px; margin: 0 auto; line-height: 1.6; }
             .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 30px; }
-            .logo { font-size: 26px; font-weight: 800; color: #5B4BFF; tracking: -0.02em; }
+            .logo { font-size: 26px; font-weight: 800; color: #00C853; tracking: -0.02em; }
             .title { font-size: 14px; text-transform: uppercase; color: #64748b; font-weight: 700; }
             .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
             .info-box { background: #f8fafc; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; }
@@ -343,7 +343,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
             table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
             th { text-align: left; background: #f1f5f9; padding: 12px 16px; font-size: 12px; text-transform: uppercase; color: #475569; }
             td { padding: 16px; border-bottom: 1px solid #e2e8f0; font-size: 14px; font-weight: 600; }
-            .total-row td { border-bottom: none; font-size: 18px; font-weight: 800; color: #5B4BFF; }
+            .total-row td { border-bottom: none; font-size: 18px; font-weight: 800; color: #00C853; }
             .footer { text-align: center; margin-top: 40px; color: #94a3b8; font-size: 12px; border-top: 1px solid #e2e8f0; padding-top: 20px; }
           </style>
         </head>
@@ -432,7 +432,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
         <h3 className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-[0.08em] mb-4 pl-1">Conversation With</h3>
         <div className="flex items-center gap-4 p-4 rounded-[16px] bg-[#F8FAFC] border border-[#F1F5F9] shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
           <div className="relative">
-            <div className="w-12 h-12 bg-gradient-to-br from-[#5B4BFF]/10 to-[#7C3AED]/10 rounded-[14px] flex items-center justify-center text-[#5B4BFF] font-extrabold text-xl shadow-sm">
+            <div className="w-12 h-12 bg-gradient-to-br from-[#00C853]/10 to-[#00C853]/10 rounded-[14px] flex items-center justify-center text-[#00C853] font-extrabold text-xl shadow-sm">
               {otherUser?.name?.[0] || 'U'}
             </div>
             <span className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white ${otherUserPresence.status === 'online' ? 'bg-[#10B981]' : 'bg-[#CBD5E1]'}`} />
@@ -449,13 +449,13 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-3 pl-1">
             <h3 className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-[0.08em]">Bundle Progress</h3>
-            <span className="text-[12px] font-extrabold text-[#5B4BFF] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full">
+            <span className="text-[12px] font-extrabold text-[#00C853] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full">
               {deliveredBundleItems} / {totalBundleItems}
             </span>
           </div>
           <div className="w-full bg-[#E2E8F0] h-2 rounded-full overflow-hidden mb-4">
             <motion.div
-              className="bg-gradient-to-r from-[#5B4BFF] to-[#7C3AED] h-full"
+              className="bg-gradient-to-r from-[#00C853] to-[#00C853] h-full"
               initial={{ width: 0 }}
               animate={{ width: `${totalBundleItems > 0 ? (deliveredBundleItems / totalBundleItems) * 100 : 0}%` }}
               transition={{ duration: 0.5 }}
@@ -466,7 +466,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
             {bundleCredentials.map((cred) => (
               <div key={cred.productId?._id || cred._id} className="flex items-center justify-between p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px]">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-white border border-[#F1F5F9] rounded-lg flex items-center justify-center shadow-sm text-[10px] font-bold text-[#5B4BFF]">
+                  <div className="w-8 h-8 bg-white border border-[#F1F5F9] rounded-lg flex items-center justify-center shadow-sm text-[10px] font-bold text-[#00C853]">
                     {cred.productId?.logo ? <img src={cred.productId.logo} className="w-5 h-5 object-contain" alt="" /> : (cred.productId?.title?.[0] || '?')}
                   </div>
                   <span className="font-semibold text-[#0F172A] text-[13px]">{cred.productId?.title || 'Product'}</span>
@@ -486,7 +486,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
 
       <div className="mt-auto space-y-3 pt-6 border-t border-[#F1F5F9]">
         {isSeller && order.orderStatus !== 'delivered' && order.orderStatus !== 'completed' && (
-          <Button size="lg" className="w-full shadow-[0_4px_14px_rgba(91,75,255,0.3)] bg-[#5B4BFF] hover:bg-[#4F3FE8]" onClick={() => { setShowMobileSidebar(false); setShowCredentialsModal(true); }}>
+          <Button size="lg" className="w-full shadow-[0_4px_14px_rgba(91,75,255,0.3)] bg-[#00C853] hover:bg-[#4F3FE8]" onClick={() => { setShowMobileSidebar(false); setShowCredentialsModal(true); }}>
             <HiShieldCheck className="w-[20px] h-[20px] mr-2" /> Secure Deliver Credentials
           </Button>
         )}
@@ -497,7 +497,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
         )}
 
         <Button variant="secondary" size="lg" onClick={handleDownloadInvoice} className="w-full flex items-center justify-center gap-2 border border-[#E2E8F0] text-[#334155] hover:bg-[#F8FAFC]">
-          <HiOutlineDocumentDownload className="w-5 h-5 text-[#5B4BFF]" /> Download Invoice
+          <HiOutlineDocumentDownload className="w-5 h-5 text-[#00C853]" /> Download Invoice
         </Button>
 
         <Button variant="secondary" size="lg" onClick={() => { setShowMobileSidebar(false); navigate('/contact'); }} className="w-full flex items-center justify-center gap-2 border border-[#FEE2E2] text-[#EF4444] hover:bg-[#FEF2F2]">
@@ -525,7 +525,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
               {(order.bundle?.thumbnail || order.product?.logo) ? (
                 <img src={order.bundle?.thumbnail || order.product?.logo} className="w-full h-full object-contain p-1.5" alt="Logo" />
               ) : (
-                <span className="font-extrabold text-[#5B4BFF]">{(order.bundle?.title?.[0] || order.product?.title?.[0]) || '?'}</span>
+                <span className="font-extrabold text-[#00C853]">{(order.bundle?.title?.[0] || order.product?.title?.[0]) || '?'}</span>
               )}
             </div>
             <div className="min-w-0">
@@ -551,7 +551,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
         <div className="flex items-center gap-1 sm:gap-4 shrink-0">
           <div className={`px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] shadow-sm ${
             order.orderStatus === 'delivered' ? 'bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0]' : 
-            order.orderStatus === 'completed' ? 'bg-[#EEF2FF] text-[#5B4BFF] border border-[#C7D2FE]' :
+            order.orderStatus === 'completed' ? 'bg-[#EEF2FF] text-[#00C853] border border-[#C7D2FE]' :
             'bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]'
           }`}>
             {order.orderStatus}
@@ -676,7 +676,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
                       {typeof msg.senderId === 'object' ? msg.senderId?.name?.[0] || 'U' : 'U'}
                     </div>
                     <div className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
-                      <div className={`px-5 py-3.5 rounded-[20px] ${isMine ? 'bg-[#5B4BFF] text-white rounded-tr-[4px] shadow-[0_4px_14px_rgba(91,75,255,0.25)]' : 'bg-white text-[#0F172A] rounded-tl-[4px] border border-[#E2E8F0] shadow-sm'}`}>
+                      <div className={`px-5 py-3.5 rounded-[20px] ${isMine ? 'bg-[#00C853] text-white rounded-tr-[4px] shadow-[0_4px_14px_rgba(91,75,255,0.25)]' : 'bg-white text-[#0F172A] rounded-tl-[4px] border border-[#E2E8F0] shadow-sm'}`}>
                         <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.content}</p>
                       </div>
                       <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-[#94A3B8] font-bold tracking-wide">
@@ -686,7 +686,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
                             {msg.status === 'sending' ? (
                               <HiClock className="w-[14px] h-[14px] text-[#94A3B8] animate-spin" />
                             ) : msg.status === 'seen' ? (
-                              <HiCheckCircle className="w-[14px] h-[14px] text-[#5B4BFF]" />
+                              <HiCheckCircle className="w-[14px] h-[14px] text-[#00C853]" />
                             ) : (
                               <HiCheckCircle className="w-[14px] h-[14px] text-[#CBD5E1]" />
                             )}
@@ -717,7 +717,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
           {/* Chat Input Bar */}
           <div className="p-3 sm:p-5 bg-white border-t border-[#E2E8F0] z-10 shadow-[0_-4px_24px_rgba(0,0,0,0.02)]">
             <form onSubmit={sendMessage} className="flex items-center gap-2 sm:gap-3">
-              <button type="button" className="p-2 sm:p-3 text-[#94A3B8] hover:text-[#5B4BFF] hover:bg-[#EEF2FF] rounded-full transition-colors hidden sm:block shrink-0">
+              <button type="button" className="p-2 sm:p-3 text-[#94A3B8] hover:text-[#00C853] hover:bg-[#EEF2FF] rounded-full transition-colors hidden sm:block shrink-0">
                 <HiPaperClip className="w-[22px] h-[22px]" />
               </button>
               <div className="flex-1 relative min-w-0">
@@ -726,13 +726,13 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
                   value={newMessage}
                   onChange={handleTyping}
                   placeholder="Type a message..."
-                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:bg-white focus:border-[#5B4BFF] focus:ring-[3px] focus:ring-[#5B4BFF]/10 rounded-full pl-4 sm:pl-6 pr-10 sm:pr-12 py-3 sm:py-3.5 text-[14px] sm:text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition-all shadow-sm outline-none"
+                  className="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:bg-white focus:border-[#00C853] focus:ring-[3px] focus:ring-[#00C853]/10 rounded-full pl-4 sm:pl-6 pr-10 sm:pr-12 py-3 sm:py-3.5 text-[14px] sm:text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition-all shadow-sm outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={!newMessage.trim()}
-                className="w-11 h-11 sm:w-12 sm:h-12 bg-[#5B4BFF] hover:bg-[#4F3FE8] disabled:opacity-50 disabled:hover:bg-[#5B4BFF] text-white rounded-full flex items-center justify-center shadow-[0_4px_14px_rgba(91,75,255,0.3)] transition-all shrink-0 hover:scale-105 active:scale-95"
+                className="w-11 h-11 sm:w-12 sm:h-12 bg-[#00C853] hover:bg-[#4F3FE8] disabled:opacity-50 disabled:hover:bg-[#00C853] text-white rounded-full flex items-center justify-center shadow-[0_4px_14px_rgba(91,75,255,0.3)] transition-all shrink-0 hover:scale-105 active:scale-95"
               >
                 <HiPaperAirplane className="w-5 h-5 rotate-90" />
               </button>
@@ -753,7 +753,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
               initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }}
               className="bg-white rounded-[20px] shadow-[0_20px_60px_-12px_rgba(0,0,0,0.15)] p-6 w-full max-w-sm border border-[#E2E8F0] relative overflow-hidden"
             >
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#5B4BFF] to-[#7C3AED]" />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#00C853] to-[#00C853]" />
               
               <button
                 type="button"
@@ -775,7 +775,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
                 </motion.div>
               ) : (
                 <>
-                  <div className="w-14 h-14 bg-gradient-to-br from-[#5B4BFF]/10 to-[#7C3AED]/10 text-[#5B4BFF] rounded-[14px] flex items-center justify-center mb-4 mx-auto">
+                  <div className="w-14 h-14 bg-gradient-to-br from-[#00C853]/10 to-[#00C853]/10 text-[#00C853] rounded-[14px] flex items-center justify-center mb-4 mx-auto">
                     <HiShieldCheck className="w-7 h-7" />
                   </div>
                   <h2 className="text-[20px] font-extrabold text-center text-[#0F172A] mb-1 tracking-tight">Deliver Credentials</h2>
@@ -785,7 +785,7 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
                     {order.bundle && (
                       <div>
                         <label className="block text-[11px] font-bold text-[#64748B] mb-1.5 uppercase tracking-[0.08em]">Select Product</label>
-                        <select required value={selectedProductId} onChange={(e) => setSelectedProductId(e.target.value)} className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] outline-none transition-all text-[#0F172A] text-[14px] appearance-none">
+                        <select required value={selectedProductId} onChange={(e) => setSelectedProductId(e.target.value)} className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/10 focus:border-[#00C853] outline-none transition-all text-[#0F172A] text-[14px] appearance-none">
                           <option value="">-- Choose product --</option>
                           {order.credentials?.map((cred) => (
                             <option key={cred.productId?._id || cred._id} value={cred.productId?._id || cred._id} disabled={cred.deliveryStatus === 'delivered'}>
@@ -797,15 +797,15 @@ const OrderChat = ({ orderId: orderIdProp, onBack, onMessageSent }) => {
                     )}
                     <div>
                       <label className="block text-[11px] font-bold text-[#64748B] mb-1.5 uppercase tracking-[0.08em]">Email / Username</label>
-                      <input type="text" required value={credEmail} onChange={(e) => setCredEmail(e.target.value)} className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] outline-none transition-all text-[#0F172A] font-mono text-[14px]" />
+                      <input type="text" required value={credEmail} onChange={(e) => setCredEmail(e.target.value)} className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/10 focus:border-[#00C853] outline-none transition-all text-[#0F172A] font-mono text-[14px]" />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-[#64748B] mb-1.5 uppercase tracking-[0.08em]">Password</label>
-                      <input type="text" required value={credPassword} onChange={(e) => setCredPassword(e.target.value)} className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] outline-none transition-all text-[#0F172A] font-mono text-[14px]" />
+                      <input type="text" required value={credPassword} onChange={(e) => setCredPassword(e.target.value)} className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/10 focus:border-[#00C853] outline-none transition-all text-[#0F172A] font-mono text-[14px]" />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-[#64748B] mb-1.5 uppercase tracking-[0.08em]">Additional Notes (Optional)</label>
-                      <textarea rows="2" value={credNotes} onChange={(e) => setCredNotes(e.target.value)} className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] outline-none transition-all resize-none text-[#0F172A] text-[14px]"></textarea>
+                      <textarea rows="2" value={credNotes} onChange={(e) => setCredNotes(e.target.value)} className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/10 focus:border-[#00C853] outline-none transition-all resize-none text-[#0F172A] text-[14px]"></textarea>
                     </div>
                     <div className="flex gap-3 pt-4">
                       <Button type="button" variant="secondary" className="flex-1" onClick={() => setShowCredentialsModal(false)}>Cancel</Button>

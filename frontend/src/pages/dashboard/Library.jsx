@@ -19,6 +19,7 @@ import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonBlock } from '../../components/ui/Skeleton';
+import { MaskedReveal } from '../../components/motion/KineticMotion';
 import {
   getEntitlementDownloadUrl,
   getEntitlementHostedLink,
@@ -154,12 +155,14 @@ const Library = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+          <p className="text-xs font-medium text-[#71717A] mb-1">
             Fulfilment Vault
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
-            Digital Library
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
+              Digital Library
+            </h1>
+          </MaskedReveal>
           <p className="text-sm text-[#A1A1AA] mt-1">
             Access your purchased digital files, encrypted license keys, and hosted access links.
           </p>
@@ -186,7 +189,7 @@ const Library = () => {
               onClick={() => setStatusFilter(filter.id)}
               className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
                 active
-                  ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                  ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
                   : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:border-white/[0.16] hover:text-[#F4F4F5]'
               }`}
             >
@@ -260,7 +263,7 @@ const Library = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-base font-bold font-mono text-[#8B5CF6]">
+                          <span className="text-base font-bold font-mono text-[#00C853]">
                             {product.title?.[0] || 'D'}
                           </span>
                         )}
@@ -276,9 +279,6 @@ const Library = () => {
                           <Badge variant="neutral" size="sm">
                             {DURATION_LABELS[item.purchaseOption] || item.purchaseOption}
                           </Badge>
-                          {item.bundle?.title && (
-                            <Badge variant="purple" size="sm">Bundle: {item.bundle.title}</Badge>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -295,7 +295,7 @@ const Library = () => {
                       {orderIdStr ? (
                         <Link
                           to={`/dashboard/orders/${orderIdStr}`}
-                          className="font-mono font-semibold text-[#A78BFA] hover:underline"
+                          className="font-mono font-semibold text-[#4ADE80] hover:underline"
                         >
                           #{String(orderIdStr).slice(-8).toUpperCase()}
                         </Link>
@@ -355,7 +355,7 @@ const Library = () => {
                   {/* Revealed License Key Display */}
                   {isActive && revealedKeyInfo && (
                     <div className="p-3.5 rounded-lg bg-[#10B981]/10 border border-[#10B981]/25 space-y-2">
-                      <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6EE7B7] flex items-center gap-1.5">
+                      <span className="text-xs font-medium text-[#6EE7B7] flex items-center gap-1.5">
                         <HiCheckCircle className="w-4 h-4 text-[#10B981]" /> Assigned License Key
                       </span>
                       <div className="flex items-center justify-between gap-2 bg-[#0F0F12] border border-white/[0.1] rounded-lg px-3 py-2">
@@ -378,7 +378,7 @@ const Library = () => {
 
                   {/* Hosted Instructions */}
                   {isActive && hostedInfo && (
-                    <div className="p-3.5 rounded-lg bg-[#7C3AED]/10 border border-[#7C3AED]/25 space-y-1 text-xs text-[#C4B5FD]">
+                    <div className="p-3.5 rounded-lg bg-[#00C853]/10 border border-[#00C853]/25 space-y-1 text-xs text-[#86EFAC]">
                       <p className="font-semibold text-[#F4F4F5]">Hosted Access Opened</p>
                       {hostedInfo.instructions && <p>{hostedInfo.instructions}</p>}
                     </div>

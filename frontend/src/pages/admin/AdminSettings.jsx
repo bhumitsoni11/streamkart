@@ -19,7 +19,7 @@ const AdminSettings = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <div className="pb-5 border-b border-white/[0.08]">
-        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+        <p className="text-xs font-medium text-[#00C853] mb-1">
           Configuration
         </p>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -40,7 +40,7 @@ const AdminSettings = () => {
       {/* Store Architecture Summary */}
       <section className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 space-y-4">
         <div className="flex items-center gap-2.5">
-          <HiOutlineCog className="w-5 h-5 text-[#A78BFA]" />
+          <HiOutlineCog className="w-5 h-5 text-[#4ADE80]" />
           <h2 className="text-base font-semibold text-[#F4F4F5]">Platform Configuration</h2>
         </div>
 
@@ -59,7 +59,7 @@ const AdminSettings = () => {
           </div>
           <div className="p-4 rounded-lg bg-[#0F0F12] border border-white/[0.08]">
             <span className="text-[#71717A] block mb-1">Support Contact Route</span>
-            <Link to="/contact" className="text-sm font-medium text-[#A78BFA] hover:underline">
+            <Link to="/contact" className="text-sm font-medium text-[#4ADE80] hover:underline">
               /contact (support@streamkart.in)
             </Link>
           </div>
@@ -98,7 +98,7 @@ const AdminSettings = () => {
       {/* Active Admin Profile */}
       <section className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-lg bg-[#7C3AED]/15 border border-[#7C3AED]/30 text-[#A78BFA] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-[#00C853]/15 border border-[#00C853]/30 text-[#4ADE80] flex items-center justify-center">
             <HiOutlineShieldCheck className="w-5 h-5" />
           </div>
           <div>

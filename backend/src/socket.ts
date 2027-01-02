@@ -5,7 +5,6 @@ import { firebaseAuth } from './config/firebase';
 import { corsOriginValidator } from './config/cors';
 import { User } from './models/User';
 import { Order } from './models/Order';
-import { BundleOrder } from './models/BundleOrder';
 import { Message } from './models/Message';
 
 let io: Server;
@@ -22,10 +21,7 @@ export const verifySocketOrderAccess = async (
     return { allowed: false, order: null, reason: 'Invalid order reference' };
   }
 
-  let order: any = await Order.findById(orderId).select('user seller').lean();
-  if (!order) {
-    order = await BundleOrder.findById(orderId).select('user seller').lean();
-  }
+  const order: any = await Order.findById(orderId).select('user seller').lean();
 
   if (!order) {
     return { allowed: false, order: null, reason: 'Order not found' };
@@ -50,22 +46,14 @@ export const canViewUserPresence = async (
   if (!requesterId || !targetUserId) return false;
   if (requesterRole === 'admin' || requesterId === targetUserId) return true;
 
-  const [sharedOrder, sharedBundleOrder] = await Promise.all([
-    Order.exists({
-      $or: [
-        { user: requesterId, seller: targetUserId },
-        { user: targetUserId, seller: requesterId },
-      ],
-    }),
-    BundleOrder.exists({
-      $or: [
-        { user: requesterId, seller: targetUserId },
-        { user: targetUserId, seller: requesterId },
-      ],
-    }),
-  ]);
+  const sharedOrder = await Order.exists({
+    $or: [
+      { user: requesterId, seller: targetUserId },
+      { user: targetUserId, seller: requesterId },
+    ],
+  });
 
-  return Boolean(sharedOrder || sharedBundleOrder);
+  return Boolean(sharedOrder);
 };
 
 export const initSocket = (httpServer: HttpServer) => {

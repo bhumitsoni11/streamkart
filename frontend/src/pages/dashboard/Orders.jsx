@@ -6,6 +6,7 @@ import ReviewModal from '../../components/ui/ReviewModal';
 import EmptyState from '../../components/ui/EmptyState';
 import Button from '../../components/ui/Button';
 import { SkeletonBlock } from '../../components/ui/Skeleton';
+import { MaskedReveal } from '../../components/motion/KineticMotion';
 import { getMyOrders } from '../../services/order.service';
 import { apiPost } from '../../services/api';
 import { HiOutlineShoppingBag } from 'react-icons/hi';
@@ -51,10 +52,12 @@ const Orders = () => {
   return (
     <div className="space-y-6">
       <div className="pb-5 border-b border-white/[0.08]">
-        <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+        <p className="text-xs font-medium text-[#71717A] mb-1">
           Order History
         </p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">My Orders</h1>
+        <MaskedReveal>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">My Orders</h1>
+        </MaskedReveal>
       </div>
 
       {isLoading ? (

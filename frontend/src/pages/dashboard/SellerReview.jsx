@@ -20,12 +20,12 @@ const SellerReview = () => {
   return (
     <div className="max-w-3xl mx-auto py-12 px-6">
       <div className="bg-white rounded-[24px] border border-[#E2E8F0] shadow-[0_4px_24px_rgba(0,0,0,0.04)] overflow-hidden relative">
-        <div className={`absolute top-0 left-0 right-0 h-1.5 ${isRejected ? 'bg-gradient-to-r from-[#EF4444] to-[#F87171]' : 'bg-gradient-to-r from-[#5B4BFF] to-[#7C3AED]'}`} />
+        <div className={`absolute top-0 left-0 right-0 h-1.5 ${isRejected ? 'bg-gradient-to-r from-[#EF4444] to-[#F87171]' : 'bg-gradient-to-r from-[#00C853] to-[#00C853]'}`} />
         
         <div className="p-10 md:p-14 text-center">
           <div className="relative mb-6">
-            <div className={`absolute inset-0 rounded-full blur-[32px] opacity-20 ${isRejected ? 'bg-[#EF4444]' : 'bg-[#5B4BFF]'}`} />
-            <div className={`relative mx-auto w-20 h-20 rounded-[20px] flex items-center justify-center ${isRejected ? 'bg-[#FEF2F2] text-[#EF4444]' : 'bg-gradient-to-br from-[#5B4BFF]/10 to-[#7C3AED]/10 text-[#5B4BFF]'} shadow-sm border ${isRejected ? 'border-[#FECACA]' : 'border-[#5B4BFF]/20'}`}>
+            <div className={`absolute inset-0 rounded-full blur-[32px] opacity-20 ${isRejected ? 'bg-[#EF4444]' : 'bg-[#00C853]'}`} />
+            <div className={`relative mx-auto w-20 h-20 rounded-[20px] flex items-center justify-center ${isRejected ? 'bg-[#FEF2F2] text-[#EF4444]' : 'bg-gradient-to-br from-[#00C853]/10 to-[#00C853]/10 text-[#00C853]'} shadow-sm border ${isRejected ? 'border-[#FECACA]' : 'border-[#00C853]/20'}`}>
               {isRejected ? <HiOutlineExclamationCircle className="w-10 h-10" /> : <HiOutlineClock className="w-10 h-10" />}
             </div>
           </div>

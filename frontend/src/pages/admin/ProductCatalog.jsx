@@ -152,7 +152,7 @@ const ProductCatalog = () => {
             <h1 className="text-[26px] sm:text-[28px] font-extrabold text-[#0F172A] tracking-[-0.03em]">
               Master Product Catalog
             </h1>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#5B4BFF]/10 text-[#5B4BFF] border border-[#5B4BFF]/20">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#00C853]/10 text-[#00C853] border border-[#00C853]/20">
               <HiSparkles className="w-3.5 h-3.5" /> Official Templates
             </span>
           </div>
@@ -163,7 +163,7 @@ const ProductCatalog = () => {
 
         <Button 
           size="lg" 
-          className="bg-[#5B4BFF] hover:bg-[#4E3EF0] text-white font-bold shadow-md shadow-[#5B4BFF]/25 px-6" 
+          className="bg-[#00C853] hover:bg-[#4E3EF0] text-white font-bold shadow-md shadow-[#00C853]/25 px-6" 
           onClick={() => setIsAddModalOpen(true)}
         >
           <HiPlus className="w-5 h-5 mr-1.5" /> Add Master Product
@@ -177,7 +177,7 @@ const ProductCatalog = () => {
             <span className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider block mb-1">Total Catalog Items</span>
             <div className="text-[26px] font-extrabold text-[#0F172A]">{products.length}</div>
           </div>
-          <div className="w-11 h-11 rounded-[12px] bg-indigo-50 border border-indigo-100 text-[#5B4BFF] flex items-center justify-center font-bold">
+          <div className="w-11 h-11 rounded-[12px] bg-indigo-50 border border-indigo-100 text-[#00C853] flex items-center justify-center font-bold">
             <HiCube className="w-5 h-5" />
           </div>
         </div>
@@ -212,7 +212,7 @@ const ProductCatalog = () => {
               placeholder="Search catalog by name or plan..." 
               value={searchTerm} 
               onChange={(e) => setSearchTerm(e.target.value)} 
-              className="w-full bg-white border border-[#E2E8F0] rounded-[12px] pl-10 pr-4 py-2 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] transition-all"
+              className="w-full bg-white border border-[#E2E8F0] rounded-[12px] pl-10 pr-4 py-2 text-[13.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853] transition-all"
             />
           </div>
         </div>
@@ -249,7 +249,7 @@ const ProductCatalog = () => {
                           <img src={product.imageUrl} className="max-w-full max-h-full object-contain" alt={product.name} />
                         </div>
                         <div>
-                          <p className="font-bold text-[15px] text-[#0F172A] group-hover:text-[#5B4BFF] transition-colors">
+                          <p className="font-bold text-[15px] text-[#0F172A] group-hover:text-[#00C853] transition-colors">
                             {product.name}
                           </p>
                           <p className="text-[11px] font-mono text-[#94A3B8]">ID: {product._id?.substring(0, 10)}...</p>
@@ -285,7 +285,7 @@ const ProductCatalog = () => {
                       <div className="flex items-center justify-end gap-2">
                         <button 
                           onClick={() => openEditModal(product)} 
-                          className="p-2 text-[#64748B] hover:text-[#5B4BFF] hover:bg-indigo-50 rounded-[10px] border border-transparent hover:border-indigo-100 transition-all"
+                          className="p-2 text-[#64748B] hover:text-[#00C853] hover:bg-indigo-50 rounded-[10px] border border-transparent hover:border-indigo-100 transition-all"
                           title="Edit Master Product"
                         >
                           <HiPencil className="w-4 h-4" />
@@ -337,7 +337,7 @@ const ProductCatalog = () => {
                     }
                   }
                 }}
-                className="flex-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 transition-all placeholder:text-[#94A3B8]"
+                className="flex-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:outline-none focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 transition-all placeholder:text-[#94A3B8]"
               />
               <button 
                 type="button" 
@@ -347,7 +347,7 @@ const ProductCatalog = () => {
                     setPlanInput('');
                   }
                 }} 
-                className="flex items-center justify-center px-4 py-2.5 bg-[#5B4BFF] hover:bg-[#4F3FE8] text-white rounded-[12px] font-bold shadow-[0_2px_8px_rgba(91,75,255,0.25)] hover:shadow-[0_4px_12px_rgba(91,75,255,0.35)] transition-all cursor-pointer flex-shrink-0"
+                className="flex items-center justify-center px-4 py-2.5 bg-[#00C853] hover:bg-[#4F3FE8] text-white rounded-[12px] font-bold shadow-[0_2px_8px_rgba(91,75,255,0.25)] hover:shadow-[0_4px_12px_rgba(91,75,255,0.35)] transition-all cursor-pointer flex-shrink-0"
                 title="Add Plan Tier"
               >
                 <HiPlus className="w-5 h-5 stroke-[1.5]" />
@@ -356,7 +356,7 @@ const ProductCatalog = () => {
             {form.planNames.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {form.planNames.map((plan, idx) => (
-                  <div key={idx} className="flex items-center gap-1.5 px-3 py-1.5 bg-[#EEF2FF] text-[#5B4BFF] text-[12px] font-bold rounded-[10px] border border-[#C7D2FE]/60 shadow-xs">
+                  <div key={idx} className="flex items-center gap-1.5 px-3 py-1.5 bg-[#EEF2FF] text-[#00C853] text-[12px] font-bold rounded-[10px] border border-[#C7D2FE]/60 shadow-xs">
                     <span>{plan}</span>
                     <button 
                       type="button" 
@@ -399,7 +399,7 @@ const ProductCatalog = () => {
             <select 
               value={form.status} 
               onChange={e => setForm({...form, status: e.target.value})}
-              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:bg-white focus:border-[#5B4BFF] focus:ring-4 focus:ring-[#5B4BFF]/10 rounded-[12px] px-4 py-2.5 text-[14px] font-bold text-[#0F172A] outline-none transition-all cursor-pointer"
+              className="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:bg-white focus:border-[#00C853] focus:ring-4 focus:ring-[#00C853]/10 rounded-[12px] px-4 py-2.5 text-[14px] font-bold text-[#0F172A] outline-none transition-all cursor-pointer"
             >
               <option value="active">Active (Visible to Sellers)</option>
               <option value="inactive">Inactive (Archived)</option>
@@ -408,7 +408,7 @@ const ProductCatalog = () => {
 
           <div className="flex gap-3 pt-3 border-t border-[#F1F5F9]">
             <Button type="button" variant="secondary" className="flex-1 font-bold" onClick={resetForm}>Cancel</Button>
-            <Button type="submit" className="flex-1 bg-[#5B4BFF] hover:bg-[#4E3EF0] text-white font-bold shadow-md shadow-[#5B4BFF]/25" isLoading={createMutation.isPending || updateMutation.isPending}>
+            <Button type="submit" className="flex-1 bg-[#00C853] hover:bg-[#4E3EF0] text-white font-bold shadow-md shadow-[#00C853]/25" isLoading={createMutation.isPending || updateMutation.isPending}>
               {productToEdit ? 'Save Changes' : 'Create Template'}
             </Button>
           </div>

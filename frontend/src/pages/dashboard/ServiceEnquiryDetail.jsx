@@ -12,6 +12,7 @@ import {
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import { SkeletonBlock } from '../../components/ui/Skeleton';
+import { MaskedReveal } from '../../components/motion/KineticMotion';
 import {
   getEnquiryAttachmentDownloadUrl,
   getMyServiceEnquiryDetail,
@@ -120,15 +121,17 @@ const ServiceEnquiryDetail = () => {
 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-xs font-mono text-[#A78BFA] mb-1">{enquiry.enquiryNumber}</p>
-          <h1 className="text-2xl font-bold text-[#F4F4F5] tracking-tight">
-            {enquiry.projectTitle}
-          </h1>
+          <p className="text-xs font-mono text-[#4ADE80] mb-1">{enquiry.enquiryNumber}</p>
+          <MaskedReveal>
+            <h1 className="text-2xl font-bold text-[#F4F4F5] tracking-tight">
+              {enquiry.projectTitle}
+            </h1>
+          </MaskedReveal>
           <p className="text-xs text-[#A1A1AA] mt-1">
             Service:{' '}
             <Link
               to={`/services/${enquiry.service?.slug || enquiry.serviceSlugSnapshot}`}
-              className="text-[#A78BFA] hover:underline"
+              className="text-[#4ADE80] hover:underline"
             >
               {enquiry.service?.title || enquiry.serviceTitleSnapshot}
             </Link>{' '}

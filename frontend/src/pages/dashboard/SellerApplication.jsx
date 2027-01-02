@@ -121,7 +121,7 @@ const SellerApplication = () => {
             onChange={handleChange} 
             required
             rows={5}
-            className="w-full px-5 py-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[16px] focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] transition-all outline-none text-[#0F172A] placeholder-[#94A3B8] resize-none"
+            className="w-full px-5 py-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[16px] focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/10 focus:border-[#00C853] transition-all outline-none text-[#0F172A] placeholder-[#94A3B8] resize-none"
             placeholder="Tell us what you sell and why you want to join StreamKart..."
           />
         </div>
@@ -133,7 +133,7 @@ const SellerApplication = () => {
             value={formData.additionalInfo} 
             onChange={handleChange}
             rows={3}
-            className="w-full px-5 py-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[16px] focus:bg-white focus:ring-[3px] focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF] transition-all outline-none text-[#0F172A] placeholder-[#94A3B8] resize-none"
+            className="w-full px-5 py-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[16px] focus:bg-white focus:ring-[3px] focus:ring-[#00C853]/10 focus:border-[#00C853] transition-all outline-none text-[#0F172A] placeholder-[#94A3B8] resize-none"
             placeholder="Links to your website, social media, or current store..."
           />
         </div>

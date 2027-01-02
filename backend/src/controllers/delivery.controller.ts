@@ -312,7 +312,6 @@ export const getMyEntitlements = async (req: AuthRequest, res: Response) => {
 
     const rawEntitlements = await OrderEntitlement.find(dbFilter)
       .populate('product', 'title slug logo images category')
-      .populate('bundle', 'title slug thumbnail images')
       .populate('order', '_id amount currency paymentStatus orderStatus createdAt razorpayPaymentId')
       .populate('licenseKey', 'keyLast4 status assignedAt')
       .populate('assets', 'assetType originalFilename mimeType fileSize version isActive')

@@ -190,12 +190,12 @@ const SellerWallet = () => {
             onClick={() => setSettingsModalOpen(true)}
             className="flex items-center gap-2 font-bold border-[#E2E8F0]"
           >
-            <HiPencilAlt className="w-4 h-4 text-[#5B4BFF]" /> Payout Settings
+            <HiPencilAlt className="w-4 h-4 text-[#00C853]" /> Payout Settings
           </Button>
           <Button 
             onClick={() => setWithdrawModalOpen(true)}
             disabled={availableBalance <= 0}
-            className="flex items-center gap-2 bg-[#5B4BFF] hover:bg-[#4F3FE8] text-white font-bold shadow-[0_4px_14px_rgba(91,75,255,0.25)]"
+            className="flex items-center gap-2 bg-[#00C853] hover:bg-[#4F3FE8] text-white font-bold shadow-[0_4px_14px_rgba(91,75,255,0.25)]"
           >
             <HiArrowSmUp className="w-5 h-5" /> Withdraw Funds
           </Button>
@@ -204,7 +204,7 @@ const SellerWallet = () => {
 
       {/* 24-Hour Notice Banner */}
       <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[20px] p-5 flex items-start gap-4 shadow-xs">
-        <div className="w-10 h-10 rounded-[12px] bg-[#5B4BFF] text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+        <div className="w-10 h-10 rounded-[12px] bg-[#00C853] text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
           <HiClock className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
@@ -221,10 +221,10 @@ const SellerWallet = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Available Balance */}
         <div className="bg-gradient-to-br from-white via-[#F8FAFC] to-[#EEF2FF] rounded-[24px] p-6 border border-[#C7D2FE] shadow-[0_4px_20px_rgba(91,75,255,0.06)] relative overflow-hidden flex flex-col justify-between">
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-[#5B4BFF]/15 rounded-full blur-[24px] pointer-events-none" />
+          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-[#00C853]/15 rounded-full blur-[24px] pointer-events-none" />
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[12px] font-bold text-[#5B4BFF] uppercase tracking-wider">Available Balance</span>
+              <span className="text-[12px] font-bold text-[#00C853] uppercase tracking-wider">Available Balance</span>
               <div className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse" />
             </div>
             <p className="text-[30px] font-black text-[#0F172A] tracking-tight mb-1">
@@ -252,7 +252,7 @@ const SellerWallet = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-[24px] p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[12px] font-bold text-[#64748B] uppercase tracking-wider">Total Withdrawn</span>
-            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#5B4BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-[12px] bg-[#EEF2FF] text-[#00C853] flex items-center justify-center">
               <HiCreditCard className="w-5 h-5" />
             </div>
           </div>
@@ -328,7 +328,7 @@ const SellerWallet = () => {
                           <button 
                             type="button" 
                             onClick={() => setQrPreviewModal(w.qrCode)}
-                            className="p-1 text-[#5B4BFF] hover:bg-[#EEF2FF] rounded-[6px] transition-colors"
+                            className="p-1 text-[#00C853] hover:bg-[#EEF2FF] rounded-[6px] transition-colors"
                             title="View QR Code"
                           >
                             <HiQrcode className="w-4 h-4" />
@@ -353,7 +353,7 @@ const SellerWallet = () => {
                     </td>
                     <td className="p-4 pr-6 text-right text-[13px] text-[#64748B]">
                       {w.transactionReference ? (
-                        <div className="font-mono text-xs text-[#5B4BFF] font-bold">Ref: {w.transactionReference}</div>
+                        <div className="font-mono text-xs text-[#00C853] font-bold">Ref: {w.transactionReference}</div>
                       ) : null}
                       {w.adminNote ? (
                         <div className="text-xs text-[#EF4444] mt-0.5">{w.adminNote}</div>
@@ -431,7 +431,7 @@ const SellerWallet = () => {
             <button
               type="button"
               onClick={() => setWithdrawAmount(availableBalance.toString())}
-              className="px-3.5 py-1.5 bg-[#EEF2FF] text-[#5B4BFF] hover:bg-[#E0E7FF] rounded-full text-xs font-bold transition-colors"
+              className="px-3.5 py-1.5 bg-[#EEF2FF] text-[#00C853] hover:bg-[#E0E7FF] rounded-full text-xs font-bold transition-colors"
             >
               Withdraw All
             </button>
@@ -449,7 +449,7 @@ const SellerWallet = () => {
               value={withdrawAmount}
               onChange={(e) => setWithdrawAmount(e.target.value)}
               placeholder="e.g. 1000"
-              className="w-full bg-white border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-[15px] font-bold focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF]"
+              className="w-full bg-white border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-[15px] font-bold focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853]"
               required
             />
             {/* Quick preset buttons */}
@@ -460,7 +460,7 @@ const SellerWallet = () => {
                   type="button"
                   onClick={() => setWithdrawAmount(preset.toString())}
                   disabled={preset > availableBalance}
-                  className="px-3 py-1 text-xs font-bold bg-[#F8FAFC] hover:bg-[#EEF2FF] text-[#475569] hover:text-[#5B4BFF] rounded-[8px] border border-[#E2E8F0] transition-colors disabled:opacity-40"
+                  className="px-3 py-1 text-xs font-bold bg-[#F8FAFC] hover:bg-[#EEF2FF] text-[#475569] hover:text-[#00C853] rounded-[8px] border border-[#E2E8F0] transition-colors disabled:opacity-40"
                 >
                   ₹{preset}
                 </button>
@@ -477,7 +477,7 @@ const SellerWallet = () => {
               value={withdrawUpiId}
               onChange={(e) => setWithdrawUpiId(e.target.value)}
               placeholder="e.g. yourname@okhdfcbank"
-              className="w-full bg-white border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF]"
+              className="w-full bg-white border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853]"
               required
             />
           </div>
@@ -513,7 +513,7 @@ const SellerWallet = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full border-2 border-dashed border-[#CBD5E1] hover:border-[#5B4BFF] bg-[#F8FAFC] rounded-[14px] py-3.5 px-4 text-xs font-bold text-[#64748B] hover:text-[#5B4BFF] transition-colors flex items-center justify-center gap-2"
+                className="w-full border-2 border-dashed border-[#CBD5E1] hover:border-[#00C853] bg-[#F8FAFC] rounded-[14px] py-3.5 px-4 text-xs font-bold text-[#64748B] hover:text-[#00C853] transition-colors flex items-center justify-center gap-2"
               >
                 <HiUpload className="w-4 h-4" /> Upload QR Code Image
               </button>
@@ -521,7 +521,7 @@ const SellerWallet = () => {
           </div>
 
           <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-[14px] p-3 text-xs text-[#4338CA] leading-relaxed flex items-start gap-2">
-            <HiClock className="w-4 h-4 text-[#5B4BFF] shrink-0 mt-0.5" />
+            <HiClock className="w-4 h-4 text-[#00C853] shrink-0 mt-0.5" />
             <span>Withdrawal will be reviewed and transferred to your UPI ID within <strong>24 hours</strong>.</span>
           </div>
 
@@ -529,7 +529,7 @@ const SellerWallet = () => {
             <Button variant="secondary" type="button" onClick={() => setWithdrawModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={withdrawMutation.isPending} className="bg-[#5B4BFF] hover:bg-[#4F3FE8] text-white">
+            <Button type="submit" loading={withdrawMutation.isPending} className="bg-[#00C853] hover:bg-[#4F3FE8] text-white">
               Submit Withdrawal Request
             </Button>
           </div>
@@ -552,7 +552,7 @@ const SellerWallet = () => {
               value={settingsUpiId}
               onChange={(e) => setSettingsUpiId(e.target.value)}
               placeholder="e.g. yourname@upi"
-              className="w-full bg-white border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[#5B4BFF]/10 focus:border-[#5B4BFF]"
+              className="w-full bg-white border border-[#E2E8F0] rounded-[14px] px-4 py-3 text-[#0F172A] text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[#00C853]/10 focus:border-[#00C853]"
               required
             />
           </div>
@@ -587,7 +587,7 @@ const SellerWallet = () => {
               <button
                 type="button"
                 onClick={() => settingsFileInputRef.current?.click()}
-                className="w-full border-2 border-dashed border-[#CBD5E1] hover:border-[#5B4BFF] bg-[#F8FAFC] rounded-[14px] py-4 px-4 text-xs font-bold text-[#64748B] hover:text-[#5B4BFF] transition-colors flex items-center justify-center gap-2"
+                className="w-full border-2 border-dashed border-[#CBD5E1] hover:border-[#00C853] bg-[#F8FAFC] rounded-[14px] py-4 px-4 text-xs font-bold text-[#64748B] hover:text-[#00C853] transition-colors flex items-center justify-center gap-2"
               >
                 <HiUpload className="w-4 h-4" /> Upload Default QR Code Image
               </button>
@@ -598,7 +598,7 @@ const SellerWallet = () => {
             <Button variant="secondary" type="button" onClick={() => setSettingsModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={settingsMutation.isPending} className="bg-[#5B4BFF] hover:bg-[#4F3FE8] text-white">
+            <Button type="submit" loading={settingsMutation.isPending} className="bg-[#00C853] hover:bg-[#4F3FE8] text-white">
               Save Payout Details
             </Button>
           </div>

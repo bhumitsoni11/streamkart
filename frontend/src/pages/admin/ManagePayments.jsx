@@ -215,7 +215,7 @@ const ManagePayments = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+          <p className="text-xs font-medium text-[#00C853] mb-1">
             Payment Engine &amp; Refunds
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F4F5] tracking-tight">
@@ -234,7 +234,7 @@ const ManagePayments = () => {
           onClick={() => setActiveTab('razorpay')}
           className={`px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
             activeTab === 'razorpay'
-              ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+              ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
               : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:text-[#F4F4F5]'
           }`}
         >
@@ -245,7 +245,7 @@ const ManagePayments = () => {
           onClick={() => setActiveTab('wallet_refunds')}
           className={`px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
             activeTab === 'wallet_refunds'
-              ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+              ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
               : 'bg-[#16161A] text-[#A1A1AA] border-white/[0.08] hover:text-[#F4F4F5]'
           }`}
         >
@@ -276,7 +276,7 @@ const ManagePayments = () => {
                 value={orderIdInput}
                 onChange={(e) => setOrderIdInput(e.target.value)}
                 placeholder="Enter Order ID to inspect Razorpay transaction..."
-                className="w-full pl-9 pr-3.5 py-2.5 bg-[#0F0F12] border border-white/[0.1] rounded-lg text-sm font-mono text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED]"
+                className="w-full pl-9 pr-3.5 py-2.5 bg-[#0F0F12] border border-white/[0.1] rounded-lg text-sm font-mono text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
               />
             </div>
             <Button type="submit" disabled={!orderIdInput.trim()}>
@@ -300,7 +300,7 @@ const ManagePayments = () => {
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
                       lookupOrderId === ord._id
-                        ? 'bg-[#7C3AED]/15 border-[#7C3AED]/50 text-[#C4B5FD]'
+                        ? 'bg-[#00C853]/15 border-[#00C853]/50 text-[#86EFAC]'
                         : 'bg-[#0F0F12] border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F5]'
                     }`}
                   >

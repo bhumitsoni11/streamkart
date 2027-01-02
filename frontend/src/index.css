@@ -20,11 +20,11 @@
   --sk-border: rgba(255, 255, 255, 0.08);
   --sk-border-strong: rgba(255, 255, 255, 0.14);
 
-  /* Brand Accent (Restrained Neon Purple) */
-  --sk-accent: #7C3AED;
-  --sk-accent-hover: #6D28D9;
-  --sk-accent-ink: #A78BFA;
-  --sk-accent-subtle: rgba(124, 58, 237, 0.14);
+  /* Brand Accent (StreamKart Green: #00C853 / #38B24F) */
+  --sk-accent: #00C853;
+  --sk-accent-hover: #38B24F;
+  --sk-accent-ink: #4ADE80;
+  --sk-accent-subtle: rgba(0, 200, 83, 0.14);
 
   /* Semantic Status */
   --sk-success: #34D399;
@@ -42,7 +42,7 @@
   --sk-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Legacy Variable Aliases for Incremental Safety */
-  --color-primary: #7C3AED;
+  --color-primary: #00C853;
   --color-bg: #0F0F12;
   --color-card: #16161A;
   --color-text: #F4F4F5;
@@ -67,8 +67,8 @@ html.light {
   --sk-border: rgba(15, 23, 42, 0.09);
   --sk-border-strong: rgba(15, 23, 42, 0.16);
 
-  --sk-accent-ink: #6D28D9;
-  --sk-accent-subtle: rgba(124, 58, 237, 0.08);
+  --sk-accent-ink: #15803D;
+  --sk-accent-subtle: rgba(0, 200, 83, 0.1);
 
   --sk-success: #047857;
   --sk-success-bg: rgba(16, 185, 129, 0.1);
@@ -127,6 +127,9 @@ html.light .hover\:bg-\[\#1F1F26\]\/50:hover,
 html.light .hover\:bg-\[\#272730\]:hover {
   background-color: #F1F5F9;
 }
+html.light .hover\:bg-\[\#19191F\]:hover {
+  background-color: #FFFFFF;
+}
 
 html.light .text-\[\#F4F4F5\],
 html.light .hover\:text-\[\#F4F4F5\]:hover {
@@ -143,16 +146,23 @@ html.light .placeholder-\[\#71717A\]::placeholder {
 html.light .text-\[\#0A0A0C\] {
   color: #FFFFFF;
 }
-html.light .text-\[\#A78BFA\],
-html.light .hover\:text-\[\#A78BFA\]:hover,
-html.light .group:hover .group-hover\:text-\[\#A78BFA\],
-html.light .group:focus-within .group-focus-within\:text-\[\#A78BFA\] {
-  color: #6D28D9;
+html.light .text-\[\#4ADE80\],
+html.light .hover\:text-\[\#4ADE80\]:hover,
+html.light .group:hover .group-hover\:text-\[\#4ADE80\],
+html.light .group:focus-within .group-focus-within\:text-\[\#4ADE80\] {
+  color: #15803D;
 }
-html.light .text-\[\#C4B5FD\],
-html.light .hover\:text-\[\#C4B5FD\]:hover,
-html.light .group:hover .group-hover\:text-\[\#C4B5FD\] {
-  color: #5B21B6;
+html.light .text-\[\#86EFAC\],
+html.light .hover\:text-\[\#86EFAC\]:hover,
+html.light .group:hover .group-hover\:text-\[\#86EFAC\] {
+  color: #166534;
+}
+html.light .text-\[\#00C853\],
+html.light .hover\:text-\[\#00C853\]:hover {
+  color: #15803D;
+}
+html.light .sk-brand-kart {
+  color: #00A844;
 }
 
 html.light .text-\[\#6EE7B7\] {
@@ -188,6 +198,310 @@ html.light .text-sky-400 {
 
 html.light .sk-brand-logo {
   filter: contrast(1.06) drop-shadow(0 1px 2px rgba(15, 23, 42, 0.08));
+}
+
+/* ─── Floating Pill Navbar & VantaUI Footer Canvas ─────────────────────── */
+.sk-floating-pill {
+  background-color: rgba(16, 16, 20, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+}
+
+html.light .sk-floating-pill {
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+/* Keep the VantaUI-inspired footer crisp obsidian-space in all themes */
+.sk-vantaui-footer {
+  background-color: #050507;
+  color: #FFFFFF;
+}
+
+.sk-vantaui-footer .sk-brand-logo {
+  filter: brightness(1.22) contrast(1.08) saturate(1.1) drop-shadow(0 0 12px rgba(255, 255, 255, 0.22));
+}
+
+footer.sk-vantaui-footer .text-\[\#A1A1AA\],
+footer.sk-vantaui-footer .text-\[\#71717A\] {
+  color: #A1A1AA;
+}
+
+footer.sk-vantaui-footer .text-\[\#4ADE80\],
+footer.sk-vantaui-footer .text-\[\#86EFAC\] {
+  color: #4ADE80;
+}
+
+footer.sk-vantaui-footer .sk-brand-kart {
+  color: #00C853;
+}
+
+footer.sk-vantaui-footer .text-\[\#F4F4F5\],
+footer.sk-vantaui-footer .hover\:text-\[\#F4F4F5\]:hover {
+  color: #FFFFFF;
+}
+
+footer.sk-vantaui-footer .bg-\[\#F4F4F5\] {
+  background-color: #FFFFFF;
+  color: #050507;
+}
+
+footer.sk-vantaui-footer .text-\[\#0A0A0C\] {
+  color: #050507;
+}
+
+footer.sk-vantaui-footer .bg-\[\#16161A\] {
+  background-color: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+
+footer.sk-vantaui-footer .hover\:bg-\[\#1F1F26\]:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+footer.sk-vantaui-footer .border-white\/\[0\.08\],
+footer.sk-vantaui-footer .border-white\/\[0\.1\] {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@keyframes skMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+}
+
+.sk-marquee-track {
+  animation: skMarquee 32s linear infinite;
+}
+
+.sk-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-marquee-track {
+    animation: none;
+  }
+}
+
+/* Chromatic horizontal-slice glitch wordmark inspired by VantaUI footer */
+.sk-glitch-wordmark {
+  position: relative;
+  display: inline-block;
+}
+
+.sk-glitch-base {
+  display: inline-block;
+  animation: skGlitchBaseLoop 4.6s steps(1, end) infinite;
+}
+
+.sk-glitch-layer {
+  position: absolute;
+  inset: 0;
+  color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, clip-path, opacity;
+}
+
+.sk-glitch-cap {
+  animation: skGlitchCapLoop 4.6s steps(1, end) infinite;
+}
+
+.sk-glitch-top {
+  animation: skGlitchTopLoop 4.6s steps(1, end) infinite;
+}
+
+.sk-glitch-bottom {
+  animation: skGlitchBottomLoop 4.6s steps(1, end) infinite;
+}
+
+.sk-glitch-wordmark:hover .sk-glitch-base {
+  animation: skGlitchBaseLoop 1.15s steps(1, end) infinite;
+}
+
+.sk-glitch-wordmark:hover .sk-glitch-cap {
+  animation: skGlitchCapLoop 1.15s steps(1, end) infinite;
+}
+
+.sk-glitch-wordmark:hover .sk-glitch-top {
+  animation: skGlitchTopLoop 1.15s steps(1, end) infinite;
+}
+
+.sk-glitch-wordmark:hover .sk-glitch-bottom {
+  animation: skGlitchBottomLoop 1.15s steps(1, end) infinite;
+}
+
+@keyframes skGlitchBaseLoop {
+  0%, 4.9% {
+    opacity: 1;
+  }
+  5%, 14.9% {
+    opacity: 0;
+  }
+  15%, 61.9% {
+    opacity: 1;
+  }
+  62%, 67.9% {
+    opacity: 0;
+  }
+  68%, 100% {
+    opacity: 1;
+  }
+}
+
+@keyframes skGlitchCapLoop {
+  0%, 4.9%, 15%, 61.9%, 68%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  5%, 7.4% {
+    opacity: 1;
+    clip-path: inset(0 0 82% 0);
+    transform: translate3d(-4px, 0, 0);
+    text-shadow: 4px 0 0 #ff0a37;
+  }
+  7.5%, 10.4% {
+    opacity: 1;
+    clip-path: inset(0 0 81% 0);
+    transform: translate3d(6px, -2px, 0);
+    text-shadow: 4px 0 0 #ff0a37;
+  }
+  10.5%, 12.9% {
+    opacity: 1;
+    clip-path: inset(0 0 84% 0);
+    transform: translate3d(-5px, 1px, 0);
+    text-shadow: -4px 0 0 #008cff;
+  }
+  13%, 14.9% {
+    opacity: 1;
+    clip-path: inset(0 0 82% 0);
+    transform: translate3d(2px, 0, 0);
+    text-shadow: 3px 0 0 #ff0a37;
+  }
+  62%, 64.9% {
+    opacity: 1;
+    clip-path: inset(0 0 82% 0);
+    transform: translate3d(5px, -1px, 0);
+    text-shadow: 4px 0 0 #ff0a37;
+  }
+  65%, 67.9% {
+    opacity: 1;
+    clip-path: inset(0 0 82% 0);
+    transform: translate3d(-3px, 0, 0);
+    text-shadow: -3px 0 0 #008cff;
+  }
+}
+
+@keyframes skGlitchTopLoop {
+  0%, 4.9%, 15%, 61.9%, 68%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  5%, 7.4% {
+    opacity: 1;
+    clip-path: inset(17% 0 47% 0);
+    transform: translate3d(-6px, 0, 0);
+    text-shadow: 5px 0 0 #ff0a37;
+  }
+  7.5%, 10.4% {
+    opacity: 1;
+    clip-path: inset(18% 0 45% 0);
+    transform: translate3d(-11px, 0, 0);
+    text-shadow: 6px 0 0 #ff0a37;
+  }
+  10.5%, 12.9% {
+    opacity: 1;
+    clip-path: inset(15% 0 42% 0);
+    transform: translate3d(8px, 0, 0);
+    text-shadow: -5px 0 0 #ff0a37;
+  }
+  13%, 14.9% {
+    opacity: 1;
+    clip-path: inset(17% 0 49% 0);
+    transform: translate3d(-4px, 0, 0);
+    text-shadow: 4px 0 0 #ff0a37;
+  }
+  62%, 64.9% {
+    opacity: 1;
+    clip-path: inset(17% 0 46% 0);
+    transform: translate3d(-9px, 0, 0);
+    text-shadow: 5px 0 0 #ff0a37;
+  }
+  65%, 67.9% {
+    opacity: 1;
+    clip-path: inset(17% 0 48% 0);
+    transform: translate3d(5px, 0, 0);
+    text-shadow: -4px 0 0 #ff0a37;
+  }
+}
+
+@keyframes skGlitchBottomLoop {
+  0%, 4.9%, 15%, 61.9%, 68%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  5%, 7.4% {
+    opacity: 1;
+    clip-path: inset(53% 0 0 0);
+    transform: translate3d(7px, 0, 0);
+    text-shadow: -5px 0 0 #008cff;
+  }
+  7.5%, 10.4% {
+    opacity: 1;
+    clip-path: inset(55% 0 0 0);
+    transform: translate3d(12px, 0, 0);
+    text-shadow: -6px 0 0 #008cff;
+  }
+  10.5%, 12.9% {
+    opacity: 1;
+    clip-path: inset(58% 0 0 0);
+    transform: translate3d(-9px, 0, 0);
+    text-shadow: 5px 0 0 #008cff;
+  }
+  13%, 14.9% {
+    opacity: 1;
+    clip-path: inset(51% 0 0 0);
+    transform: translate3d(5px, 0, 0);
+    text-shadow: -4px 0 0 #008cff;
+  }
+  62%, 64.9% {
+    opacity: 1;
+    clip-path: inset(54% 0 0 0);
+    transform: translate3d(10px, 0, 0);
+    text-shadow: -5px 0 0 #008cff;
+  }
+  65%, 67.9% {
+    opacity: 1;
+    clip-path: inset(52% 0 0 0);
+    transform: translate3d(-5px, 0, 0);
+    text-shadow: 4px 0 0 #008cff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-glitch-base,
+  .sk-glitch-cap,
+  .sk-glitch-top,
+  .sk-glitch-bottom,
+  .sk-glitch-wordmark:hover .sk-glitch-base,
+  .sk-glitch-wordmark:hover .sk-glitch-cap,
+  .sk-glitch-wordmark:hover .sk-glitch-top,
+  .sk-glitch-wordmark:hover .sk-glitch-bottom {
+    animation: none;
+  }
+
+  .sk-glitch-layer {
+    opacity: 0;
+  }
+
+  .sk-glitch-base {
+    opacity: 1;
+  }
 }
 
 html.light .border-white\/\[0\.06\],
@@ -261,7 +575,7 @@ html.light .divide-white\/\[0\.08\] > :not(:last-child) {
   }
 
   *:focus-visible {
-    outline: 2px solid #8B5CF6;
+    outline: 2px solid #00C853;
     outline-offset: 2px;
   }
 
@@ -271,7 +585,7 @@ html.light .divide-white\/\[0\.08\] > :not(:last-child) {
   }
 
   ::selection {
-    background: rgba(124, 58, 237, 0.35);
+    background: rgba(0, 200, 83, 0.28);
     color: #FFFFFF;
   }
 }

@@ -6,9 +6,7 @@ import { Message } from '../models/Message';
 import { sendPushNotification, sendPushToAdmins } from '../services/notification.service';
 import { Coupon } from '../models/Coupon';
 import { CouponRedemption } from '../models/CouponRedemption';
-import { BundleOrder } from '../models/BundleOrder';
 import { Product } from '../models/Product';
-import { Bundle } from '../models/Bundle';
 import PaymentVerification from '../models/PaymentVerification';
 import PaymentSettings from '../models/PaymentSettings';
 import { sendError, sendSuccess } from '../utils/response';
@@ -32,13 +30,13 @@ export const getPaymentSettings = async (req: Request, res: Response) => {
 // POST /api/payments/submit-proof
 export const submitPaymentProof = async (req: AuthRequest, res: Response) => {
   try {
-    const { orderIds = [], bundleOrderIds = [], screenshot, upiReference } = req.body;
+    const { orderIds = [], screenshot, upiReference } = req.body;
 
     if (!screenshot) {
       return sendError(res, 'Payment screenshot is required.', 400);
     }
 
-    if (orderIds.length === 0 && bundleOrderIds.length === 0) {
+    if (orderIds.length === 0) {
       return sendError(res, 'No orders provided for verification.', 400);
     }
 
@@ -55,18 +53,6 @@ export const submitPaymentProof = async (req: AuthRequest, res: Response) => {
         }
       }
       ordersToCheck.push(...orders);
-    }
-    if (bundleOrderIds.length > 0) {
-      const bundleOrders = await mongoose.model('BundleOrder').find({ _id: { $in: bundleOrderIds } });
-      if (bundleOrders.length !== bundleOrderIds.length) {
-        return sendError(res, 'One or more bundle orders were not found.', 404);
-      }
-      for (const bo of bundleOrders) {
-        if (bo.user.toString() !== req.user._id.toString()) {
-          return sendError(res, 'Not authorized to submit payment proof for another user bundle order.', 403);
-        }
-      }
-      ordersToCheck.push(...bundleOrders);
     }
 
     // Check if a screenshot is actually required
@@ -198,95 +184,6 @@ export const submitPaymentProof = async (req: AuthRequest, res: Response) => {
             type: 'PAYMENT_VERIFICATION',
             orderId: order._id.toString(),
             eventKey: `PAYMENT_VERIFICATION_${order._id}`,
-          }
-        ).catch(console.error);
-      }
-    }
-
-    // Handle bundle orders
-    for (const bundleOrderId of bundleOrderIds) {
-      const bundleOrder = await BundleOrder.findById(bundleOrderId).populate("bundle");
-      if (!bundleOrder) continue;
-      if (bundleOrder.user.toString() !== req.user._id.toString()) continue;
-
-      if (bundleOrder.paymentStatus === 'payment_verified') {
-        continue; // Already verified
-      }
-
-      const existingVerification = await PaymentVerification.findOne({ orderId: bundleOrderId, status: 'pending_verification' });
-      if (existingVerification) {
-        continue;
-      }
-
-      // ATOMIC LISTING REMOVAL
-      const bundle = await Bundle.findOneAndUpdate(
-        { _id: bundleOrder.bundle, status: 'active' },
-        { status: 'sold' },
-        { new: true }
-      );
-      if (!bundle) {
-        return sendError(res, 'This bundle is no longer available. It has already been sold to another buyer.', 409);
-      }
-
-      if (screenshot === 'FREE_ORDER') {
-        bundleOrder.paymentStatus = 'payment_verified';
-        bundleOrder.timeline.push({ status: 'payment_verified', date: new Date() });
-        await bundleOrder.save();
-
-        const bundleName = bundleOrder.bundle ? (bundleOrder.bundle as any).title : 'Bundle';
-        const autoMessage = await Message.create({
-          orderId: bundleOrder._id,
-          onModel: 'BundleOrder',
-          senderId: bundleOrder.user,
-          content: `Hey, I've purchased the ${bundleName} bundle for FREE using a coupon. Please provide the credentials.`,
-          type: 'text',
-          status: 'sent',
-          metadata: { isAutomatedPurchaseMessage: true }
-        });
-        const populatedAutoMsg = await autoMessage.populate('senderId', 'name avatar');
-        
-        try {
-          const io = getIO();
-          const orderIdStr = bundleOrder._id?.toString();
-          const buyerIdStr = bundleOrder.user?.toString();
-          const sellerIdStr = bundleOrder.seller?.toString();
-          io.to(`order_${orderIdStr}`).emit('new_message', populatedAutoMsg);
-          if (sellerIdStr) io.to(`user_${sellerIdStr}`).emit('new_message', populatedAutoMsg);
-          if (buyerIdStr) io.to(`user_${buyerIdStr}`).emit('new_message', populatedAutoMsg);
-          io.to(`order_${orderIdStr}`).emit('payment_verified_redirect', { orderId: orderIdStr });
-        } catch (err) {
-          logger.error('Socket emit error for free bundle message', err);
-        }
-
-        await sendPushNotification(
-          bundleOrder.seller.toString(),
-          'Payment Verified',
-          `A 100% Free Order for ${bundleName} has been processed. Check your chats.`,
-          'payment'
-        );
-      } else {
-        await PaymentVerification.create({
-          orderId: bundleOrder._id,
-          orderType: 'BundleOrder',
-          buyer: req.user._id,
-          seller: bundleOrder.seller,
-          amount: bundleOrder.amount,
-          paymentScreenshot: screenshot,
-          status: 'pending_verification'
-        });
-
-        bundleOrder.paymentStatus = 'pending_verification';
-        await bundleOrder.save();
-
-        sendPushToAdmins(
-          'Payment Verification Required',
-          'A new payment is waiting for verification.',
-          'payment',
-          '/admin/payments',
-          {
-            type: 'PAYMENT_VERIFICATION',
-            orderId: bundleOrder._id.toString(),
-            eventKey: `PAYMENT_VERIFICATION_${bundleOrder._id}`,
           }
         ).catch(console.error);
       }

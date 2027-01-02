@@ -11,6 +11,7 @@ import {
 } from 'react-icons/hi';
 import { getPublicStats } from '../../services/public.service';
 import Button from '../../components/ui/Button';
+import { MaskedReveal, ScrollReveal } from '../../components/motion/KineticMotion';
 import { D2C_CATEGORY_CATALOG } from '../../utils/catalog';
 
 const About = () => {
@@ -66,14 +67,16 @@ const About = () => {
       {/* Header */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-white/[0.08] pb-12">
         <div className="lg:col-span-8">
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-3">
+          <p className="text-xs font-medium text-[#71717A] mb-3">
             About StreamKart
           </p>
-          <h1 className="text-3xl sm:text-5xl font-bold text-[#F4F4F5] tracking-tight leading-[1.12] mb-5">
-            Built for direct digital distribution and verifiable software delivery.
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-3xl sm:text-5xl font-bold text-[#F4F4F5] tracking-tight leading-[1.12] mb-5">
+              Built for direct digital distribution and verifiable software delivery.
+            </h1>
+          </MaskedReveal>
           <p className="text-base text-[#A1A1AA] leading-relaxed max-w-2xl mb-8">
-            StreamKart operates a direct-to-customer digital storefront. We curate, package, and deliver software applications, AI utilities, developer tools, creative packs, and multi-product bundles without third-party intermediary friction.
+            StreamKart operates a direct-to-customer digital storefront. We curate, package, and deliver software applications, AI utilities, developer tools, and creative packs without third-party intermediary friction.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link to="/products">
@@ -81,9 +84,9 @@ const About = () => {
                 Browse Catalog <HiArrowRight className="w-4 h-4" />
               </Button>
             </Link>
-            <Link to="/bundles">
+            <Link to="/services">
               <Button variant="secondary" size="lg">
-                Explore Bundles
+                Explore Services
               </Button>
             </Link>
           </div>
@@ -91,8 +94,8 @@ const About = () => {
 
         {/* Live Telemetry Block */}
         <div className="lg:col-span-4 bg-[#16161A] border border-white/[0.08] rounded-xl p-6 space-y-4">
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A]">
-            Live Store Snapshot
+          <p className="text-xs font-medium text-[#71717A]">
+            Live store snapshot
           </p>
           <div className="grid grid-cols-2 gap-4 pt-2">
             <div className="p-3.5 rounded-lg bg-[#0F0F12] border border-white/[0.06]">
@@ -115,7 +118,7 @@ const About = () => {
             </p>
             <p className="flex items-center justify-between">
               <span>Delivery Modes</span>
-              <span className="font-mono text-[#F4F4F5]">Files · Keys · Links</span>
+              <span className="font-mono text-[#F4F4F5]">Files, License Keys, Hosted Links</span>
             </p>
           </div>
         </div>
@@ -124,28 +127,25 @@ const About = () => {
       {/* Operating Principles */}
       <section>
         <div className="mb-8">
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-2">
-            Architecture &amp; Standards
+          <p className="text-xs font-medium text-[#71717A] mb-2">
+            Architecture and standards
           </p>
           <h2 className="text-2xl font-bold text-[#F4F4F5] tracking-tight">How StreamKart Works</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {pillars.map((pillar) => {
+          {pillars.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
-              <div
-                key={pillar.title}
-                className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 flex items-start gap-4"
-              >
-                <div className="w-10 h-10 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[#A78BFA] flex items-center justify-center shrink-0">
-                  <Icon className="w-5 h-5" />
+              <ScrollReveal key={pillar.title} delay={idx * 0.06}>
+                <div className="h-full bg-[#16161A] border border-white/[0.08] hover:border-white/[0.16] rounded-xl p-6 flex items-start gap-3.5 transition-colors">
+                  <Icon className="w-5 h-5 text-[#4ADE80] shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="text-base font-semibold text-[#F4F4F5] mb-1.5">{pillar.title}</h3>
+                    <p className="text-sm text-[#A1A1AA] leading-relaxed">{pillar.description}</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-semibold text-[#F4F4F5] mb-1.5">{pillar.title}</h3>
-                  <p className="text-sm text-[#A1A1AA] leading-relaxed">{pillar.description}</p>
-                </div>
-              </div>
+              </ScrollReveal>
             );
           })}
         </div>
@@ -154,7 +154,7 @@ const About = () => {
       {/* CTA Strip */}
       <section className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-[#7C3AED]/15 border border-[#7C3AED]/30 text-[#A78BFA] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#00C853]/15 border border-[#00C853]/30 text-[#4ADE80] flex items-center justify-center shrink-0">
             <HiOutlineCollection className="w-5 h-5" />
           </div>
           <div>

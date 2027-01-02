@@ -49,7 +49,7 @@ const PaymentSuccess = () => {
     return (
       <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
         <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-8 max-w-md w-full text-center">
-          <div className="h-12 w-12 rounded-lg bg-[#7C3AED]/10 border border-[#7C3AED]/30 text-[#A78BFA] flex items-center justify-center mx-auto mb-5">
+          <div className="h-12 w-12 rounded-lg bg-[#00C853]/10 border border-[#00C853]/30 text-[#4ADE80] flex items-center justify-center mx-auto mb-5">
             <HiOutlineClock className="w-6 h-6" />
           </div>
           <h2 className="text-xl font-bold text-[#F4F4F5] mb-2">

@@ -2,7 +2,6 @@ import { Response } from 'express';
 import mongoose from 'mongoose';
 import { AuthRequest } from '../middleware/auth';
 import { Product } from '../models/Product';
-import { Bundle } from '../models/Bundle';
 import { DigitalAsset } from '../models/DigitalAsset';
 import { LicenseKey } from '../models/LicenseKey';
 import { DELIVERY_TYPES, DURATION_TYPES } from '../utils/d2c';
@@ -20,7 +19,6 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
   try {
     const {
       productId,
-      bundleId,
       purchaseOptionDuration,
       assetType,
       privateObjectKey,
@@ -35,14 +33,8 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
       isActive,
     } = req.body;
 
-    if (!productId && !bundleId) {
-      return sendError(res, 'Valid productId or bundleId is required.', 400);
-    }
-    if (productId && !mongoose.Types.ObjectId.isValid(productId)) {
+    if (!productId || !mongoose.Types.ObjectId.isValid(productId)) {
       return sendError(res, 'Valid productId is required.', 400);
-    }
-    if (bundleId && !mongoose.Types.ObjectId.isValid(bundleId)) {
-      return sendError(res, 'Valid bundleId is required.', 400);
     }
     if (!assetType || !(DELIVERY_TYPES as readonly string[]).includes(assetType)) {
       return sendError(res, 'Valid assetType (file, license, hosted_link, external_access) is required.', 400);
@@ -55,14 +47,8 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Invalid purchaseOptionDuration.', 400);
     }
 
-    if (productId) {
-      const product = await Product.findById(productId).select('_id').lean();
-      if (!product) return sendError(res, 'Product not found.', 404);
-    }
-    if (bundleId) {
-      const bundle = await Bundle.findById(bundleId).select('_id').lean();
-      if (!bundle) return sendError(res, 'Bundle not found.', 404);
-    }
+    const product = await Product.findById(productId).select('_id').lean();
+    if (!product) return sendError(res, 'Product not found.', 404);
 
     const safeKey =
       typeof privateObjectKey === 'string' && privateObjectKey.trim()
@@ -80,8 +66,7 @@ export const createDigitalAsset = async (req: AuthRequest, res: Response) => {
     }
 
     const asset = await DigitalAsset.create({
-      ...(productId ? { product: productId } : {}),
-      ...(bundleId ? { bundle: bundleId } : {}),
+      product: productId,
       purchaseOptionDuration: purchaseOptionDuration || null,
       assetType,
       storageProvider: 'cloudflare_r2',
@@ -118,15 +103,12 @@ export const uploadDigitalAsset = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'File is required.', 400);
     }
 
-    const { productId, bundleId, purchaseOptionDuration, version } = req.body;
-    if (!productId && !bundleId) {
-      return sendError(res, 'productId or bundleId is required.', 400);
+    const { productId, purchaseOptionDuration, version } = req.body;
+    if (!productId) {
+      return sendError(res, 'productId is required.', 400);
     }
-    if (productId && !mongoose.Types.ObjectId.isValid(productId)) {
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
       return sendError(res, 'Invalid productId.', 400);
-    }
-    if (bundleId && !mongoose.Types.ObjectId.isValid(bundleId)) {
-      return sendError(res, 'Invalid bundleId.', 400);
     }
     if (
       purchaseOptionDuration !== undefined &&
@@ -137,27 +119,20 @@ export const uploadDigitalAsset = async (req: AuthRequest, res: Response) => {
       return sendError(res, 'Invalid purchaseOptionDuration.', 400);
     }
 
-    if (productId) {
-      const product = await Product.findById(productId).select('_id').lean();
-      if (!product) return sendError(res, 'Product not found.', 404);
-    }
-    if (bundleId) {
-      const bundle = await Bundle.findById(bundleId).select('_id').lean();
-      if (!bundle) return sendError(res, 'Bundle not found.', 404);
-    }
+    const product = await Product.findById(productId).select('_id').lean();
+    if (!product) return sendError(res, 'Product not found.', 404);
 
     const uploadResult = await uploadFile({
       buffer: req.file.buffer,
       originalName: req.file.originalname,
       mimeType: req.file.mimetype,
-      category: bundleId ? 'bundle_asset' : 'digital_asset',
-      entityId: productId || bundleId,
+      category: 'digital_asset',
+      entityId: productId,
     });
     uploadedKey = uploadResult.objectKey;
 
     const asset = await DigitalAsset.create({
-      ...(productId ? { product: productId } : {}),
-      ...(bundleId ? { bundle: bundleId } : {}),
+      product: productId,
       purchaseOptionDuration: purchaseOptionDuration || null,
       assetType: 'file',
       storageProvider: 'cloudflare_r2',

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { HiAdjustments, HiCube, HiRefresh, HiX } from 'react-icons/hi';
 import ProductCard from '../../components/cards/ProductCard';
@@ -7,6 +7,7 @@ import Pagination from '../../components/ui/Pagination';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import { CardSkeleton } from '../../components/ui/Skeleton';
+import { MaskedReveal, ScrollReveal } from '../../components/motion/KineticMotion';
 import { useProducts } from '../../hooks/useProducts';
 import { getPublicStats } from '../../services/public.service';
 import { D2C_CATEGORY_CATALOG, DURATION_OPTIONS_META } from '../../utils/catalog';
@@ -109,7 +110,7 @@ const ProductList = () => {
             setPage(1);
           }}
           placeholder="Search products"
-          className="w-full h-9 px-3 rounded-[8px] bg-[#1F1F26] border border-white/10 text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#8B5CF6]"
+          className="w-full h-9 px-3 rounded-[8px] bg-[#1F1F26] border border-white/10 text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853]"
         />
       </div>
 
@@ -121,7 +122,7 @@ const ProductList = () => {
             <button
               type="button"
               onClick={() => setSelectedCats([])}
-              className="text-[11px] text-[#A78BFA] hover:underline"
+              className="text-[11px] text-[#4ADE80] hover:underline"
             >
               Reset
             </button>
@@ -140,7 +141,7 @@ const ProductList = () => {
                   onClick={() => toggleCategory(cat.value)}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-[8px] text-xs border transition-colors ${
                     checked
-                      ? 'bg-[#7C3AED]/15 border-[#8B5CF6] text-[#F4F4F5]'
+                      ? 'bg-[#00C853]/15 border-[#00C853] text-[#F4F4F5]'
                       : 'bg-[#16161A] border-white/[0.06] text-[#A1A1AA] hover:text-[#F4F4F5]'
                   }`}
                 >
@@ -166,7 +167,7 @@ const ProductList = () => {
                 onClick={() => toggleDuration(dur)}
                 className={`w-full text-left px-3 py-2 rounded-[8px] text-xs border transition-colors ${
                   checked
-                    ? 'bg-[#7C3AED]/15 border-[#8B5CF6] text-[#F4F4F5]'
+                    ? 'bg-[#00C853]/15 border-[#00C853] text-[#F4F4F5]'
                     : 'bg-[#16161A] border-white/[0.06] text-[#A1A1AA] hover:text-[#F4F4F5]'
                 }`}
               >
@@ -191,7 +192,7 @@ const ProductList = () => {
               }}
               className={`w-full text-left px-3 py-2 rounded-[8px] text-xs border transition-colors ${
                 maxPrice === preset.value
-                  ? 'bg-[#7C3AED]/15 border-[#8B5CF6] text-[#F4F4F5]'
+                  ? 'bg-[#00C853]/15 border-[#00C853] text-[#F4F4F5]'
                   : 'bg-[#16161A] border-white/[0.06] text-[#A1A1AA] hover:text-[#F4F4F5]'
               }`}
             >
@@ -212,9 +213,11 @@ const ProductList = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-white/[0.08]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">
-            Explore digital products
-          </h1>
+          <MaskedReveal>
+            <h1 className="text-2xl sm:text-3xl font-semibold text-[#F4F4F5]">
+              Explore digital products
+            </h1>
+          </MaskedReveal>
           <p className="text-sm text-[#A1A1AA] mt-1">
             Company-managed software, AI utilities, codebases, design kits, and educational resources.
           </p>
@@ -237,7 +240,7 @@ const ProductList = () => {
               setSortBy(e.target.value);
               setPage(1);
             }}
-            className="h-9 px-3 rounded-[8px] bg-[#16161A] border border-white/10 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#8B5CF6]"
+            className="h-9 px-3 rounded-[8px] bg-[#16161A] border border-white/10 text-xs font-medium text-[#F4F4F5] focus:outline-none focus:border-[#00C853]"
           >
             <option value="createdAt_desc">Newest first</option>
             <option value="price_asc">Price: Low to high</option>
@@ -260,9 +263,6 @@ const ProductList = () => {
             <span className="font-mono sk-tabular">
               {totalCount} {totalCount === 1 ? 'product' : 'products'} available
             </span>
-            <Link to="/bundles" className="text-[#A78BFA] hover:underline">
-              Looking for bundles? →
-            </Link>
           </div>
 
           {isLoading ? (
@@ -275,7 +275,7 @@ const ProductList = () => {
             <EmptyState
               icon={HiRefresh}
               title="Unable to load catalog"
-              description="There was a problem connecting to the catalog service."
+              description="Catalog request failed. Check your connection and retry."
               action={
                 <Button size="sm" variant="secondary" onClick={() => refetch()}>
                   Retry
@@ -296,8 +296,10 @@ const ProductList = () => {
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                {products.map((product) => (
-                  <ProductCard key={product._id} product={product} />
+                {products.map((product, idx) => (
+                  <ScrollReveal key={product._id} delay={Math.min(idx * 0.04, 0.2)}>
+                    <ProductCard product={product} />
+                  </ScrollReveal>
                 ))}
               </div>
               <Pagination
@@ -316,8 +318,10 @@ const ProductList = () => {
       {/* Mobile Filter Drawer */}
       {mobileFilterOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/70"
+          <button
+            type="button"
+            aria-label="Close filters"
+            className="fixed inset-0 bg-black/70 cursor-default"
             onClick={() => setMobileFilterOpen(false)}
           />
           <div className="relative ml-auto w-full max-w-xs bg-[#0A0A0C] border-l border-white/[0.1] h-full overflow-y-auto p-5 z-10">

@@ -23,6 +23,7 @@ import {
   uploadEnquiryAttachment,
 } from '../../services/serviceCatalog.service';
 import useAuthStore from '../../store/authStore';
+import { ImageClipReveal, MaskedReveal } from '../../components/motion/KineticMotion';
 
 const ServiceDetail = () => {
   const { slug } = useParams();
@@ -190,9 +191,11 @@ const ServiceDetail = () => {
               <Badge variant="default">Custom Quotation</Badge>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#F4F4F5] tracking-tight">
-              {service.title}
-            </h1>
+            <MaskedReveal>
+              <h1 className="text-3xl sm:text-4xl font-bold text-[#F4F4F5] tracking-tight">
+                {service.title}
+              </h1>
+            </MaskedReveal>
 
             {service.shortDescription && (
               <p className="text-base text-[#A1A1AA] leading-relaxed">
@@ -203,7 +206,7 @@ const ServiceDetail = () => {
 
           {/* Gallery */}
           {images.length > 0 && (
-            <div className="space-y-3">
+            <ImageClipReveal className="space-y-3">
               <div className="aspect-[16/9] bg-[#0F0F12] border border-white/[0.08] rounded-xl overflow-hidden">
                 <img
                   src={activeImg}
@@ -220,7 +223,7 @@ const ServiceDetail = () => {
                       onClick={() => setActiveImageIdx(idx)}
                       className={`h-16 w-24 rounded-lg border overflow-hidden shrink-0 ${
                         idx === activeImageIdx
-                          ? 'border-[#7C3AED]'
+                          ? 'border-[#00C853]'
                           : 'border-white/[0.08] opacity-70 hover:opacity-100'
                       }`}
                     >
@@ -229,7 +232,7 @@ const ServiceDetail = () => {
                   ))}
                 </div>
               )}
-            </div>
+            </ImageClipReveal>
           )}
 
           {/* Description */}
@@ -265,7 +268,7 @@ const ServiceDetail = () => {
                   <ul className="space-y-2">
                     {service.scopeHighlights.map((item, i) => (
                       <li key={i} className="flex items-start gap-2 text-xs text-[#A1A1AA]">
-                        <HiOutlineBriefcase className="w-4 h-4 text-[#A78BFA] shrink-0 mt-0.5" />
+                        <HiOutlineBriefcase className="w-4 h-4 text-[#4ADE80] shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -285,7 +288,7 @@ const ServiceDetail = () => {
                     key={idx}
                     className="flex items-start gap-3.5 p-3.5 rounded-lg bg-[#0F0F12] border border-white/[0.06]"
                   >
-                    <span className="w-6 h-6 rounded-md bg-[#7C3AED]/15 border border-[#7C3AED]/30 text-[#C4B5FD] text-xs font-mono font-semibold flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-md bg-[#00C853]/15 border border-[#00C853]/30 text-[#86EFAC] text-xs font-mono font-semibold flex items-center justify-center shrink-0">
                       {step.stepNumber || idx + 1}
                     </span>
                     <div>
@@ -347,7 +350,7 @@ const ServiceDetail = () => {
         {/* Right — Request a Quote Form */}
         <aside className="lg:col-span-5 bg-[#16161A] border border-white/[0.08] rounded-xl p-6 sm:p-7 sticky top-24 space-y-5">
           <div className="pb-4 border-b border-white/[0.08]">
-            <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#8B5CF6] mb-1">
+            <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#00C853] mb-1">
               Request a Quote
             </p>
             <h2 className="text-lg font-semibold text-[#F4F4F5]">
@@ -477,8 +480,8 @@ const ServiceDetail = () => {
                 <label className="text-xs font-medium text-[#A1A1AA] block">
                   Supporting Brief / Files (PDF, ZIP, PNG, JPG, TXT — max 25 MB each)
                 </label>
-                <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-dashed border-white/[0.14] bg-[#0F0F12] hover:border-[#7C3AED] text-xs text-[#A1A1AA] hover:text-[#F4F4F5] cursor-pointer transition-colors">
-                  <HiOutlineCloudUpload className="w-4 h-4 text-[#A78BFA]" />
+                <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-dashed border-white/[0.14] bg-[#0F0F12] hover:border-[#00C853] text-xs text-[#A1A1AA] hover:text-[#F4F4F5] cursor-pointer transition-colors">
+                  <HiOutlineCloudUpload className="w-4 h-4 text-[#4ADE80]" />
                   <span>Attach requirement documents</span>
                   <input
                     type="file"
@@ -497,7 +500,7 @@ const ServiceDetail = () => {
                         className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-xs"
                       >
                         <span className="inline-flex items-center gap-1.5 truncate text-[#F4F4F5]">
-                          <HiOutlineDocumentText className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />
+                          <HiOutlineDocumentText className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
                           <span className="truncate">{file.name}</span>
                         </span>
                         <button

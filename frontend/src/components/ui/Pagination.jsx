@@ -43,7 +43,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             aria-current={page === currentPage ? 'page' : undefined}
             className={`flex items-center justify-center h-9 min-w-[36px] px-2.5 rounded-[8px] text-xs font-mono sk-tabular border transition-colors ${
               page === currentPage
-                ? 'bg-[#7C3AED] text-white border-[#8B5CF6]'
+                ? 'bg-[#00C853] text-[#050A06] font-semibold border-[#00C853]'
                 : 'bg-[#16161A] border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1F1F26]'
             }`}
           >

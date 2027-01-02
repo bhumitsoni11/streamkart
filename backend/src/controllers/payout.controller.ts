@@ -40,7 +40,7 @@ export const getSellerWallet = async (req: AuthRequest, res: Response) => {
         .limit(50)
         .lean(),
       Transaction.find({ seller: userId })
-        .populate({ path: 'order', select: 'amount originalAmount product bundle' })
+        .populate({ path: 'order', select: 'amount originalAmount product' })
         .sort({ createdAt: -1 })
         .limit(50)
         .lean(),

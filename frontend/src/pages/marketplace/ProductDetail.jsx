@@ -17,6 +17,12 @@ import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import ProductCard from '../../components/cards/ProductCard';
 import {
+  ImageClipReveal,
+  MagneticButton,
+  MaskedReveal,
+  ScrollReveal,
+} from '../../components/motion/KineticMotion';
+import {
   DELIVERY_TYPE_META,
   DURATION_OPTIONS_META,
   getCategoryLabel,
@@ -142,8 +148,9 @@ const ProductDetail = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left: Gallery & Technical Specifications */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="bg-[#16161A] border border-white/[0.08] rounded-[16px] p-5 sm:p-6 space-y-4">
-            <div className="relative h-72 sm:h-96 rounded-[10px] bg-[#0F0F12] border border-white/[0.06] flex items-center justify-center overflow-hidden p-6">
+          <ImageClipReveal>
+            <div className="bg-[#16161A] border border-white/[0.08] rounded-[16px] p-5 sm:p-6 space-y-4">
+              <div className="relative h-72 sm:h-96 rounded-[10px] bg-[#0F0F12] border border-white/[0.06] flex items-center justify-center overflow-hidden p-6">
               {activeImg ? (
                 <img
                   src={activeImg}
@@ -177,7 +184,7 @@ const ProductDetail = () => {
                     onClick={() => setActiveImageIdx(idx)}
                     className={`h-16 w-16 rounded-[8px] bg-[#0F0F12] border p-1.5 flex-shrink-0 overflow-hidden transition-colors ${
                       activeImageIdx === idx
-                        ? 'border-[#8B5CF6]'
+                        ? 'border-[#00C853]'
                         : 'border-white/[0.08] hover:border-white/20'
                     }`}
                   >
@@ -186,7 +193,8 @@ const ProductDetail = () => {
                 ))}
               </div>
             )}
-          </div>
+            </div>
+          </ImageClipReveal>
 
           {/* Overview & Features */}
           <div className="bg-[#16161A] border border-white/[0.08] rounded-[12px] p-6 space-y-5">
@@ -286,7 +294,7 @@ const ProductDetail = () => {
           <div className="bg-[#16161A] border border-white/[0.1] rounded-[16px] p-6 space-y-6">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-xs font-mono text-[#A78BFA]">
+                <span className="text-xs font-mono text-[#4ADE80]">
                   {getCategoryLabel(product.category)}
                 </span>
                 <span
@@ -300,7 +308,9 @@ const ProductDetail = () => {
                 </span>
               </div>
 
-              <h1 className="text-2xl font-semibold text-[#F4F4F5]">{product.title}</h1>
+              <MaskedReveal>
+                <h1 className="text-2xl font-semibold text-[#F4F4F5]">{product.title}</h1>
+              </MaskedReveal>
               {product.shortDescription && (
                 <p className="text-sm text-[#A1A1AA] mt-1.5">{product.shortDescription}</p>
               )}
@@ -340,7 +350,7 @@ const ProductDetail = () => {
                         onClick={() => setSelectedDuration(opt.durationType)}
                         className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-[10px] border text-left transition-colors ${
                           selected
-                            ? 'bg-[#7C3AED]/15 border-[#8B5CF6]'
+                            ? 'bg-[#00C853]/15 border-[#00C853]'
                             : 'bg-[#0F0F12] border-white/[0.08] hover:border-white/20'
                         }`}
                       >
@@ -368,15 +378,17 @@ const ProductDetail = () => {
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                size="lg"
-                variant="primary"
-                className="flex-1"
-                disabled={!isAvailable}
-                onClick={() => handleBuyOrCart(true)}
-              >
-                {isAvailable ? 'Buy now' : 'Currently unavailable'}
-              </Button>
+              <MagneticButton className="flex-1">
+                <Button
+                  size="lg"
+                  variant="primary"
+                  className="w-full"
+                  disabled={!isAvailable}
+                  onClick={() => handleBuyOrCart(true)}
+                >
+                  {isAvailable ? 'Buy now' : 'Currently unavailable'}
+                </Button>
+              </MagneticButton>
               <Button
                 size="lg"
                 variant="secondary"
@@ -391,7 +403,7 @@ const ProductDetail = () => {
 
             <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center gap-4 text-xs text-[#71717A]">
               <span className="inline-flex items-center gap-1.5">
-                <HiLockClosed className="w-3.5 h-3.5 text-[#A78BFA]" />
+                <HiLockClosed className="w-3.5 h-3.5 text-[#4ADE80]" />
                 Razorpay verified checkout
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -408,8 +420,10 @@ const ProductDetail = () => {
         <section className="pt-8 border-t border-white/[0.08] space-y-6">
           <h2 className="text-xl font-semibold text-[#F4F4F5]">Related digital products</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {relatedProducts.map((item) => (
-              <ProductCard key={item._id} product={item} />
+            {relatedProducts.map((item, idx) => (
+              <ScrollReveal key={item._id} delay={idx * 0.06}>
+                <ProductCard product={item} />
+              </ScrollReveal>
             ))}
           </div>
         </section>

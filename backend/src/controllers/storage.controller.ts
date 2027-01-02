@@ -3,7 +3,6 @@ import mongoose from 'mongoose';
 import { AuthRequest } from '../middleware/auth';
 import { User } from '../models/User';
 import { Product } from '../models/Product';
-import { Bundle } from '../models/Bundle';
 import { Order } from '../models/Order';
 import { DigitalAsset } from '../models/DigitalAsset';
 import { ServiceEnquiry } from '../models/ServiceEnquiry';
@@ -34,7 +33,7 @@ const authorizeUploadScope = async (
     return { allowed: true, entityId: req.user._id.toString() };
   }
 
-  if (['product_image', 'bundle_image', 'digital_asset', 'bundle_asset', 'service_image'].includes(category)) {
+  if (['product_image', 'digital_asset', 'service_image'].includes(category)) {
     if (role !== 'admin') {
       return {
         allowed: false,
@@ -168,22 +167,10 @@ export const uploadToR2 = async (req: AuthRequest, res: Response) => {
         await deleteFile(result.objectKey);
         return sendError(res, 'Product not found.', 404);
       }
-    } else if (category === 'bundle_image' && rawEntityId && mongoose.Types.ObjectId.isValid(rawEntityId)) {
-      const updated = await Bundle.findByIdAndUpdate(rawEntityId, {
-        $push: {
-          imageKeys: result.objectKey,
-          ...(result.publicUrl ? { images: result.publicUrl } : {}),
-        },
-      });
-      if (!updated) {
-        await deleteFile(result.objectKey);
-        return sendError(res, 'Bundle not found.', 404);
-      }
     } else if (category === 'order_delivery' && scope.orderDoc) {
       const asset = await DigitalAsset.create({
         order: scope.orderDoc._id,
         product: scope.orderDoc.product,
-        bundle: scope.orderDoc.bundle,
         assetType: 'file',
         storageProvider: 'cloudflare_r2',
         privateObjectKey: result.objectKey,

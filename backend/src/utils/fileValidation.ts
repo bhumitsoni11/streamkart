@@ -3,10 +3,8 @@ import path from 'path';
 
 export const UPLOAD_CATEGORIES = [
   'product_image',
-  'bundle_image',
   'profile_avatar',
   'digital_asset',
-  'bundle_asset',
   'seller_file',
   'order_delivery',
   'service_image',
@@ -60,13 +58,6 @@ export const UPLOAD_CATEGORY_POLICIES: Record<UploadCategory, CategoryPolicy> = 
     allowedExtensions: IMAGE_EXTENSIONS,
     allowedMimeTypes: IMAGE_MIMES,
   },
-  bundle_image: {
-    visibility: 'public',
-    prefix: 'public/bundles',
-    maxSizeBytes: 5 * 1024 * 1024, // 5 MB
-    allowedExtensions: IMAGE_EXTENSIONS,
-    allowedMimeTypes: IMAGE_MIMES,
-  },
   profile_avatar: {
     visibility: 'public',
     prefix: 'public/avatars',
@@ -77,13 +68,6 @@ export const UPLOAD_CATEGORY_POLICIES: Record<UploadCategory, CategoryPolicy> = 
   digital_asset: {
     visibility: 'private',
     prefix: 'private/products',
-    maxSizeBytes: 100 * 1024 * 1024, // 100 MB
-    allowedExtensions: DIGITAL_EXTENSIONS,
-    allowedMimeTypes: DIGITAL_MIMES,
-  },
-  bundle_asset: {
-    visibility: 'private',
-    prefix: 'private/bundles',
     maxSizeBytes: 100 * 1024 * 1024, // 100 MB
     allowedExtensions: DIGITAL_EXTENSIONS,
     allowedMimeTypes: DIGITAL_MIMES,

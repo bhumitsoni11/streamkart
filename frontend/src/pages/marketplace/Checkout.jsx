@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '../../components/ui/Button';
 import {
@@ -20,9 +20,10 @@ import {
   reportRazorpayFailure,
   verifyRazorpayPayment,
 } from '../../services/payment.service';
-import api, { apiPost } from '../../services/api';
+import { apiPost } from '../../services/api';
 import toast from 'react-hot-toast';
 import { DURATION_OPTIONS_META } from '../../utils/catalog';
+import { MaskedReveal, ScrollReveal } from '../../components/motion/KineticMotion';
 
 const getCartItemUnitPrice = (item) => {
   if (Array.isArray(item.purchaseOptions) && item.purchaseOptions.length > 0) {
@@ -32,7 +33,7 @@ const getCartItemUnitPrice = (item) => {
       item.purchaseOptions.find((o) => o.enabled);
     if (matched) return Number(matched.price || 0);
   }
-  return Number(item.price ?? item.bundlePrice ?? 0);
+  return Number(item.price ?? 0);
 };
 
 const Checkout = () => {
@@ -47,9 +48,6 @@ const Checkout = () => {
   const { items: cartItems, total: subtotal, clearCart } = useCart();
   const { user, isAuthenticated } = useAuthStore();
   const navigate = useNavigate();
-  const location = useLocation();
-  const bundleId = location.state?.bundleId;
-  const selectedBundleDuration = location.state?.selectedDuration;
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -70,22 +68,12 @@ const Checkout = () => {
 
   const walletBalance = Number(walletData?.walletBalance || 0);
 
-  const { data: bundle } = useQuery({
-    queryKey: ['bundle', bundleId],
-    queryFn: async () => {
-      const res = await api.get(`/bundles/${bundleId}`);
-      return res.data;
-    },
-    enabled: !!bundleId,
-  });
-
-  const bundleUnitPrice = bundle ? getCartItemUnitPrice({ ...bundle, selectedDuration: selectedBundleDuration }) : 0;
   const computedCartSubtotal =
     cartItems.length > 0
       ? cartItems.reduce((sum, item) => sum + getCartItemUnitPrice(item) * (item.quantity || 1), 0)
       : subtotal;
 
-  const cartSubtotal = bundleId && bundle ? bundleUnitPrice : computedCartSubtotal;
+  const cartSubtotal = computedCartSubtotal;
   const currentSubtotal = appliedCoupon ? Number(appliedCoupon.finalAmount) : Number(cartSubtotal);
   const displayTotal = Math.max(0, Number(currentSubtotal.toFixed(2)));
   const isFreeOrder = displayTotal <= 0;
@@ -116,23 +104,15 @@ const Checkout = () => {
 
   const buildOrderPayload = () => {
     const couponCode = appliedCoupon?.code || undefined;
-    if (bundleId) {
-      return {
-        bundleId,
-        ...(selectedBundleDuration ? { selectedDuration: selectedBundleDuration } : {}),
-        ...(couponCode ? { couponCode } : {}),
-      };
-    }
 
     return {
       items: cartItems.map((item) => {
-        const isBundle = item.type === 'bundle' || item.bundlePrice !== undefined;
         const defaultDuration =
           item.selectedDuration ||
           item.purchaseOptions?.find((o) => o.enabled)?.durationType;
 
         return {
-          type: isBundle ? 'bundle' : 'product',
+          type: 'product',
           id: item._id,
           quantity: item.quantity || 1,
           ...(defaultDuration ? { selectedDuration: defaultDuration } : {}),
@@ -143,7 +123,7 @@ const Checkout = () => {
   };
 
   const handleRazorpayCheckout = async () => {
-    if (!bundleId && cartItems.length === 0) {
+    if (cartItems.length === 0) {
       toast.error('Your cart is empty');
       return;
     }
@@ -178,11 +158,10 @@ const Checkout = () => {
         amount: orderData.amount,
         currency: orderData.currency || 'INR',
         name: 'StreamKart',
-        description: bundle
-          ? bundle.title
-          : cartItems.length === 1
-          ? cartItems[0].title
-          : `StreamKart Order (${cartItems.length} items)`,
+        description:
+          cartItems.length === 1
+            ? cartItems[0].title
+            : `StreamKart Order (${cartItems.length} items)`,
         order_id: orderData.razorpayOrderId,
         prefill: {
           name: orderData.prefill?.name || user?.name || '',
@@ -190,7 +169,7 @@ const Checkout = () => {
           contact: orderData.prefill?.contact || user?.phone || '',
         },
         theme: {
-          color: '#7C3AED',
+          color: '#00C853',
         },
         handler: async (rzpResponse) => {
           try {
@@ -277,14 +256,16 @@ const Checkout = () => {
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-white/[0.08]">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] mb-1">
+          <p className="text-xs font-medium text-[#71717A] mb-1">
             Order Confirmation
           </p>
-          <h1 className="text-2xl font-bold text-[#F4F4F5] tracking-tight">Checkout</h1>
+          <MaskedReveal>
+            <h1 className="text-2xl font-bold text-[#F4F4F5] tracking-tight">Checkout</h1>
+          </MaskedReveal>
         </div>
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] bg-[#16161A] border border-white/[0.08] px-3 py-1.5 rounded-lg">
-            <HiLockClosed className="w-3.5 h-3.5 text-[#8B5CF6]" /> Secure Razorpay Checkout
+            <HiLockClosed className="w-3.5 h-3.5 text-[#00C853]" /> Secure Razorpay Checkout
           </span>
           <Link to="/cart" className="text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors">
             Return to Cart
@@ -292,20 +273,20 @@ const Checkout = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <ScrollReveal y={10} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left — Payment Method & Verification Notice */}
         <div className="lg:col-span-7 space-y-6">
           <div className="bg-[#16161A] border border-white/[0.08] rounded-xl p-6 sm:p-8">
             <div className="flex items-start justify-between gap-4 mb-6">
               <div>
-                <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#71717A] block mb-1">
+                <span className="text-xs font-medium text-[#71717A] block mb-1">
                   Payment Gateway
                 </span>
                 <h2 className="text-xl font-semibold text-[#F4F4F5]">
                   Razorpay Standard Checkout
                 </h2>
               </div>
-              <div className="w-10 h-10 rounded-lg bg-[#7C3AED]/10 border border-[#7C3AED]/30 text-[#A78BFA] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#00C853]/10 border border-[#00C853]/30 text-[#4ADE80] flex items-center justify-center shrink-0">
                 <HiCreditCard className="w-5 h-5" />
               </div>
             </div>
@@ -342,7 +323,7 @@ const Checkout = () => {
             )}
 
             {checkoutStatus === 'verifying' && (
-              <div className="p-4 rounded-lg bg-[#7C3AED]/10 border border-[#7C3AED]/30 text-[#C4B5FD] text-xs font-medium mb-4">
+              <div className="p-4 rounded-lg bg-[#00C853]/10 border border-[#00C853]/30 text-[#86EFAC] text-xs font-medium mb-4">
                 Verifying your Razorpay payment signature and activating digital entitlements...
               </div>
             )}
@@ -365,7 +346,7 @@ const Checkout = () => {
                 <HiShieldCheck className="w-4 h-4 text-[#10B981]" /> Server-Verified Activation
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <HiLockClosed className="w-4 h-4 text-[#8B5CF6]" /> Encrypted Gateway
+                <HiLockClosed className="w-4 h-4 text-[#00C853]" /> Encrypted Gateway
               </span>
             </div>
           </div>
@@ -377,64 +358,39 @@ const Checkout = () => {
             Order Summary
           </h2>
 
-          {cartItems.length === 0 && !bundleId ? (
+          {cartItems.length === 0 ? (
             <p className="text-[#71717A] text-sm py-6 border-b border-white/[0.08]">Your cart is empty.</p>
           ) : (
             <div className="space-y-4 py-5 border-b border-white/[0.08]">
-              {bundle ? (
-                <div className="flex items-center justify-between gap-4">
+              {cartItems.map((item) => (
+                <div key={`${item._id}-${item.selectedDuration || 'default'}`} className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="h-11 w-11 rounded-lg bg-[#0F0F12] border border-white/[0.08] flex items-center justify-center overflow-hidden flex-shrink-0">
-                      {bundle.thumbnail || bundle.images?.[0] ? (
-                        <img src={bundle.thumbnail || bundle.images?.[0]} alt={bundle.title} className="w-full h-full object-cover" />
+                      {item.logo || item.thumbnail || item.images?.[0] ? (
+                        <img
+                          src={item.logo || item.thumbnail || item.images?.[0]}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
-                        <span className="text-[#8B5CF6] font-bold text-sm font-mono">{bundle.title?.[0]}</span>
+                        <span className="text-[#00C853] font-bold text-sm font-mono">{item.title?.[0]}</span>
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[#F4F4F5] font-medium text-sm truncate">{bundle.title}</p>
-                      {selectedBundleDuration && (
-                        <p className="text-xs text-[#71717A] font-mono">
-                          {DURATION_OPTIONS_META[selectedBundleDuration]?.label || selectedBundleDuration.replace('_', ' ')}
-                        </p>
-                      )}
+                      <p className="text-[#F4F4F5] font-medium text-sm truncate">{item.title}</p>
+                      <p className="text-xs text-[#71717A] font-mono">
+                        Qty {item.quantity || 1}
+                        {item.selectedDuration
+                          ? ` • ${DURATION_OPTIONS_META[item.selectedDuration]?.label || item.selectedDuration.replace('_', ' ')}`
+                          : ''}
+                      </p>
                     </div>
                   </div>
                   <span className="text-sm font-mono font-semibold text-[#F4F4F5] tabular-nums">
-                    ₹{bundleUnitPrice.toLocaleString()}
+                    ₹{(getCartItemUnitPrice(item) * (item.quantity || 1)).toLocaleString()}
                   </span>
                 </div>
-              ) : (
-                cartItems.map((item) => (
-                  <div key={`${item._id}-${item.selectedDuration || 'default'}`} className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-11 w-11 rounded-lg bg-[#0F0F12] border border-white/[0.08] flex items-center justify-center overflow-hidden flex-shrink-0">
-                        {item.logo || item.thumbnail || item.images?.[0] ? (
-                          <img
-                            src={item.logo || item.thumbnail || item.images?.[0]}
-                            alt={item.title}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-[#8B5CF6] font-bold text-sm font-mono">{item.title?.[0]}</span>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[#F4F4F5] font-medium text-sm truncate">{item.title}</p>
-                        <p className="text-xs text-[#71717A] font-mono">
-                          Qty {item.quantity || 1}
-                          {item.selectedDuration
-                            ? ` • ${DURATION_OPTIONS_META[item.selectedDuration]?.label || item.selectedDuration.replace('_', ' ')}`
-                            : ''}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-sm font-mono font-semibold text-[#F4F4F5] tabular-nums">
-                      ₹{(getCartItemUnitPrice(item) * (item.quantity || 1)).toLocaleString()}
-                    </span>
-                  </div>
-                ))
-              )}
+              ))}
             </div>
           )}
 
@@ -446,7 +402,7 @@ const Checkout = () => {
                   placeholder="Promo / coupon code"
                   value={couponCodeInput}
                   onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}
-                  className="uppercase flex-1 px-3.5 py-2.5 bg-[#0F0F12] border border-white/[0.1] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#7C3AED] font-mono"
+                  className="uppercase flex-1 px-3.5 py-2.5 bg-[#0F0F12] border border-white/[0.1] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#00C853] font-mono"
                 />
                 <Button
                   type="submit"
@@ -510,7 +466,7 @@ const Checkout = () => {
             size="lg"
             className="w-full"
             onClick={handleRazorpayCheckout}
-            disabled={isProcessing || (!bundleId && cartItems.length === 0)}
+            disabled={isProcessing || cartItems.length === 0}
             loading={isProcessing}
           >
             {isFreeOrder
@@ -524,7 +480,7 @@ const Checkout = () => {
             Entitlements activate only after server-side Razorpay signature verification.
           </p>
         </aside>
-      </div>
+      </ScrollReveal>
     </div>
   );
 };
