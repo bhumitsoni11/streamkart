@@ -4,7 +4,6 @@ import Navbar from '../common/Navbar';
 import Footer from '../common/Footer';
 import GlobalLoginPrompt from '../common/GlobalLoginPrompt';
 import PaymentApprovalHandler from '../../components/PaymentApprovalHandler';
-import { DesktopCursorFollower } from '../motion/KineticMotion';
 import { EASE_EDITORIAL } from '../motion/motionTokens';
 
 const MainLayout = () => {
@@ -13,7 +12,6 @@ const MainLayout = () => {
 
   return (
     <div className="min-h-screen sk-vantaui-footer flex flex-col overflow-x-clip">
-      <DesktopCursorFollower />
       <Navbar />
       <PaymentApprovalHandler />
 

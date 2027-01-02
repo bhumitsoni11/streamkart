@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import {
   motion,
   useInView,
@@ -316,72 +316,6 @@ export const SideScrollRail = () => {
         className="w-full h-full bg-[#00C853] origin-top rounded-full"
       />
     </div>
-  );
-};
-
-/**
- * Subtle desktop cursor follower ring (auto-disabled on touch and reduced-motion).
- */
-export const DesktopCursorFollower = () => {
-  const prefersReduced = useReducedMotion();
-  const [enabled, setEnabled] = useState(false);
-  const [interactive, setInteractive] = useState(false);
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-  const smoothX = useSpring(cursorX, { stiffness: 360, damping: 28, mass: 0.25 });
-  const smoothY = useSpring(cursorY, { stiffness: 360, damping: 28, mass: 0.25 });
-
-  useEffect(() => {
-    if (prefersReduced || typeof window === 'undefined') return undefined;
-    const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-    if (!finePointer) return undefined;
-
-    const frame = window.requestAnimationFrame(() => setEnabled(true));
-
-    const handleMove = (e) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
-      const target = e.target;
-      const isControl =
-        target &&
-        typeof target.closest === 'function' &&
-        Boolean(target.closest('a, button, [role="button"], input, select'));
-      setInteractive(isControl);
-    };
-
-    const handleLeave = () => {
-      cursorX.set(-100);
-      cursorY.set(-100);
-    };
-
-    window.addEventListener('mousemove', handleMove, { passive: true });
-    document.addEventListener('mouseleave', handleLeave);
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener('mousemove', handleMove);
-      document.removeEventListener('mouseleave', handleLeave);
-    };
-  }, [prefersReduced, cursorX, cursorY]);
-
-  if (!enabled || prefersReduced) return null;
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      style={{
-        x: smoothX,
-        y: smoothY,
-        translateX: '-50%',
-        translateY: '-50%',
-      }}
-      animate={{
-        scale: interactive ? 1.55 : 1,
-        opacity: interactive ? 0.65 : 0.32,
-      }}
-      transition={{ duration: 0.16 }}
-      className="hidden lg:block fixed top-0 left-0 z-50 pointer-events-none w-5 h-5 rounded-full border border-[#00C853]/70 mix-blend-difference"
-    />
   );
 };
 
