@@ -23,18 +23,11 @@ import {
   KineticMarquee,
   MagneticButton,
   MaskedReveal,
-  ParallaxContainer,
   RollingTextHover,
   ScrollReveal,
   SplitWordReveal,
 } from '../../components/motion/KineticMotion';
 import { EASE_EDITORIAL } from '../../components/motion/motionTokens';
-
-const HERO_PREVIEW_TIERS = [
-  { id: '1_week', label: '1 Week', note: '7 days UTC · Instant activation' },
-  { id: '1_month', label: '1 Month', note: '1 calendar month · Full updates' },
-  { id: 'lifetime', label: 'Lifetime', note: 'Perpetual entitlement · No renewal' },
-];
 
 const DELIVERY_SHOWCASE_MODES = [
   {
@@ -114,7 +107,6 @@ const EDITORIAL_CAPABILITIES = [
 
 const Home = () => {
   const navigate = useNavigate();
-  const [previewTier, setPreviewTier] = useState('1_month');
   const [activeModeId, setActiveModeId] = useState('files');
 
   const { data: productsData, isLoading: productsLoading } = useProducts(
@@ -136,142 +128,62 @@ const Home = () => {
       count: Number(count),
     }));
 
-  const selectedTierMeta =
-    HERO_PREVIEW_TIERS.find((t) => t.id === previewTier) || HERO_PREVIEW_TIERS[1];
-
   const activeMode =
     DELIVERY_SHOWCASE_MODES.find((m) => m.id === activeModeId) || DELIVERY_SHOWCASE_MODES[0];
   const ActiveModeIcon = activeMode.icon;
 
   return (
     <div className="bg-[#0F0F12] text-[#F4F4F5] overflow-x-clip">
-      {/* Hero Section — Asymmetric Two-Column Workbench Layout */}
+      {/* Hero Section */}
       <section className="border-b border-white/[0.08] bg-[#0A0A0C]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left Copy & Primary Actions */}
-            <div className="lg:col-span-7 space-y-6">
-              <MaskedReveal>
-                <p className="text-xs font-medium text-[#4ADE80]">
-                  Direct-to-consumer digital store
-                </p>
-              </MaskedReveal>
+          <div className="max-w-3xl space-y-6">
+            <MaskedReveal>
+              <p className="text-xs font-medium text-[#4ADE80]">
+                Direct-to-consumer digital store
+              </p>
+            </MaskedReveal>
 
-              <SplitWordReveal
-                as="h1"
-                text="Company-curated software, developer tooling, and digital assets"
-                className="text-3xl sm:text-5xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#F4F4F5] max-w-2xl"
-              />
+            <SplitWordReveal
+              as="h1"
+              text="Company-curated software, developer tooling, and digital assets"
+              className="text-3xl sm:text-5xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#F4F4F5]"
+            />
 
-              <BlurFadeReveal delay={0.12} y={14}>
-                <p className="text-base sm:text-lg text-[#A1A1AA] max-w-xl leading-relaxed">
-                  Purchase verified digital products directly from StreamKart with configurable access durations, encrypted license allocation, and private Cloudflare R2 file delivery.
-                </p>
-              </BlurFadeReveal>
+            <BlurFadeReveal delay={0.12} y={14}>
+              <p className="text-base sm:text-lg text-[#A1A1AA] max-w-2xl leading-relaxed">
+                Purchase verified digital products directly from StreamKart with configurable access durations, encrypted license allocation, and private Cloudflare R2 file delivery.
+              </p>
+            </BlurFadeReveal>
 
-              <ScrollReveal delay={0.16} y={12}>
-                <div className="max-w-lg pt-1">
-                  <SearchBar
-                    onSearch={(q) => navigate(`/search?q=${encodeURIComponent(q)}`)}
-                    placeholder="Search software, developer tools, AI utilities"
-                  />
-                </div>
-              </ScrollReveal>
-
-              <ScrollReveal delay={0.2} y={12}>
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <MagneticButton>
-                    <Link to="/products">
-                      <Button size="lg" variant="primary" className="rounded-full px-6">
-                        <RollingTextHover label="Browse catalog" />
-                        <HiArrowRight className="w-4 h-4" />
-                      </Button>
-                    </Link>
-                  </MagneticButton>
-                  <MagneticButton strength={4}>
-                    <Link to="/services">
-                      <Button size="lg" variant="secondary" className="rounded-full px-6">
-                        <RollingTextHover label="Explore services" />
-                      </Button>
-                    </Link>
-                  </MagneticButton>
-                </div>
-              </ScrollReveal>
-            </div>
-
-            {/* Right Realistic Product & Fulfilment Inspector Moment */}
-            <ParallaxContainer offset={22} className="lg:col-span-5">
-              <div className="bg-[#16161A] border border-white/[0.1] rounded-[16px] p-5 sm:p-6 space-y-5 shadow-[0_20px_50px_rgba(0,0,0,0.3)]">
-                <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-                  <div>
-                    <p className="text-xs font-mono text-[#71717A]">Fulfilment architecture</p>
-                    <p className="text-sm font-semibold text-[#F4F4F5] mt-0.5">
-                      Automated Entitlement Preview
-                    </p>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-[4px] bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-[11px] font-mono">
-                    Verified flow
-                  </span>
-                </div>
-
-                {/* Interactive Tier Selector with Spring Indicator */}
-                <div className="space-y-2">
-                  <span className="text-xs text-[#A1A1AA] block">Access duration model</span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {HERO_PREVIEW_TIERS.map((tier) => {
-                      const active = previewTier === tier.id;
-                      return (
-                        <button
-                          key={tier.id}
-                          type="button"
-                          onClick={() => setPreviewTier(tier.id)}
-                          className={`relative py-2 px-3 rounded-[8px] border text-xs font-mono transition-colors text-left cursor-pointer ${
-                            active
-                              ? 'border-[#00C853] text-[#F4F4F5]'
-                              : 'bg-[#1F1F26] border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F5]'
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="skHeroDurationTab"
-                              transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                              className="absolute inset-0 rounded-[7px] bg-[#00C853]/15"
-                            />
-                          )}
-                          <span className="relative z-10">{tier.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="text-xs font-mono text-[#71717A] pt-1">{selectedTierMeta.note}</p>
-                </div>
-
-                {/* Delivery Pipelines Table */}
-                <div className="divide-y divide-white/[0.06] border border-white/[0.08] rounded-[10px] bg-[#0F0F12] text-xs">
-                  <div className="flex items-center justify-between px-3.5 py-2.5">
-                    <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
-                      <HiDocumentDownload className="w-4 h-4 text-[#4ADE80]" />
-                      Digital File
-                    </span>
-                    <span className="font-mono text-[#71717A]">120s R2 presigned URL</span>
-                  </div>
-                  <div className="flex items-center justify-between px-3.5 py-2.5">
-                    <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
-                      <HiKey className="w-4 h-4 text-[#4ADE80]" />
-                      License Key
-                    </span>
-                    <span className="font-mono text-[#71717A]">AES-256-GCM encrypted</span>
-                  </div>
-                  <div className="flex items-center justify-between px-3.5 py-2.5">
-                    <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
-                      <HiLink className="w-4 h-4 text-[#4ADE80]" />
-                      Hosted Link
-                    </span>
-                    <span className="font-mono text-[#71717A]">Owner-gated HTTPS access</span>
-                  </div>
-                </div>
+            <ScrollReveal delay={0.16} y={12}>
+              <div className="max-w-lg pt-1">
+                <SearchBar
+                  onSearch={(q) => navigate(`/search?q=${encodeURIComponent(q)}`)}
+                  placeholder="Search software, developer tools, AI utilities"
+                />
               </div>
-            </ParallaxContainer>
+            </ScrollReveal>
+
+            <ScrollReveal delay={0.2} y={12}>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <MagneticButton>
+                  <Link to="/products">
+                    <Button size="lg" variant="primary" className="rounded-full px-6">
+                      <RollingTextHover label="Browse catalog" />
+                      <HiArrowRight className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </MagneticButton>
+                <MagneticButton strength={4}>
+                  <Link to="/services">
+                    <Button size="lg" variant="secondary" className="rounded-full px-6">
+                      <RollingTextHover label="Explore services" />
+                    </Button>
+                  </Link>
+                </MagneticButton>
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
